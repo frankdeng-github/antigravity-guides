@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#FAFAFA]">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in to SignalLedger</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Geist and JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Geist', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#FAFAFA',
+            paper: '#FFFFFF',
+            zincWash: '#F4F4F5',
+            hairline: '#E4E4E7',
+            slateText: '#71717A',
+            charcoal: '#18181B',
+            obsidian: '#09090B',
+            mineralTeal: '#0F766E',
+            tealTint: '#F0FDFA',
+            tealHover: '#115E59',
+          },
+          boxShadow: {
+            subtle: '0 1px 2px rgba(24, 24, 27, 0.04)',
+            card: '0 4px 12px rgba(24, 24, 27, 0.03), 0 1px 2px rgba(24, 24, 27, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Crisp drafting hairline accents */
+    .bg-grid-pattern {
+      background-size: 32px 32px;
+      background-image: linear-gradient(to right, rgba(228, 228, 231, 0.4) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(228, 228, 231, 0.4) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] h-full flex flex-col font-sans text-charcoal antialiased bg-[#FAFAFA]">
+
+  <div class="min-h-[100dvh] flex flex-col lg:flex-row w-full">
+    <!-- LEFT FORM COLUMN (55% on lg screens) -->
+    <div class="w-full lg:w-[55%] flex flex-col justify-between p-8 sm:p-12 lg:p-16 xl:p-20 bg-paper border-r border-hairline z-10">
+      
+      <!-- Brand Header -->
+      <div class="flex items-center space-x-3 mb-10 lg:mb-12">
+        <div class="w-9 h-9 rounded-lg bg-mineralTeal flex items-center justify-center text-white shadow-subtle">
+          <!-- Geometric Architectural Logo Mark -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19L10 13L15 17L20 8" />
+            <path d="M14 8H20V14" />
+          </svg>
+        </div>
+        <span class="text-xl font-semibold tracking-tight text-charcoal">SignalLedger</span>
+      </div>
+
+      <!-- Form Container -->
+      <div class="w-full max-w-[440px] mx-auto my-auto py-4">
+        <div class="mb-8">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tealTint border border-teal-200/60 mb-3.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-mineralTeal animate-pulse"></span>
+            <span class="text-xs font-mono font-medium text-mineralTeal">GATEWAY // AUTH-US-EAST-1</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-charcoal">Sign in to SignalLedger</h1>
+          <p class="mt-2 text-sm text-slateText leading-relaxed">Access multi-region telemetry and service diagnostics.</p>
+        </div>
+
+        <form onsubmit="event.preventDefault();" class="space-y-4">
+          <!-- Work Email Field -->
+          <div>
+            <label for="email" class="block text-xs font-medium text-charcoal mb-1.5">Work Email</label>
+            <div class="relative">
+              <input 
+                id="email" 
+                type="email" 
+                placeholder="name@company.com" 
+                required
+                class="w-full px-3.5 py-2.5 bg-paper rounded-lg border border-hairline text-sm text-charcoal placeholder-slateText/60 focus:outline-none focus:ring-2 focus:ring-mineralTeal focus:border-mineralTeal transition-all shadow-subtle"
+              >
+            </div>
+          </div>
+
+          <!-- Password Field -->
+          <div>
+            <label for="password" class="block text-xs font-medium text-charcoal mb-1.5">Password</label>
+            <div class="relative">
+              <input 
+                id="password" 
+                type="password" 
+                value="••••••••••••" 
+                required
+                class="w-full px-3.5 py-2.5 bg-paper rounded-lg border border-hairline text-sm text-charcoal placeholder-slateText/60 focus:outline-none focus:ring-2 focus:ring-mineralTeal focus:border-mineralTeal transition-all pr-10 shadow-subtle font-mono tracking-wider"
+              >
+              <button 
+                type="button" 
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slateText hover:text-charcoal focus:outline-none"
+                aria-label="Toggle password visibility"
+              >
+                <!-- Eye Icon -->
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Checkbox & Forgot Password -->
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center space-x-2.5 cursor-pointer">
+              <input 
+                type="checkbox" 
+                checked 
+                class="w-4 h-4 rounded border-hairline text-mineralTeal focus:ring-mineralTeal focus:ring-offset-0 focus:ring-1 accent-mineralTeal"
+              >
+              <span class="text-xs text-slateText select-none">Keep workstation signed in for 14 days</span>
+            </label>
+            <a href="#" class="text-xs font-medium text-mineralTeal hover:underline">Forgot password?</a>
+          </div>
+
+          <!-- Primary Submit Button -->
+          <div class="pt-2">
+            <button 
+              type="submit" 
+              class="w-full py-2.5 px-4 bg-mineralTeal hover:bg-tealHover active:translate-y-[1px] text-white text-sm font-medium rounded-lg shadow-subtle transition-colors flex items-center justify-center space-x-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-mineralTeal"
+            >
+              <span>Sign in to Console</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Divider -->
+          <div class="relative my-6">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t border-hairline"></div>
+            </div>
+            <div class="relative flex justify-center text-xs">
+              <span class="px-3 bg-paper text-slateText font-medium">Or continue with</span>
+            </div>
+          </div>
+
+          <!-- SSO Buttons Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            <button 
+              type="button" 
+              class="flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-lg border border-hairline bg-paper hover:bg-zincWash active:translate-y-[1px] text-xs font-medium text-charcoal transition shadow-subtle focus:outline-none focus:ring-2 focus:ring-mineralTeal"
+            >
+              <!-- Google icon -->
+              <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              </svg>
+              <span>Google Workspace</span>
+            </button>
+            <button 
+              type="button" 
+              class="flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-lg border border-hairline bg-paper hover:bg-zincWash active:translate-y-[1px] text-xs font-medium text-charcoal transition shadow-subtle focus:outline-none focus:ring-2 focus:ring-mineralTeal"
+            >
+              <!-- SAML Key icon -->
+              <svg class="w-4 h-4 text-slateText" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+              </svg>
+              <span>SAML SSO</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Access Request Footer -->
+        <p class="mt-8 text-center text-xs text-slateText">
+          New to SignalLedger? 
+          <a href="#" class="font-medium text-mineralTeal hover:underline ml-1">Request workspace access</a>
+        </p>
+      </div>
+
+      <!-- Left Column Bottom Utility / Legal -->
+      <div class="pt-6 border-t border-hairline flex items-center justify-between text-[11px] text-slateText">
+        <span>SignalLedger Infrastructure v2.14.0</span>
+        <div class="flex space-x-4">
+          <a href="#" class="hover:text-charcoal transition">Privacy Policy</a>
+          <a href="#" class="hover:text-charcoal transition">Terms of Service</a>
+          <a href="#" class="hover:text-charcoal transition">Security</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT ARCHITECTURAL TELEMETRY PREVIEW COLUMN (45% on lg screens) -->
+    <div class="w-full lg:w-[45%] bg-[#F8F9FA] bg-grid-pattern flex flex-col justify-between p-8 sm:p-12 lg:p-14 relative overflow-hidden">
+      
+      <!-- Top Ingress Status -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-mono font-medium tracking-tight text-charcoal">FLEET OPERATIONAL</span>
+        </div>
+        <div class="text-[11px] font-mono text-slateText bg-paper px-2.5 py-1 rounded border border-hairline shadow-subtle">
+          LATENCY: <span class="text-mineralTeal font-medium">38.4ms</span> avg
+        </div>
+      </div>
+
+      <!-- Architectural Preview Dashboard Card -->
+      <div class="my-8 max-w-lg w-full mx-auto space-y-5">
+        
+        <!-- Live Edge Node Health Card -->
+        <div class="bg-paper border border-hairline rounded-xl p-5 shadow-card">
+          <div class="flex items-center justify-between pb-3 border-b border-hairline">
+            <div>
+              <h2 class="text-xs font-semibold tracking-tight uppercase text-charcoal">Multi-Region Telemetry Ingress</h2>
+              <p class="text-[11px] text-slateText mt-0.5">Real-time edge relay routing health</p>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-tealTint text-mineralTeal font-medium border border-teal-200/50">3/3 Active</span>
+          </div>
+
+          <!-- Region List -->
+          <div class="mt-4 space-y-2.5">
+            <!-- Region 1 -->
+            <div class="flex items-center justify-between p-2.5 rounded-lg bg-zincWash/60 border border-hairline/80">
+              <div class="flex items-center space-x-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <div>
+                  <div class="text-xs font-mono font-medium text-charcoal">us-east-1</div>
+                  <div class="text-[10px] text-slateText">N. Virginia (AWS Primary)</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-mono text-charcoal">19.2ms</div>
+                <div class="text-[10px] font-mono text-emerald-600">99.99% nominal</div>
+              </div>
+            </div>
+
+            <!-- Region 2 -->
+            <div class="flex items-center justify-between p-2.5 rounded-lg bg-zincWash/60 border border-hairline/80">
+              <div class="flex items-center space-x-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <div>
+                  <div class="text-xs font-mono font-medium text-charcoal">eu-central-1</div>
+                  <div class="text-[10px] text-slateText">Frankfurt (AWS Edge)</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-mono text-charcoal">38.4ms</div>
+                <div class="text-[10px] font-mono text-emerald-600">99.98% nominal</div>
+              </div>
+            </div>
+
+            <!-- Region 3 -->
+            <div class="flex items-center justify-between p-2.5 rounded-lg bg-zincWash/60 border border-hairline/80">
+              <div class="flex items-center space-x-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <div>
+                  <div class="text-xs font-mono font-medium text-charcoal">ap-northeast-1</div>
+                  <div class="text-[10px] text-slateText">Tokyo (Global Transit)</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-mono text-charcoal">51.2ms</div>
+                <div class="text-[10px] font-mono text-emerald-600">100.0% nominal</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Structured Deployment Audit Log (Monospace) -->
+        <div class="bg-paper border border-hairline rounded-xl p-5 shadow-card">
+          <div class="flex items-center justify-between pb-3 border-b border-hairline">
+            <h2 class="text-xs font-semibold tracking-tight uppercase text-charcoal">Deployment & Security Audit</h2>
+            <span class="text-[10px] font-mono text-slateText">ENCRYPTED LOG</span>
+          </div>
+
+          <div class="mt-3.5 space-y-2 font-mono text-[11px] leading-relaxed">
+            <!-- Line 1 -->
+            <div class="flex items-start space-x-2 text-charcoal">
+              <span class="text-slateText shrink-0">16:42:01</span>
+              <span class="px-1 py-0.2 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium border border-emerald-200">SYNC</span>
+              <span class="truncate">Key rotation completed for cluster <code class="text-mineralTeal">us-east-1</code></span>
+            </div>
+            <!-- Line 2 -->
+            <div class="flex items-start space-x-2 text-charcoal">
+              <span class="text-slateText shrink-0">16:38:14</span>
+              <span class="px-1 py-0.2 rounded bg-zincWash text-slateText text-[10px] font-medium border border-hairline">AUTH</span>
+              <span class="truncate">mTLS strict validation enforced across 16 PoPs</span>
+            </div>
+            <!-- Line 3 -->
+            <div class="flex items-start space-x-2 text-charcoal">
+              <span class="text-slateText shrink-0">16:20:49</span>
+              <span class="px-1 py-0.2 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium border border-emerald-200">DEPLOY</span>
+              <span class="truncate">Worker hash <code class="text-charcoal font-semibold">7a4c91e</code> published to fleet</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ingress Performance Strip -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-paper border border-hairline rounded-lg p-3.5 shadow-subtle">
+            <div class="text-[11px] text-slateText uppercase tracking-wider font-medium">Daily Ingestion</div>
+            <div class="text-base font-mono font-semibold text-charcoal mt-1">4,812,940 <span class="text-[11px] font-normal text-slateText">req</span></div>
+          </div>
+          <div class="bg-paper border border-hairline rounded-lg p-3.5 shadow-subtle">
+            <div class="text-[11px] text-slateText uppercase tracking-wider font-medium">Error Rate (5xx)</div>
+            <div class="text-base font-mono font-semibold text-emerald-600 mt-1">0.08% <span class="text-[11px] font-normal text-slateText">budget OK</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Security Posture Footer -->
+      <div class="pt-4 border-t border-hairline/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slateText gap-2">
+        <div class="flex items-center space-x-2 font-mono">
+          <svg class="w-3.5 h-3.5 text-mineralTeal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <span>SOC 2 Type II · TLS 1.3 · Hardware MFA Supported</span>
+        </div>
+        <div class="font-mono text-[10px] text-slateText/80">
+          TLS_AES_256_GCM_SHA384
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

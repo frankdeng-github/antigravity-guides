@@ -1,0 +1,57 @@
+{
+  "projectId": "11557976583145575277",
+  "title": "Guide Demo - SaaS Analytics Console",
+  "deviceType": "DESKTOP",
+  "Last Sync Time": "2026-11-30T12:27:43Z",
+  "designSystem": {
+    "assetId": "63140b01e4ab4c31b1ce076c95b50cbc",
+    "displayName": "SignalLedger",
+    "primaryColor": "#0F766E",
+    "secondaryColor": "#71717A",
+    "neutralColor": "#18181B",
+    "backgroundColor": "#FAFAFA",
+    "headlineFont": "Geist",
+    "bodyFont": "Geist",
+    "labelFont": "JetBrains Mono"
+  },
+  "screens": {
+    "dashboard": {
+      "screenId": "a274d569be864f128217bac669599924",
+      "editedScreenId": "06094cdd4ca6425dbc906021c2d45423",
+      "variantScreenId": "7939d710af074c159738487bfefa76ac",
+      "label": "Analytics Overview",
+      "sourceScreen": "projects/11557976583145575277/screens/06094cdd4ca6425dbc906021c2d45423",
+      "route": "/",
+      "dimensions": { "width": 2560, "height": 3004 }
+    },
+    "list": {
+      "screenId": "3604eac68a764eb5b3d833b42120209b",
+      "editedScreenId": "f2ba9f1c85f44a2e8ff9d65f7ea57bc3",
+      "label": "Projects Directory",
+      "sourceScreen": "projects/11557976583145575277/screens/f2ba9f1c85f44a2e8ff9d65f7ea57bc3",
+      "route": "/projects",
+      "dimensions": { "width": 2560, "height": 2290 }
+    },
+    "detail": {
+      "screenId": "caae27e817d644b28bc32d66fcbdc6f3",
+      "label": "Service Telemetry Detail",
+      "sourceScreen": "projects/11557976583145575277/screens/caae27e817d644b28bc32d66fcbdc6f3",
+      "route": "/projects/:id",
+      "dimensions": { "width": 2560, "height": 2598 }
+    },
+    "settings": {
+      "screenId": "ded22189f37c451b891f878ce47234c3",
+      "label": "Workspace Settings",
+      "sourceScreen": "projects/11557976583145575277/screens/ded22189f37c451b891f878ce47234c3",
+      "route": "/settings",
+      "dimensions": { "width": 2560, "height": 3634 }
+    },
+    "login": {
+      "screenId": "87084da66be04fb0afc553025fc40f76",
+      "label": "Sign in - SignalLedger",
+      "sourceScreen": "projects/11557976583145575277/screens/87084da66be04fb0afc553025fc40f76",
+      "route": "/login",
+      "dimensions": { "width": 2560, "height": 2048 }
+    }
+  }
+}

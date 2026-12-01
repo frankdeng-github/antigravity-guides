@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Google Stitch 全栈实战指南（MCP + 3 大插件 / 16 项 Skills）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --sidebar-w: 290px;
+      --header-h: 58px;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 20px); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+      font-size: 15.5px;
+    }
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .top-nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .top-nav-link:hover { background: var(--surface-muted); color: var(--text); }
+    .top-nav-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .toc-toggle {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .layout {
+      display: flex;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding-top: var(--header-h);
+    }
+    .sidebar {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      width: var(--sidebar-w);
+      flex: 0 0 var(--sidebar-w);
+      overflow-y: auto;
+      padding: 24px 16px 36px 20px;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .sidebar-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 12px 10px;
+    }
+    .toc-link {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border-left: 2px solid transparent;
+      transition: all 0.12s;
+    }
+    .toc-link:hover { color: var(--text); background: var(--surface-muted); }
+    .toc-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+    .toc-level-3 { padding-left: 22px; font-size: 12.5px; }
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 44px 72px;
+    }
+    .article {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 48px 56px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .article h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .article h2 {
+      font-size: 1.45rem;
+      line-height: 1.35;
+      margin: 42px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .article h3 {
+      font-size: 1.15rem;
+      line-height: 1.4;
+      margin: 28px 0 10px;
+      color: #1e293b;
+    }
+    .article h4 { font-size: 1rem; margin: 20px 0 8px; }
+    .article p { margin: 0 0 14px; }
+    .article a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .article a:hover { text-decoration: underline; }
+    .article ul, .article ol { padding-left: 24px; margin: 0 0 16px; }
+    .article li { margin: 5px 0; }
+    .article hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+    .article code {
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.87em;
+      background: var(--surface-muted);
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .code-wrap {
+      position: relative;
+      margin: 16px 0 20px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+    }
+    .copy-btn {
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; color: #fff; }
+    .article pre {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      background: transparent;
+      color: var(--code-text);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .article pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .article table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+    .article th {
+      background: var(--surface-muted);
+      font-weight: 600;
+      color: var(--text);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .article td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .article tr:last-child td { border-bottom: none; }
+    .article blockquote {
+      margin: 16px 0;
+      padding: 12px 18px;
+      border-left: 4px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: 0 8px 8px 0;
+      color: var(--text-muted);
+    }
+    .callout {
+      margin: 18px 0;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border-left: 4px solid;
+      background: var(--surface-muted);
+    }
+    .callout-title { font-weight: 700; font-size: 13.5px; margin-bottom: 6px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-note { border-color: #3b82f6; background: #eff6ff; }
+    .callout-note .callout-title { color: #1d4ed8; }
+    .callout-tip { border-color: #10b981; background: #ecfdf5; }
+    .callout-tip .callout-title { color: #047857; }
+    .callout-important { border-color: #6366f1; background: #eef2ff; }
+    .callout-important .callout-title { color: #4338ca; }
+    .callout-warning { border-color: #f59e0b; background: #fffbeb; }
+    .callout-warning .callout-title { color: #b45309; }
+    .callout-caution { border-color: #ef4444; background: #fef2f2; }
+    .callout-caution .callout-title { color: #b91c1c; }
+    .mermaid {
+      margin: 22px 0;
+      padding: 20px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      text-align: center;
+    }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .article img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 18px auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      cursor: zoom-in;
+    }
+    .footer-meta {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    @media (max-width: 980px) {
+      .toc-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: var(--header-h);
+        z-index: 35;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 20px 14px 48px; }
+      .article { padding: 24px 18px 36px; border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button class="toc-toggle" id="tocToggle" type="button">目录</button>
+      <span class="brand-badge">SR</span>
+      <span>Stitch × Remotion 实战指南</span>
+    </div>
+    <nav class="top-nav"><a class="top-nav-link active" href="./stitch-guide.html">Stitch 实战指南</a><a class="top-nav-link " href="./remotion-guide.html">Remotion 实战指南</a><a class="top-nav-link " href="../../README.md">总览 README</a></nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-title">本页目录</div>
+      <nav id="tocNav">
+        <a class="toc-link toc-level-2" href="#1-全景概览3-大插件16-个-skills-与-18-个-mcp-工具" data-target="1-全景概览3-大插件16-个-skills-与-18-个-mcp-工具">1. 全景概览：3 大插件、16 个 Skills 与 18 个 MCP 工具</a>
+<a class="toc-link toc-level-3" href="#11-插件与-skill-全表3-plugins-16-skills" data-target="11-插件与-skill-全表3-plugins-16-skills">1.1 插件与 Skill 全表（3 Plugins / 16 Skills）</a>
+<a class="toc-link toc-level-3" href="#12-stitch-mcp-server-全量-18-个工具速查表" data-target="12-stitch-mcp-server-全量-18-个工具速查表">1.2 Stitch MCP Server 全量 18 个工具速查表</a>
+<a class="toc-link toc-level-2" href="#2-环境检查与-mcp-配置" data-target="2-环境检查与-mcp-配置">2. 环境检查与 MCP 配置</a>
+<a class="toc-link toc-level-3" href="#21-检查-mcp-注册状态" data-target="21-检查-mcp-注册状态">2.1 检查 MCP 注册状态</a>
+<a class="toc-link toc-level-3" href="#22-配置文件路径说明新版-vs-旧文档差异" data-target="22-配置文件路径说明新版-vs-旧文档差异">2.2 配置文件路径说明（新版 vs 旧文档差异）</a>
+<a class="toc-link toc-level-3" href="#23-一句话连通性验收" data-target="23-一句话连通性验收">2.3 一句话连通性验收</a>
+<a class="toc-link toc-level-2" href="#3-核心心智模型core-mental-model" data-target="3-核心心智模型core-mental-model">3. 核心心智模型（Core Mental Model）</a>
+<a class="toc-link toc-level-2" href="#4-案例-1简单现代落地页6-步端到端实战" data-target="4-案例-1简单现代落地页6-步端到端实战">4. 案例 1：简单现代落地页（6 步端到端实战）</a>
+<a class="toc-link toc-level-3" href="#第-1-步创建-stitch-项目createproject" data-target="第-1-步创建-stitch-项目createproject">第 1 步：创建 Stitch 项目（create_project）</a>
+<a class="toc-link toc-level-3" href="#第-2-步按-taste-design-规范编写-designmd" data-target="第-2-步按-taste-design-规范编写-designmd">第 2 步：按 taste-design 规范编写 DESIGN.md</a>
+<a class="toc-link toc-level-3" href="#第-3-步上传-designmd-并创建项目级设计系统" data-target="第-3-步上传-designmd-并创建项目级设计系统">第 3 步：上传 DESIGN.md 并创建项目级设计系统</a>
+<a class="toc-link toc-level-3" href="#第-4-步结构化提示词生屏generatescreenfromtext并下载初稿" data-target="第-4-步结构化提示词生屏generatescreenfromtext并下载初稿">第 4 步：结构化提示词生屏（generate_screen_from_text）并下载初稿</a>
+<a class="toc-link toc-level-3" href="#第-5-步探索视觉变体generatevariants" data-target="第-5-步探索视觉变体generatevariants">第 5 步：探索视觉变体（generate_variants）</a>
+<a class="toc-link toc-level-3" href="#第-6-步视觉质检与定向精修editscreens-前后对比" data-target="第-6-步视觉质检与定向精修editscreens-前后对比">第 6 步：视觉质检与定向精修（edit_screens 前后对比）</a>
+<a class="toc-link toc-level-2" href="#5-案例-2复杂多页-saas-分析控制台-react-应用" data-target="5-案例-2复杂多页-saas-分析控制台-react-应用">5. 案例 2：复杂多页 SaaS 分析控制台 → React 应用</a>
+<a class="toc-link toc-level-3" href="#第-1-步项目宪章sitemd与设计系统designmd" data-target="第-1-步项目宪章sitemd与设计系统designmd">第 1 步：项目宪章（SITE.md）与设计系统（DESIGN.md）</a>
+<a class="toc-link toc-level-3" href="#第-2-步多屏一致性生成5-个-desktop-画面" data-target="第-2-步多屏一致性生成5-个-desktop-画面">第 2 步：多屏一致性生成（5 个 DESKTOP 画面）</a>
+<a class="toc-link toc-level-3" href="#第-3-步跨屏批量编辑editscreens与布局变体探索generatevariants" data-target="第-3-步跨屏批量编辑editscreens与布局变体探索generatevariants">第 3 步：跨屏批量编辑（edit_screens）与布局变体探索（generate_variants）</a>
+<a class="toc-link toc-level-3" href="#第-4-步按-stitchreact-components-落地-vite-react-ts-应用" data-target="第-4-步按-stitchreact-components-落地-vite-react-ts-应用">第 4 步：按 stitch::react-components 落地 Vite + React + TS 应用</a>
+<a class="toc-link toc-level-2" href="#6-多-skill-amp-多-mcp-组合配方recipes" data-target="6-多-skill-amp-多-mcp-组合配方recipes">6. 多 Skill &amp;amp; 多 MCP 组合配方（Recipes）</a>
+<a class="toc-link toc-level-3" href="#61-配方流向图已有前端代码-stitch-设计稿" data-target="61-配方流向图已有前端代码-stitch-设计稿">6.1 配方流向图：已有前端代码 → Stitch 设计稿</a>
+<a class="toc-link toc-level-3" href="#62-配方流向图接力棒式自治多页构建stitch-loop-chrome-devtools-mcp" data-target="62-配方流向图接力棒式自治多页构建stitch-loop-chrome-devtools-mcp">6.2 配方流向图：接力棒式自治多页构建（stitch-loop + Chrome DevTools MCP）</a>
+<a class="toc-link toc-level-3" href="#63-各组合配方实操要点" data-target="63-各组合配方实操要点">6.3 各组合配方实操要点</a>
+<a class="toc-link toc-level-2" href="#7-现代高审美提示词工程anti-slop-prompting-craft" data-target="7-现代高审美提示词工程anti-slop-prompting-craft">7. 现代高审美提示词工程（Anti-Slop Prompting Craft）</a>
+<a class="toc-link toc-level-3" href="#71-提示词结构公式生成阶段-vs-编辑阶段" data-target="71-提示词结构公式生成阶段-vs-编辑阶段">7.1 提示词结构公式（生成阶段 vs 编辑阶段）</a>
+<a class="toc-link toc-level-3" href="#72-术语升级映射表" data-target="72-术语升级映射表">7.2 术语升级映射表</a>
+<a class="toc-link toc-level-3" href="#73-taste-design-反-ai-廉价感anti-slop红线清单" data-target="73-taste-design-反-ai-廉价感anti-slop红线清单">7.3 taste-design 反 AI 廉价感（Anti-Slop）红线清单</a>
+<a class="toc-link toc-level-2" href="#8-常见问题与排障清单troubleshooting" data-target="8-常见问题与排障清单troubleshooting">8. 常见问题与排障清单（Troubleshooting）</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <article class="article">
+        <h1 id="google-stitch-全栈实战指南mcp-3-大插件-16-项-skills">Google Stitch 全栈实战指南（MCP + 3 大插件 / 16 项 Skills）</h1>
+<blockquote>
+<p>本文档面向 Antigravity 与 AI 编码工作流，系统整理 Google Stitch MCP Server（18 个原生工具）与官方 <code>stitch-skills</code> 体系（3 个插件、16 个 Skills）的完整能力、真实端到端案例、多工具组合配方、反 AI 廉价感提示词工程以及排障清单。</p>
+</blockquote>
+<hr>
+<h2 id="1-全景概览3-大插件16-个-skills-与-18-个-mcp-工具">1. 全景概览：3 大插件、16 个 Skills 与 18 个 MCP 工具</h2>
+<h3 id="11-插件与-skill-全表3-plugins-16-skills">1.1 插件与 Skill 全表（3 Plugins / 16 Skills）</h3>
+<p>当前环境在 <code>~/.gemini/config/plugins/</code> 下安装了 3 个 Stitch 插件，共包含 <strong>16 个 Skills</strong>：</p>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">插件</th>
+<th align="left">Skill 目录名</th>
+<th align="left">Frontmatter <code>name</code></th>
+<th align="left">核心职责与适用场景</th>
+</tr>
+</thead><tbody><tr>
+<td align="left"><strong><code>stitch-design</code></strong></td>
+<td align="left"><code>code-to-design</code></td>
+<td align="left"><code>stitch::code-to-design</code></td>
+<td align="left"><strong>已有代码逆向进 Stitch</strong>：串联 <code>extract-static-html</code> → <code>extract-design-md</code> → <code>manage-design-system</code> → <code>upload-to-stitch</code>，把 React/Vite/Next.js/Angular/Vue 页面无损迁入 Stitch 继续迭代</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-design</code></strong></td>
+<td align="left"><code>extract-design-md</code></td>
+<td align="left"><code>stitch::extract-design-md</code></td>
+<td align="left"><strong>从源码或在线 URL 提炼 <code>DESIGN.md</code></strong>：解析 Tailwind 配置、CSS 变量、组件样式或通过 <code>scripts/extract-live-url.mjs</code>（Puppeteer）抓取线上页面计算样式并生成含 YAML frontmatter 的 <code>DESIGN.md</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-design</code></strong></td>
+<td align="left"><code>extract-static-html</code></td>
+<td align="left"><code>stitch::extract-static-html</code></td>
+<td align="left"><strong>单文件静态 HTML 快照</strong>：推荐 Strategy A（<code>scripts/snapshot.ts</code> + Puppeteer，自动内联 CSSOM、图片与 <code>@font-face</code> base64、去除 HMR/脚本），备选 Strategy B（浏览器交互抓取）与 <code>MockPage.jsx</code> 兜底</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-design</code></strong></td>
+<td align="left"><code>generate-design</code></td>
+<td align="left"><code>stitch::generate-design</code></td>
+<td align="left"><strong>AI 生屏与迭代核心</strong>：执行提示词增强管线，支持文本生屏（<code>generate_screen_from_text</code>）、图片/草图生屏（上传后 <code>edit_screens</code>）、局部/批量编辑（<code>edit_screens</code>）与变体探索（<code>generate_variants</code>）</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-design</code></strong></td>
+<td align="left"><code>manage-design-system</code></td>
+<td align="left"><code>stitch::manage-design-system</code></td>
+<td align="left"><strong>项目级设计系统管理</strong>：从画面或描述合成 <code>DESIGN.md</code>，通过 <code>upload_to_stitch.py</code> / <code>upload_design_md</code> + <code>create_design_system_from_design_md</code>（或 <code>create_design_system</code> + <code>update_design_system</code>）建库，并用 <code>apply_design_system</code> 批量应用</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-design</code></strong></td>
+<td align="left"><code>upload-to-stitch</code></td>
+<td align="left"><code>stitch::upload-to-stitch</code></td>
+<td align="left"><strong>大文件安全上传</strong>：用 <code>scripts/upload_to_stitch.py</code> 直接走 HTTP <code>/v1/projects/{projectId}/screens:batchCreate</code> 上传 <code>.png</code>/<code>.jpg</code>/<code>.jpeg</code>/<code>.webp</code>/<code>.html</code>/<code>.htm</code>/<code>.md</code>，彻底绕开 MCP 参数 base64 的输出 token 上限</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-build</code></strong></td>
+<td align="left"><code>react-components</code></td>
+<td align="left"><code>stitch::react-components</code></td>
+<td align="left"><strong>Stitch → 模块化 React + Vite + TS</strong>：强制执行 <code>fetch-stitch.sh</code> 拉取、同步 <code>resources/style-guide.json</code>、拆分子组件并要求 <code>Readonly [ComponentName]Props</code>、抽离 hooks 与 <code>src/data/mockData.ts</code>、替换 <code>href=&quot;#&quot;</code> 为 <code>&lt;Link&gt;</code>、全量补齐 <code>dark:</code> 样式</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-build</code></strong></td>
+<td align="left"><code>react-native</code></td>
+<td align="left"><code>stitch::react-native</code></td>
+<td align="left"><strong>Stitch → React Native + StyleSheet</strong>：提取 <code>src/theme.ts</code>，按 Atomic Design 拆分为 <code>atoms/</code>、<code>molecules/</code>、<code>organisms/</code>，映射 HTML 为 <code>View</code>/<code>Text</code>/<code>Pressable</code>/<code>SafeAreaView</code> 并强制导出 <code>[ComponentName]Props</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-build</code></strong></td>
+<td align="left"><code>react-vite-dashboard</code></td>
+<td align="left"><code>react-vite-dashboard</code></td>
+<td align="left"><strong>数据密集型仪表盘工程化</strong>：基于 React 18 + Vite + TS + TanStack Query + React Router（可选 <code>ethers</code> v6 / <code>viem</code> 只读链上数据），提供 <code>DESIGN.md</code> Token 桥接与 <code>npx @google/design.md lint DESIGN.md</code> 校验</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-build</code></strong></td>
+<td align="left"><code>remotion</code></td>
+<td align="left"><code>remotion</code></td>
+<td align="left"><strong>Stitch → Remotion 演示视频</strong>：读取项目所有画面尺寸与截图，生成 <code>screens.json</code>、<code>ScreenSlide.tsx</code> 与 <code>WalkthroughComposition.tsx</code>，结合 <code>@remotion/transitions</code> 输出产品走查视频</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-build</code></strong></td>
+<td align="left"><code>shadcn-ui</code></td>
+<td align="left"><code>shadcn-ui</code></td>
+<td align="left"><strong>shadcn/ui 组件集成</strong>：配合 <code>shadcn</code> MCP 工具（<code>list_components</code>、<code>get_component_metadata</code>、<code>get_component_demo</code>、<code>get_component</code>、<code>list_blocks</code>、<code>get_block</code>、<code>get_project_registries</code> 等）与 <code>npx shadcn@latest add</code> 快速装配可定制 UI</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-utilities</code></strong></td>
+<td align="left"><code>design-md</code></td>
+<td align="left"><code>design-md</code></td>
+<td align="left"><strong>从 Stitch 项目反向提炼语义化 <code>DESIGN.md</code></strong>：调用 <code>get_project</code> / <code>get_screen</code> 解析视觉氛围、色彩角色、字体层次、圆角物理隐喻与阴影层级</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-utilities</code></strong></td>
+<td align="left"><code>enhance-prompt</code></td>
+<td align="left"><code>enhance-prompt</code></td>
+<td align="left"><strong>提示词结构化增强</strong>：把模糊的一句话需求补全为包含平台、页面结构编号、UI 专业术语、氛围形容词（以及可选 <code>DESIGN SYSTEM (REQUIRED)</code> 块）的 Stitch 提示词</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-utilities</code></strong></td>
+<td align="left"><code>site-md</code></td>
+<td align="left"><code>site-md</code></td>
+<td align="left"><strong>多页站点宪章 <code>.stitch/SITE.md</code></strong>：定义 Core Identity、Visual Language、目录架构、实时 Sitemap（<code>[x]</code>/<code>[ ]</code>）与按 High/Medium/Low 拆分的 Roadmap</td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-utilities</code></strong></td>
+<td align="left"><code>stitch-loop</code></td>
+<td align="left"><code>stitch-loop</code></td>
+<td align="left"><strong>接力棒式自治建站循环</strong>：读取 <code>.stitch/next-prompt.md</code> 生成单页 → 接入 <code>site/public/</code> 与导航 → 可选 Chrome DevTools MCP 视觉对账 → 更新 <code>SITE.md</code> 与下一棒 <code>next-prompt.md</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>stitch-utilities</code></strong></td>
+<td align="left"><code>taste-design</code></td>
+<td align="left"><code>taste-design</code></td>
+<td align="left"><strong>高审美反 AI 廉价感（Anti-Slop）规范</strong>：强制禁用 <code>Inter</code>、<code>#000000</code>、霓虹紫蓝光晕、3 等分卡片与编造统计数字，注入低饱和单主色、非对称构图、Inline Image Typography 与 Spring 物理动效</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="12-stitch-mcp-server-全量-18-个工具速查表">1.2 Stitch MCP Server 全量 18 个工具速查表</h3>
+<p>所有 Stitch MCP 工具的真实 Schema 位于 <code>~/.gemini/antigravity/mcp/stitch/*.json</code>，按功能分为 <strong>项目管理（5 个）</strong>、<strong>画面与文件（4 个）</strong>、<strong>AI 生成与编辑（3 个）</strong>、<strong>设计系统（6 个）</strong>：</p>
+<h4 id="a-项目管理project5-个">A. 项目管理（Project，5 个）</h4>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">工具名</th>
+<th align="left">核心参数（必填加粗）</th>
+<th align="left">说明与注意事项</th>
+</tr>
+</thead><tbody><tr>
+<td align="left"><code>list_projects</code></td>
+<td align="left"><code>filter</code>（如 <code>&quot;view=owned&quot;</code> / <code>&quot;view=shared&quot;</code>）、<code>pageSize</code>（默认 50，上限 100）、<code>pageToken</code></td>
+<td align="left">返回轻量项目列表（不含 screens 详情与 designSystem markdown），按最近更新排序</td>
+</tr>
+<tr>
+<td align="left"><code>create_project</code></td>
+<td align="left"><code>title</code>（可选）</td>
+<td align="left">创建新的 Stitch 项目容器，返回 <code>projects/{project}</code></td>
+</tr>
+<tr>
+<td align="left"><code>get_project</code></td>
+<td align="left"><strong><code>name</code></strong>（格式 <code>projects/{project}</code>）</td>
+<td align="left">返回完整项目配置，包含 <code>designTheme</code> 与画布上的 <code>screenInstances</code> 列表</td>
+</tr>
+<tr>
+<td align="left"><code>update_project</code></td>
+<td align="left"><strong><code>name</code></strong>（<code>projects/{project}</code>）、<code>title</code>、<code>backgroundTheme</code>、<code>visibility</code>（<code>PUBLIC</code>/<code>PRIVATE</code>）、<code>screenInstances</code>、<code>updateMask</code></td>
+<td align="left">更新项目元数据或画布实例坐标/尺寸/标签/隐藏状态，同时支持 V1 与 V2 项目</td>
+</tr>
+<tr>
+<td align="left"><code>delete_project</code></td>
+<td align="left"><strong><code>name</code></strong>（<code>projects/{project}</code>）</td>
+<td align="left">永久删除项目，不可撤销；调用前应先向用户确认</td>
+</tr>
+</tbody></table></div>
+<h4 id="b-画面与文件screen-amp-file4-个">B. 画面与文件（Screen &amp; File，4 个）</h4>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">工具名</th>
+<th align="left">核心参数（必填加粗）</th>
+<th align="left">说明与注意事项</th>
+</tr>
+</thead><tbody><tr>
+<td align="left"><code>list_screens</code></td>
+<td align="left"><strong><code>projectId</code></strong>（纯数字 ID，不带 <code>projects/</code> 前缀）</td>
+<td align="left">列出指定项目内的全部画面</td>
+</tr>
+<tr>
+<td align="left"><code>get_screen</code></td>
+<td align="left"><strong><code>name</code></strong>（格式 <code>projects/{project}/screens/{screen}</code>）</td>
+<td align="left">获取单个画面详情，包括 <code>screenshot.downloadUrl</code>、<code>htmlCode.downloadUrl</code>、<code>width</code>、<code>height</code>、<code>deviceType</code> 等</td>
+</tr>
+<tr>
+<td align="left"><code>update_screen</code></td>
+<td align="left"><strong><code>name</code></strong>（<code>projects/{project}/screens/{screen}</code>）、<code>htmlCodeBase64</code>、<code>screenshotBase64</code>、<code>updateMask</code>（如 <code>[&quot;html_code&quot;, &quot;screenshot&quot;]</code>）</td>
+<td align="left">更新指定画面的 HTML 或截图 base64（注意大文件勿直接走 MCP，请改用 <code>upload_to_stitch.py</code>）</td>
+</tr>
+<tr>
+<td align="left"><code>download_file</code></td>
+<td align="left"><strong><code>name</code></strong>（格式 <code>projects/{project}/files/{file}</code>，取自 <code>html_code.name</code> 或 <code>screenshot.name</code>）</td>
+<td align="left">通过 MCP 下载画面 HTML（返回 <code>html</code>）或截图（返回 base64 <code>image</code> 及 <code>image_metadata</code>）；CLI 下载大文件亦可用 <code>curl -L</code> 请求 <code>downloadUrl</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="c-ai-生成与编辑generation-amp-editing3-个">C. AI 生成与编辑（Generation &amp; Editing，3 个）</h4>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">工具名</th>
+<th align="left">核心参数（必填加粗）</th>
+<th align="left">说明与注意事项</th>
+</tr>
+</thead><tbody><tr>
+<td align="left"><code>generate_screen_from_text</code></td>
+<td align="left"><strong><code>projectId</code></strong>、<strong><code>prompt</code></strong>、<code>deviceType</code>（<code>MOBILE</code>/<code>DESKTOP</code>/<code>TABLET</code>/<code>AGNOSTIC</code>）、<code>designSystem</code>（如 <code>assets/{id}</code>）、<code>modelId</code>（<code>GEMINI_3_8_FLASH</code>/<code>GEMINI_3_5_FLASH_LITE</code>）</td>
+<td align="left">耗时可达数分钟；若遇超时/断连<strong>不要立即重试</strong>，应每隔 30 秒调用 <code>get_screen</code> 轮询（最多 10 次）。返回 <code>output_components</code> 中的文字与后续建议</td>
+</tr>
+<tr>
+<td align="left"><code>edit_screens</code></td>
+<td align="left"><strong><code>projectId</code></strong>、<strong><code>selectedScreenIds</code></strong>（不带 <code>screens/</code> 前缀的 ID 数组）、<strong><code>prompt</code></strong>、<code>deviceType</code>、<code>modelId</code></td>
+<td align="left">对一个或多个既有画面执行定向或批量修改；同样可能耗时数分钟，超时勿重复提交</td>
+</tr>
+<tr>
+<td align="left"><code>generate_variants</code></td>
+<td align="left"><strong><code>projectId</code></strong>、<strong><code>selectedScreenIds</code></strong>、<strong><code>prompt</code></strong>、<strong><code>variantOptions</code></strong>（<code>variantCount</code>: 1–5 默认 3；<code>creativeRange</code>: <code>REFINE</code>/<code>EXPLORE</code>/<code>REIMAGINE</code>；<code>aspects</code>: <code>LAYOUT</code>/<code>COLOR_SCHEME</code>/<code>IMAGES</code>/<code>TEXT_FONT</code>/<code>TEXT_CONTENT</code>）、<code>deviceType</code>、<code>modelId</code></td>
+<td align="left">基于现有画面探索多版本方案；若超时用 <code>get_screen</code> 轮询</td>
+</tr>
+</tbody></table></div>
+<h4 id="d-设计系统design-system6-个">D. 设计系统（Design System，6 个）</h4>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">工具名</th>
+<th align="left">核心参数（必填加粗）</th>
+<th align="left">说明与注意事项</th>
+</tr>
+</thead><tbody><tr>
+<td align="left"><code>list_design_systems</code></td>
+<td align="left"><code>projectId</code>（可选；留空则返回全局设计系统）</td>
+<td align="left">列出项目或全局的设计系统资产（返回 <code>assets/{asset_id}</code>）</td>
+</tr>
+<tr>
+<td align="left"><code>create_design_system</code></td>
+<td align="left"><strong><code>designSystem</code></strong>（含 <code>displayName</code> 与 <code>theme</code>；<code>theme</code> 必填 <code>colorMode</code>、<code>headlineFont</code>、<code>bodyFont</code>、<code>roundness</code>、<code>customColor</code>）、<code>projectId</code>（可选）</td>
+<td align="left">创建结构化设计系统；Schema 说明创建后需紧接着调用 <code>update_design_system</code> 以应用并展示</td>
+</tr>
+<tr>
+<td align="left"><code>update_design_system</code></td>
+<td align="left"><strong><code>name</code></strong>（<code>assets/{asset_id}</code>）、<strong><code>projectId</code></strong>、<strong><code>designSystem</code></strong></td>
+<td align="left">更新设计系统 Token；可配置 <code>colorVariant</code>、<code>labelFont</code>、<code>override*Color</code>、<code>designMd</code>、<code>spacing</code>、<code>typography</code>（切勿传旧字段 <code>font</code>）</td>
+</tr>
+<tr>
+<td align="left"><code>upload_design_md</code></td>
+<td align="left"><strong><code>projectId</code></strong>、<strong><code>designMdBase64</code></strong>（有效 UTF-8 base64）</td>
+<td align="left">上传轻量 <code>DESIGN.md</code>（建议 &lt;5KB）；大文件请用 <code>upload_to_stitch.py</code>。之后必须紧接着调用 <code>create_design_system_from_design_md</code></td>
+</tr>
+<tr>
+<td align="left"><code>create_design_system_from_design_md</code></td>
+<td align="left"><strong><code>projectId</code></strong>、<strong><code>selectedScreenInstance</code></strong>（含 <code>id</code> 与 <code>sourceScreen</code>）、<code>deviceType</code>（可选）</td>
+<td align="left">基于已上传的 <code>DESIGN.md</code> 画面实例解析 YAML frontmatter 并生成项目级设计系统（无需再手动调用 <code>update_design_system</code>）</td>
+</tr>
+<tr>
+<td align="left"><code>apply_design_system</code></td>
+<td align="left"><strong><code>projectId</code></strong>、<strong><code>assetId</code></strong>（不带 <code>assets/</code> 前缀）、<strong><code>selectedScreenInstances</code></strong>（仅含 <code>id</code> 与 <code>sourceScreen</code> 的数组）</td>
+<td align="left">将指定设计系统批量应用到已有画面；<strong>严禁</strong>传入 <code>x</code>/<code>y</code>/<code>width</code>/<code>height</code>，并过滤掉 <code>type: &quot;DESIGN_SYSTEM_INSTANCE&quot;</code> 的实例</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-环境检查与-mcp-配置">2. 环境检查与 MCP 配置</h2>
+<h3 id="21-检查-mcp-注册状态">2.1 检查 MCP 注册状态</h3>
+<p>在终端执行以下命令确认 <code>stitch</code> MCP 已启用：</p>
+<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">agy mcp list</code></pre></div>
+<p>预期输出示例：</p>
+<div class="code-wrap"><div class="code-header"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">NAME    TYPE  STATUS   COMMAND/URL
+stitch  http  enabled  https://stitch.googleapis.com/mcp</code></pre></div>
+<h3 id="22-配置文件路径说明新版-vs-旧文档差异">2.2 配置文件路径说明（新版 vs 旧文档差异）</h3>
+<div class="callout callout-important"><div class="callout-title">重要 Important</div><div class="callout-body"><p>部分旧版 <code>SKILL.md</code>（例如 <code>upload-to-stitch</code>）仍写着 <code>.gemini/antigravity/mcp_config.json</code>，但在当前 Antigravity 环境中，<strong>实际生效的配置路径是 <code>/home/frank/.gemini/config/mcp_config.json</code></strong>（<code>~/.gemini/config/mcp_config.json</code>）。修改或排查 API Key 时请以 <code>~/.gemini/config/mcp_config.json</code> 为准。</p>
+</div></div>
+<p>参考配置结构（切勿将真实密钥提交进仓库）：</p>
+<div class="code-wrap"><div class="code-header"><span>json</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;stitch&quot;: {
+      &quot;serverUrl&quot;: &quot;https://stitch.googleapis.com/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;X-Goog-Api-Key&quot;: &quot;&lt;YOUR_STITCH_API_KEY&gt;&quot;
+      },
+      &quot;disabled&quot;: false
+    }
+  }
+}</code></pre></div>
+<h3 id="23-一句话连通性验收">2.3 一句话连通性验收</h3>
+<p>配置完成后，在对话中向 Agent 发送：</p>
+<div class="code-wrap"><div class="code-header"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">List my Stitch projects</code></pre></div>
+<p>若 MCP 连通正常，Agent 会调用 <code>list_projects</code> 并返回你的项目 ID（<code>projects/&lt;id&gt;</code>）与标题列表。</p>
+<hr>
+<h2 id="3-核心心智模型core-mental-model">3. 核心心智模型（Core Mental Model）</h2>
+<p>Stitch 高质量出图与代码交付的核心原则是 <strong>「语义与结构分离」</strong>：先定审美与 Design Tokens（<code>DESIGN.md</code>），再写纯结构化的画面提示词，最后通过批量编辑、变体对比与 AST 规范化导出落地代码。</p>
+<div class="mermaid" data-rendered="true"><svg id="mmd-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1024.203125px;" viewBox="4 4 1024.203125 198.25" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mmd-0{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;fill:#1e293b;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mmd-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mmd-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mmd-0 .error-icon{fill:#f1f5f9;}#mmd-0 .error-text{fill:#0e0a06;stroke:#0e0a06;}#mmd-0 .edge-thickness-normal{stroke-width:1px;}#mmd-0 .edge-thickness-thick{stroke-width:3.5px;}#mmd-0 .edge-pattern-solid{stroke-dasharray:0;}#mmd-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#mmd-0 .edge-pattern-dashed{stroke-dasharray:3;}#mmd-0 .edge-pattern-dotted{stroke-dasharray:2;}#mmd-0 .marker{fill:#64748b;stroke:#64748b;}#mmd-0 .marker.cross{stroke:#64748b;}#mmd-0 svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;}#mmd-0 p{margin:0;}#mmd-0 .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;}#mmd-0 .cluster-label text{fill:#0e0a06;}#mmd-0 .cluster-label span{color:#0e0a06;}#mmd-0 .cluster-label span p{background-color:transparent;}#mmd-0 .label text,#mmd-0 span{fill:#1e293b;color:#1e293b;}#mmd-0 .node rect,#mmd-0 .node circle,#mmd-0 .node ellipse,#mmd-0 .node polygon,#mmd-0 .node path{fill:#eef2ff;stroke:#6366f1;stroke-width:1px;}#mmd-0 .rough-node .label text,#mmd-0 .node .label text,#mmd-0 .image-shape .label,#mmd-0 .icon-shape .label{text-anchor:middle;}#mmd-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mmd-0 .rough-node .label,#mmd-0 .node .label,#mmd-0 .image-shape .label,#mmd-0 .icon-shape .label{text-align:center;}#mmd-0 .node.clickable{cursor:pointer;}#mmd-0 .root .anchor path{fill:#64748b!important;stroke-width:0;stroke:#64748b;}#mmd-0 .arrowheadPath{fill:#0b0b0b;}#mmd-0 .edgePaths .path{stroke:#64748b;stroke-width:1px;}#mmd-0 .flowchart-link{stroke:#64748b;fill:none;}#mmd-0 .edgeLabel{background-color:#f8fafc;text-align:center;}#mmd-0 .edgeLabel p{background-color:#f8fafc;}#mmd-0 .edgeLabel rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-0 .labelBkg{background-color:rgba(248, 250, 252, 0.5);}#mmd-0 .cluster rect{fill:#f1f5f9;stroke:hsl(210, 0%, 86.0784313725%);stroke-width:1px;}#mmd-0 .cluster text{fill:#0e0a06;}#mmd-0 .cluster span{color:#0e0a06;}#mmd-0 .node .collapsed-indicator{fill:hsl(210, 0%, 86.0784313725%);stroke:none;opacity:0.6;}#mmd-0 .node .collapsed-separator{stroke:hsl(210, 0%, 86.0784313725%);stroke-width:0.75px;}#mmd-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;background:#f1f5f9;border:1px solid hsl(210, 0%, 86.0784313725%);border-radius:2px;pointer-events:none;z-index:100;}#mmd-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1e293b;}#mmd-0 rect.text{fill:none;stroke-width:0;}#mmd-0 .icon-shape,#mmd-0 .image-shape{background-color:#f8fafc;text-align:center;}#mmd-0 .icon-shape p,#mmd-0 .image-shape p{background-color:#f8fafc;padding:2px;}#mmd-0 .icon-shape .label rect,#mmd-0 .image-shape .label rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mmd-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mmd-0 .node .neo-node{stroke:#6366f1;}#mmd-0 [data-look="neo"].node rect,#mmd-0 [data-look="neo"].cluster rect,#mmd-0 [data-look="neo"].node polygon{stroke:url(#mmd-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#mmd-0 [data-look="neo"].node path{stroke:url(#mmd-0-gradient);stroke-width:1px;}#mmd-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 [data-look="neo"].node .neo-line path{stroke:#6366f1;filter:none;}#mmd-0 [data-look="neo"].node circle{stroke:url(#mmd-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 [data-look="neo"].node circle .state-start{fill:#000000;}#mmd-0 [data-look="neo"].icon-shape .icon{fill:url(#mmd-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mmd-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="mmd-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mmd-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mmd-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M164,110.25000000000001L200,110.25000000000001" id="mmd-0-L_A_B_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MTY0LCJ5IjoxMTAuMjUwMDAwMDAwMDAwMDF9LHsieCI6MjA0LCJ5IjoxMTAuMjUwMDAwMDAwMDAwMDF9XQ==" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M356,89.58333333333334L368.9289321881345,89.58333333333334Q376,89.58333333333334 376,82.51226552146787L376,67.07106781186548Q376,60 383.0710678118655,60L392,60" id="mmd-0-L_B_C_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 56.25505828857422 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6MzU2LCJ5Ijo4OS41ODMzMzMzMzMzMzMzNH0seyJ4IjozNzYsInkiOjg5LjU4MzMzMzMzMzMzMzM0fSx7IngiOjM3NiwieSI6NjB9LHsieCI6Mzk2LCJ5Ijo2MH1d" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M628.125,60L641.0539321881345,60Q648.125,60 648.125,67.07106781186548L648.125,86.51226552146785Q648.125,93.58333333333333 655.1960678118655,93.58333333333333L664.125,93.58333333333333" id="mmd-0-L_C_D_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 60.25506591796875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6NjI4LjEyNSwieSI6NjB9LHsieCI6NjQ4LjEyNSwieSI6NjB9LHsieCI6NjQ4LjEyNSwieSI6OTMuNTgzMzMzMzMzMzMzMzN9LHsieCI6NjY4LjEyNSwieSI6OTMuNTgzMzMzMzMzMzMzMzN9XQ==" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M828.203125,110.25L864.203125,110.25" id="mmd-0-L_D_E_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_E_0" data-points="W3sieCI6ODI4LjIwMzEyNSwieSI6MTEwLjI1fSx7IngiOjg2OC4yMDMxMjUsInkiOjExMC4yNX1d" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M668.125,126.91666666666667L655.1960678118655,126.91666666666667Q648.125,126.91666666666667 648.125,133.98773447853216L648.125,153.42893218813452Q648.125,160.5 641.0539321881345,160.5L383.0710678118655,160.5Q376,160.5 376,153.42893218813452L376,137.98773447853213Q376,130.91666666666666 368.9289321881345,130.91666666666666L360,130.91666666666666" id="mmd-0-L_D_B_0" class=" edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_B_0" data-points="W3sieCI6NjY4LjEyNSwieSI6MTI2LjkxNjY2NjY2NjY2NjY3fSx7IngiOjY0OC4xMjUsInkiOjEyNi45MTY2NjY2NjY2NjY2N30seyJ4Ijo2NDguMTI1LCJ5IjoxNjAuNX0seyJ4IjozNzYsInkiOjE2MC41fSx7IngiOjM3NiwieSI6MTMwLjkxNjY2NjY2NjY2NjY2fSx7IngiOjM1NiwieSI6MTMwLjkxNjY2NjY2NjY2NjY2fV0=" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(512.0625, 160)"><g class="label" data-id="L_D_B_0" transform="translate(-79.578125, -12)"><foreignObject width="159.15625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>重新提取或同步 Token</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default  " id="mmd-0-flowchart-A-0" data-look="neo" transform="translate(88, 110.25)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>1. 需求梳理与提示词增强<br/>enhance-prompt / site-md</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-B-1" data-look="neo" transform="translate(280, 110.25)"><rect class="basic label-container" style="" x="-76" y="-72" width="152" height="144"></rect><g class="label" style="" transform="translate(-60, -60)"><rect></rect><foreignObject width="120" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>2. 确立视觉审美与设计系统<br/>taste-design / manage-design-system</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-C-3" data-look="neo" transform="translate(512.0625, 60)"><rect class="basic label-container" style="" x="-116.0625" y="-48" width="232.125" height="96"></rect><g class="label" style="" transform="translate(-100.0625, -36)"><rect></rect><foreignObject width="200.125" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>3. 多屏生成与资产拉取<br/>generate_screen_from_text + get_screen</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-D-5" data-look="neo" transform="translate(748.1640625, 110.25)"><rect class="basic label-container" style="" x="-80.0390625" y="-60" width="160.078125" height="120"></rect><g class="label" style="" transform="translate(-64.0390625, -48)"><rect></rect><foreignObject width="128.078125" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>4. 批量微调与变体探索<br/>edit_screens / generate_variants</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-E-7" data-look="neo" transform="translate(944.203125, 110.25)"><rect class="basic label-container" style="" x="-76" y="-84" width="152" height="168"></rect><g class="label" style="" transform="translate(-60, -72)"><rect></rect><foreignObject width="120" height="144"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>5. 工程化导出与交付<br/>react-components / react-native / remotion</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="mmd-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="mmd-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="mmd-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(210, 0%, 88.0392156863%)" stop-opacity="1"></stop></linearGradient></svg></div>
+<p><strong>关键协同法则：</strong></p>
+<ol>
+<li><strong>当项目已经绑定了 Stitch Design System</strong>：<code>stitch::generate-design</code> 的生成提示词里 <strong>不要出现 Hex 色值、字体名称或圆角像素</strong>，全部交给项目级 Design System 统一控制，避免规则冲突。</li>
+<li><strong>当尚未绑定独立 Design System（如 <code>stitch-loop</code> 独立模式）</strong>：在提示词中嵌入 <code>.stitch/DESIGN.md</code> 第 6 节的 <code>DESIGN SYSTEM (REQUIRED)</code> 摘要块。</li>
+<li><strong>做局部修改（<code>edit_screens</code>）时</strong>：可以使用精确的 Hex 色值与组件定位（如“把 Hero 主按钮改为 <code>#0F766E</code>”），一次聚焦 1–2 个明确改动。</li>
+</ol>
+<hr>
+<h2 id="4-案例-1简单现代落地页6-步端到端实战">4. 案例 1：简单现代落地页（6 步端到端实战）</h2>
+<blockquote>
+<p><strong>目标</strong>：从零打造一个现代 AI 生产力 / 设计工作室落地页 <strong>Kestrel Studio</strong>（Stitch 项目名 <code>Guide Demo - Simple Landing Page</code>，真实 <code>projectId</code>: <code>10726150359901418347</code>），完整走通 <strong>6 步端到端实战</strong>，并附上真实提示词、MCP 调用参数、变体探索与精修前后对比截图。</p>
+</blockquote>
+<h3 id="第-1-步创建-stitch-项目createproject">第 1 步：创建 Stitch 项目（<code>create_project</code>）</h3>
+<div class="code-wrap"><div class="code-header"><span>json</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-json">{
+  &quot;tool&quot;: &quot;create_project&quot;,
+  &quot;arguments&quot;: {
+    &quot;title&quot;: &quot;Guide Demo - Simple Landing Page&quot;
+  }
+}</code></pre></div>
+<ul>
+<li><strong>返回关键字段</strong>：<code>name: &quot;projects/10726150359901418347&quot;</code>，数字 <code>projectId: &quot;10726150359901418347&quot;</code>，<code>projectType: &quot;PROJECT_DESIGN&quot;</code>。</li>
+</ul>
+<hr>
+<h3 id="第-2-步按-taste-design-规范编写-designmd">第 2 步：按 <code>taste-design</code> 规范编写 <code>DESIGN.md</code></h3>
+<p>遵循 <code>taste-design</code> 技能的反 AI 廉价感原则，编写 <a href="../../assets/stitch-simple/DESIGN.md">assets/stitch-simple/DESIGN.md</a>（4.8 KB）：</p>
+<ul>
+<li><strong>视觉基调</strong>：日间建筑工作室质感（Density <code>4/10</code>、Variance <code>7/10</code>、Motion <code>6/10</code>）。</li>
+<li><strong>色彩体系（中性底色 + 单个低饱和主强调色）</strong>：<ul>
+<li><code>Canvas Alabaster (#F8F7F4)</code> 页面背景、<code>Paper White (#FFFFFF)</code> 浮层容器</li>
+<li><code>Obsidian Charcoal (#18181B)</code> 主墨水色（严格禁用纯黑 <code>#000000</code>）、<code>Slate Graphite (#52525B)</code> 正文、<code>Stone Hairline (#E4E4E7)</code> 1px 分割线</li>
+<li><code>Burnished Copper (#C2593F)</code> 唯一强调色（饱和度 ~67%，仅用于主 CTA 与激活指示点）</li>
+</ul>
+</li>
+<li><strong>字体</strong>：<code>Outfit</code>（Display）+ <code>Geist</code>（Body）+ <code>JetBrains Mono</code>（索引标签），禁用 <code>Inter</code> 与通用衬线体。</li>
+<li><strong>红线规则</strong>：禁用居中 Hero、禁用 3 等分卡片行、禁用霓虹紫蓝光晕、禁用图文重叠、禁用编造统计数字（如 <code>99.98%</code>）。</li>
+</ul>
+<hr>
+<h3 id="第-3-步上传-designmd-并创建项目级设计系统">第 3 步：上传 <code>DESIGN.md</code> 并创建项目级设计系统</h3>
+<p>由于本例 <code>DESIGN.md</code> 体积为 4.8 KB（<code>&lt; 5KB</code>），可直接调用 <code>upload_design_md</code>（大文件请改用 <code>upload_to_stitch.py</code>），再通过 <code>get_project</code> 取得实例 ID 后调用 <code>create_design_system_from_design_md</code>：</p>
+<ol>
+<li><strong>上传文档（<code>upload_design_md</code>）</strong>：<div class="code-wrap"><div class="code-header"><span>json</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-json">{
+  &quot;projectId&quot;: &quot;10726150359901418347&quot;,
+  &quot;designMdBase64&quot;: &quot;&lt;base64-utf8-of-DESIGN.md&gt;&quot;
+}</code></pre></div>
+返回实例 <code>id: &quot;663182092157720886&quot;</code>、<code>sourceScreen: &quot;projects/10726150359901418347/screens/663182092157720886&quot;</code>。</li>
+<li><strong>确认实例（<code>get_project</code>）</strong>：传入 <code>name: &quot;projects/10726150359901418347&quot;</code> 校验 <code>screenInstances</code>。</li>
+<li><strong>生成设计系统（<code>create_design_system_from_design_md</code>）</strong>：<div class="code-wrap"><div class="code-header"><span>json</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-json">{
+  &quot;projectId&quot;: &quot;10726150359901418347&quot;,
+  &quot;selectedScreenInstance&quot;: {
+    &quot;id&quot;: &quot;663182092157720886&quot;,
+    &quot;sourceScreen&quot;: &quot;projects/10726150359901418347/screens/663182092157720886&quot;
+  },
+  &quot;deviceType&quot;: &quot;DESKTOP&quot;
+}</code></pre></div>
+</li>
+<li><strong>核对结果（<code>list_design_systems</code>）</strong>：返回资产 <code>assets/c9a1eccce12a44b4991165d1efc1874d</code>；实测即使纯 Markdown 没有 YAML frontmatter，Stitch 也成功解析出 <code>headlineFont: &quot;OUTFIT&quot;</code>、<code>bodyFont: &quot;GEIST&quot;</code>、<code>labelFont: &quot;JETBRAINS_MONO&quot;</code>、<code>roundness: &quot;ROUND_FOUR&quot;</code> 及全部自定义 <code>namedColors</code>。</li>
+</ol>
+<hr>
+<h3 id="第-4-步结构化提示词生屏generatescreenfromtext并下载初稿">第 4 步：结构化提示词生屏（<code>generate_screen_from_text</code>）并下载初稿</h3>
+<p>按 <code>stitch::generate-design</code> 要求，<strong>提示词中刻意不写 Hex 色值与字体名</strong>，仅描述页面结构与内容，并绑定 <code>designSystem: &quot;assets/c9a1eccce12a44b4991165d1efc1874d&quot;</code>：</p>
+<p><strong>可复用 Prompt：</strong></p>
+<div class="code-wrap"><div class="code-header"><span>markdown</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-markdown">A restrained, gallery-airy desktop landing page for Kestrel Studio, an independent product and AI workflow design studio that turns research prototypes into shipping software.
+
+**PLATFORM:** Web, Desktop-first
+
+**PAGE STRUCTURE:**
+1. **Header Navigation:** Minimal horizontal navigation bar with the &quot;Kestrel&quot; wordmark on the left, three navigation links (&quot;Work&quot;, &quot;Method&quot;, &quot;Notes&quot;) in the center, and one secondary outline button (&quot;Book a Sprint&quot;) on the right.
+2. **Hero Section (60/40 Asymmetric Split):** Left column features a small uppercase studio tag (&quot;00 / PRODUCT DESIGN STUDIO&quot;), an editorial headline (&quot;Software systems built for teams who ship.&quot;), a brief inline rounded studio-workbench thumbnail integrated cleanly between words without overlapping text, a concise two-line supporting paragraph explaining three-week design and engineering sprints, and one single primary call-to-action button (&quot;Start a Project Brief&quot;) with no secondary link and no scroll-down arrow. Right column contains a crisp architectural workspace preview card illustrating a live workflow canvas with node connections, token swatches, and sprint status items.
+3. **Capabilities Showcase (Alternating 2-Column Zig-Zag):** Two asymmetric rows instead of a three-column card grid:
+   - Row 1: Left text block (&quot;01 / Interface Architecture&quot;, headline &quot;Token systems that survive production&quot;, concise description of multi-surface design tokens and accessible component primitives); Right panel showing a structured design-token specification card.
+   - Row 2: Left panel showing a three-step sprint delivery timeline preview; Right text block (&quot;02 / Applied Engineering&quot;, headline &quot;Prototypes wired to real endpoints&quot;, concise description of React, TypeScript, and interactive product flows delivered ready to merge).
+4. **Method &amp; Partner Note:** Two-column editorial split separated by subtle hairline rules. Left column presents a three-week sprint cadence strip (&quot;Week 01: System Audit&quot;, &quot;Week 02: Core Components&quot;, &quot;Week 03: Production Handoff&quot;). Right column displays a concise partner quote from Maya Lin, Head of Product at Fieldnote, praising the clarity of the handoff.
+5. **Closing Callout &amp; Footer:** Clean horizontal closing banner (&quot;Have an interface problem worth solving?&quot;, primary CTA &quot;Share Your Brief&quot;) above a three-column footer with the Kestrel Studio summary, navigation links, and contact email hello@kestrel.studio.</code></pre></div>
+<p><strong>MCP 调用参数：</strong></p>
+<div class="code-wrap"><div class="code-header"><span>json</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-json">{
+  &quot;projectId&quot;: &quot;10726150359901418347&quot;,
+  &quot;designSystem&quot;: &quot;assets/c9a1eccce12a44b4991165d1efc1874d&quot;,
+  &quot;deviceType&quot;: &quot;DESKTOP&quot;,
+  &quot;prompt&quot;: &quot;&lt;上述结构化 Prompt&gt;&quot;
+}</code></pre></div>
+<ul>
+<li><strong>产出画面</strong>：<code>5517c8b5403b4a7fad151e20341d1d62</code>（<code>2560 x 5466</code>），通过 <code>get_screen</code> 与 <code>download_file</code> 保存为 <a href="../../assets/stitch-simple/landing-v1.png">landing-v1.png</a> 与 <a href="../../assets/stitch-simple/landing-v1.html">landing-v1.html</a>。</li>
+</ul>
+<hr>
+<h3 id="第-5-步探索视觉变体generatevariants">第 5 步：探索视觉变体（<code>generate_variants</code>）</h3>
+<p>为了快速比较暗黑编辑风与瑞士技术网格排版，基于初稿 <code>5517c8b5403b4a7fad151e20341d1d62</code> 生成 3 个变体：</p>
+<div class="code-wrap"><div class="code-header"><span>json</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-json">{
+  &quot;projectId&quot;: &quot;10726150359901418347&quot;,
+  &quot;selectedScreenIds&quot;: [&quot;5517c8b5403b4a7fad151e20341d1d62&quot;],
+  &quot;deviceType&quot;: &quot;DESKTOP&quot;,
+  &quot;prompt&quot;: &quot;Explore distinct architectural editorial layout and contrast variations for the Kestrel Studio landing page while preserving the core brand identity, asymmetric rhythm, and clean non-overlapping sections.&quot;,
+  &quot;variantOptions&quot;: {
+    &quot;variantCount&quot;: 3,
+    &quot;creativeRange&quot;: &quot;EXPLORE&quot;,
+    &quot;aspects&quot;: [&quot;LAYOUT&quot;, &quot;COLOR_SCHEME&quot;]
+  }
+}</code></pre></div>
+<p>返回 3 个变体，其中下载对比的代表性方案如下：</p>
+<ul>
+<li><strong>Variant 1（Monastic Charcoal 暗色编辑风，<code>bd1f478676fc4e09a85bd41058888dd4</code>，<code>2560 x 6170</code>）</strong>：深炭黑底色 + 50/50 分栏。</li>
+<li><strong>Variant 2（Swiss Technical Broadside 瑞士网格风，<code>df15609555084dbeb1898f586a70e36b</code>，<code>2560 x 3378</code>）</strong>：暖石灰底色 + 3 栏制图网格。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr>
+<th align="center">Variant 1：Monastic Charcoal 暗色版</th>
+<th align="center">Variant 2：Swiss Broadside 瑞士网格版</th>
+</tr>
+</thead><tbody><tr>
+<td align="center"><img src="../../assets/stitch-simple/landing-variant-1.png" alt="Landing Variant 1" loading="lazy" /></td>
+<td align="center"><img src="../../assets/stitch-simple/landing-variant-2.png" alt="Landing Variant 2" loading="lazy" /></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="第-6-步视觉质检与定向精修editscreens-前后对比">第 6 步：视觉质检与定向精修（<code>edit_screens</code> 前后对比）</h3>
+<p>人工审阅 <code>landing-v1.png</code> 时发现 3 处典型 AI 偏移：</p>
+<ol>
+<li>右上角导航多出一个未请求的圆形头像，且 <code>lh3.googleusercontent.com/aida/...</code> 私有链接渲染破图。</li>
+<li>Hero 卡片内部出现了编造指标（<code>42ms latency</code>、<code>128 schemas</code>、<code>99.98%</code>、<code>100% Typed Tokens</code>），违反 <code>taste-design</code>。</li>
+<li>工作室照片上方叠加了文字水印（<code>SYSTEM LAB / DESK 04</code> 等）。</li>
+</ol>
+<p>随即调用 <code>edit_screens</code> 执行一次精准修复（注意：<code>edit_screens</code> 会返回<strong>新的画面 ID</strong> <code>26b84fcbd8f74d72adf64c51cbeb75fb</code>，原 <code>5517c8b5...</code> 保留便于前后对比）：</p>
+<div class="code-wrap"><div class="code-header"><span>json</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-json">{
+  &quot;projectId&quot;: &quot;10726150359901418347&quot;,
+  &quot;selectedScreenIds&quot;: [&quot;5517c8b5403b4a7fad151e20341d1d62&quot;],
+  &quot;deviceType&quot;: &quot;DESKTOP&quot;,
+  &quot;prompt&quot;: &quot;Make three targeted refinements while preserving all existing layout, typography, and colors:\n1. In the top-right header navigation, remove the circular profile avatar image next to the &#39;Book a Sprint&#39; outline button so only the &#39;Book a Sprint&#39; button remains on the right.\n2. In the Hero right-hand workflow card, remove fabricated performance numbers: replace &#39;42ms latency&#39; with &#39;Structured Brief&#39;, replace &#39;128 schemas&#39; with &#39;Token Graph&#39;, replace &#39;Zero latency&#39; with &#39;Production PR&#39;, and replace &#39;Render Stability 99.98%&#39; with &#39;Build Gate: Passed&#39;. In the Token Hierarchy Schema card below, replace &#39;100% Typed Tokens&#39; with &#39;Strict TypeScript Tokens&#39;.\n3. Move the &#39;SYSTEM LAB / DESK 04&#39; and &#39;KESTREL STUDIO LAB / Q2 SPRINT ROOM&#39; captions cleanly below their respective photos instead of overlaying text on top of the photography.&quot;
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr>
+<th align="center">精修前：初稿 <code>landing-v1.png</code> (<code>2560 x 5466</code>)</th>
+<th align="center">精修后：<code>landing-edited.png</code> (<code>2560 x 5580</code>)</th>
+</tr>
+</thead><tbody><tr>
+<td align="center"><img src="../../assets/stitch-simple/landing-v1.png" alt="Landing v1" loading="lazy" /></td>
+<td align="center"><img src="../../assets/stitch-simple/landing-edited.png" alt="Landing Edited" loading="lazy" /></td>
+</tr>
+</tbody></table></div>
+<div class="callout callout-tip"><div class="callout-title">技巧 Tip</div><div class="callout-body"><p><strong>案例 1 实测经验</strong>：</p>
+<ul>
+<li><code>downloadUrl</code> 裸连 <code>curl</code> 会返回 <code>401 UNAUTHENTICATED</code>，在 MCP 会话中应直接用 <code>download_file</code> 工具（传 <code>projects/{project}/files/{file}</code>）落盘。</li>
+<li><code>list_screens</code> 与 <code>get_project</code> 实测不会枚举出 MCP <code>generate_screen_from_text</code> / <code>edit_screens</code> / <code>generate_variants</code> 新生成的画面（只返回了上传 <code>DESIGN.md</code> 创建的实例），但 <code>get_screen</code> 可按 ID 正常拉取——因此<strong>务必立即把每次返回的 screen ID 存入 <code>.stitch/metadata.json</code></strong>。</li>
+<li>若初稿中出现不想要的头像或瑕疵，应先用 <code>edit_screens</code> 修干净再生成变体，否则 <code>generate_variants</code> 会把破图头像带进所有变体中。</li>
+</ul>
+</div></div>
+<hr>
+<h2 id="5-案例-2复杂多页-saas-分析控制台-react-应用">5. 案例 2：复杂多页 SaaS 分析控制台 → React 应用</h2>
+<blockquote>
+<p><strong>目标</strong>：从产品宪章 <a href="../../assets/stitch-complex/SITE.md">SITE.md</a> 与设计系统 <a href="../../assets/stitch-complex/DESIGN.md">DESIGN.md</a> 出发，在 Stitch 中构建 <strong>SignalLedger</strong> 多页 SaaS 可观测性控制台（Stitch 项目名 <code>Guide Demo - SaaS Analytics Console</code>，真实 <code>projectId</code>: <code>11557976583145575277</code>），生成 5 个高度一致的桌面端画面，完成跨屏批量编辑（<code>edit_screens</code>）与布局变体探索，再遵循 <code>stitch::react-components</code> 规范落地为可编译运行的 Vite + React + TypeScript 应用（<a href="../../demos/saas-react/package.json">demos/saas-react/</a>）。</p>
+</blockquote>
+<h3 id="第-1-步项目宪章sitemd与设计系统designmd">第 1 步：项目宪章（<code>SITE.md</code>）与设计系统（<code>DESIGN.md</code>）</h3>
+<ol>
+<li><strong>创建项目（<code>create_project</code>）</strong>：传入 <code>{&quot;title&quot;: &quot;Guide Demo - SaaS Analytics Console&quot;}</code>，返回 <code>projects/11557976583145575277</code>。</li>
+<li><strong>撰写项目宪章（<code>site-md</code> → <a href="../../assets/stitch-complex/SITE.md">assets/stitch-complex/SITE.md</a>）</strong>：<ul>
+<li>定义 Core Identity、Visual Language（Architectural Precision / Clinical Calm / Tactile Utility）、Directory Architecture 与 5 条路由 Sitemap（<code>/</code>、<code>/projects</code>、<code>/projects/:id</code>、<code>/settings</code>、<code>/login</code>）。</li>
+<li>规定所有已登录页面共享同一套 240px 左侧导航栏与 64px 顶部工具栏，确保空间连贯性。</li>
+</ul>
+</li>
+<li><strong>撰写高审美 <code>DESIGN.md</code>（<code>taste-design</code> → <a href="../../assets/stitch-complex/DESIGN.md">assets/stitch-complex/DESIGN.md</a>）</strong>：<ul>
+<li>Zinc 中性灰阶（<code>#FAFAFA</code> / <code>#FFFFFF</code> / <code>#F4F4F5</code> / <code>#18181B</code> / <code>#09090B</code>）配合单一低饱和强调色 <strong>Mineral Teal (<code>#0F766E</code>)</strong>。</li>
+<li>字体严格采用 <code>Geist</code>（正文/标题）+ <code>JetBrains Mono</code>（指标数字与标签），禁用 <code>Inter</code> 与衬线体。</li>
+</ul>
+</li>
+<li><strong>建库并验证（<code>upload_design_md</code> → <code>create_design_system_from_design_md</code> → <code>apply_design_system</code>）</strong>：<ul>
+<li>上传 <code>DESIGN.md</code> 返回实例 <code>11718208109467463209</code>，随后生成设计系统 <code>assets/63140b01e4ab4c31b1ce076c95b50cbc</code>（<code>displayName: &quot;SignalLedger&quot;</code>，<code>headlineFont: GEIST</code>、<code>bodyFont: GEIST</code>、<code>labelFont: JETBRAINS_MONO</code>、<code>customColor: #0f766e</code>）。</li>
+<li>同时实测调用 <code>apply_design_system</code> 到画面 <code>a274d569be864f128217bac669599924</code>（仅传 <code>id</code> 与 <code>sourceScreen</code>），验证了已有画面重新套用设计系统的完整链路。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="第-2-步多屏一致性生成5-个-desktop-画面">第 2 步：多屏一致性生成（5 个 <code>DESKTOP</code> 画面）</h3>
+<p>依次调用 <code>generate_screen_from_text</code>，统一传入 <code>&quot;designSystem&quot;: &quot;assets/63140b01e4ab4c31b1ce076c95b50cbc&quot;</code> 与 <code>&quot;deviceType&quot;: &quot;DESKTOP&quot;</code>，提示词全部只描述 <code>PLATFORM</code> 与 <code>PAGE STRUCTURE</code>（不泄露颜色和字体名）：</p>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">路由 / 角色</th>
+<th align="left">Screen ID</th>
+<th align="left">Stitch 画面标题</th>
+<th align="left">尺寸</th>
+<th align="left">本地截图与 HTML</th>
+</tr>
+</thead><tbody><tr>
+<td align="left"><code>/</code> (<code>dashboard</code>)</td>
+<td align="left"><code>a274d569be864f128217bac669599924</code></td>
+<td align="left">Analytics Overview</td>
+<td align="left"><code>2560 x 2782</code></td>
+<td align="left"><a href="../../assets/stitch-complex/screen-dashboard.png">screen-dashboard.png</a> / <a href="../../assets/stitch-complex/screen-dashboard.html">HTML</a></td>
+</tr>
+<tr>
+<td align="left"><code>/projects</code> (<code>list</code>)</td>
+<td align="left"><code>3604eac68a764eb5b3d833b42120209b</code></td>
+<td align="left">Projects Directory</td>
+<td align="left"><code>2560 x 2290</code></td>
+<td align="left"><a href="../../assets/stitch-complex/screen-list.png">screen-list.png</a> / <a href="../../assets/stitch-complex/screen-list.html">HTML</a></td>
+</tr>
+<tr>
+<td align="left"><code>/projects/:id</code> (<code>detail</code>)</td>
+<td align="left"><code>caae27e817d644b28bc32d66fcbdc6f3</code></td>
+<td align="left">Service Telemetry: billing-webhooks-eu</td>
+<td align="left"><code>2560 x 2598</code></td>
+<td align="left"><a href="../../assets/stitch-complex/screen-detail.png">screen-detail.png</a> / <a href="../../assets/stitch-complex/screen-detail.html">HTML</a></td>
+</tr>
+<tr>
+<td align="left"><code>/settings</code> (<code>settings</code>)</td>
+<td align="left"><code>ded22189f37c451b891f878ce47234c3</code></td>
+<td align="left">Workspace Settings</td>
+<td align="left"><code>2560 x 3634</code></td>
+<td align="left"><a href="../../assets/stitch-complex/screen-settings.png">screen-settings.png</a> / <a href="../../assets/stitch-complex/screen-settings.html">HTML</a></td>
+</tr>
+<tr>
+<td align="left"><code>/login</code> (<code>login</code>)</td>
+<td align="left"><code>87084da66be04fb0afc553025fc40f76</code></td>
+<td align="left">Sign in - SignalLedger</td>
+<td align="left"><code>2560 x 2048</code></td>
+<td align="left"><a href="../../assets/stitch-complex/screen-login.png">screen-login.png</a> / <a href="../../assets/stitch-complex/screen-login.html">HTML</a></td>
+</tr>
+</tbody></table></div>
+<p><strong>代表画面初稿预览：</strong></p>
+<div class="table-wrap"><table><thead><tr>
+<th align="center">Dashboard (<code>screen-dashboard.png</code>)</th>
+<th align="center">Projects Directory (<code>screen-list.png</code>)</th>
+</tr>
+</thead><tbody><tr>
+<td align="center"><img src="../../assets/stitch-complex/screen-dashboard.png" alt="Dashboard" loading="lazy" /></td>
+<td align="center"><img src="../../assets/stitch-complex/screen-list.png" alt="Projects List" loading="lazy" /></td>
+</tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr>
+<th align="center">Service Detail (<code>screen-detail.png</code>)</th>
+<th align="center">Settings (<code>screen-settings.png</code>)</th>
+<th align="center">Login (<code>screen-login.png</code>)</th>
+</tr>
+</thead><tbody><tr>
+<td align="center"><img src="../../assets/stitch-complex/screen-detail.png" alt="Detail" loading="lazy" /></td>
+<td align="center"><img src="../../assets/stitch-complex/screen-settings.png" alt="Settings" loading="lazy" /></td>
+<td align="center"><img src="../../assets/stitch-complex/screen-login.png" alt="Login" loading="lazy" /></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="第-3-步跨屏批量编辑editscreens与布局变体探索generatevariants">第 3 步：跨屏批量编辑（<code>edit_screens</code>）与布局变体探索（<code>generate_variants</code>）</h3>
+<ol>
+<li><p><strong>跨屏批量编辑（同时传入 <code>dashboard</code> 与 <code>list</code> 两个 Screen ID）</strong>：</p>
+<div class="code-wrap"><div class="code-header"><span>json</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-json">{
+  &quot;projectId&quot;: &quot;11557976583145575277&quot;,
+  &quot;selectedScreenIds&quot;: [
+    &quot;a274d569be864f128217bac669599924&quot;,
+    &quot;3604eac68a764eb5b3d833b42120209b&quot;
+  ],
+  &quot;deviceType&quot;: &quot;DESKTOP&quot;,
+  &quot;prompt&quot;: &quot;In the sticky top utility bar, add a compact region filter button (&#39;All Regions (16)&#39; with a chevron icon) immediately to the left of the 24h/7d/30d segmented control. In the left navigation sidebar, add a subtle muted terracotta pill badge reading &#39;2&#39; on the right side of the &#39;Projects&#39; navigation item to indicate two degraded services. On the dashboard screen, also add compact severity filter chips (&#39;All&#39;, &#39;Investigating&#39;, &#39;Resolved&#39;) directly under the &#39;Active Incident Feed&#39; header.&quot;
+}</code></pre></div>
+<ul>
+<li>产出更新后画面：<code>06094cdd4ca6425dbc906021c2d45423</code>（Dashboard <code>2560 x 3004</code>）与 <code>f2ba9f1c85f44a2e8ff9d65f7ea57bc3</code>（Projects Directory <code>2560 x 2290</code>）。</li>
+<li><strong>视觉自检捕获问题</strong>：Batch <code>edit_screens</code> 返回顺序与输入数组顺序相反（索引 0 是 List、索引 1 是 Dashboard），且 Dashboard 页眉下方被额外插入了一排重复的 <code>All / Investigating / Resolved</code> 过滤标签（scope bleed）——这需要在 React 落地阶段清理。</li>
+</ul>
+</li>
+<li><p><strong>Dashboard 布局变体对比（<code>generate_variants</code>）</strong>：</p>
+<ul>
+<li>参数：<code>variantCount: 2</code>、<code>creativeRange: &quot;EXPLORE&quot;</code>、<code>aspects: [&quot;LAYOUT&quot;]</code>，要求将吞吐量图表改为全宽并在右侧附带延迟 Sparkline 摘要栏。</li>
+<li>产出变体：<code>7939d710af074c159738487bfefa76ac</code>（Executive Sparkline Rail，<code>2560 x 3330</code>）。</li>
+</ul>
+</li>
+</ol>
+<div class="table-wrap"><table><thead><tr>
+<th align="center">批量编辑后 Dashboard (<code>screen-dashboard-edited.png</code>)</th>
+<th align="center">批量编辑后 Projects (<code>screen-list-edited.png</code>)</th>
+<th align="center">布局变体 (<code>screen-dashboard-variant.png</code>)</th>
+</tr>
+</thead><tbody><tr>
+<td align="center"><img src="../../assets/stitch-complex/screen-dashboard-edited.png" alt="Dashboard Edited" loading="lazy" /></td>
+<td align="center"><img src="../../assets/stitch-complex/screen-list-edited.png" alt="List Edited" loading="lazy" /></td>
+<td align="center"><img src="../../assets/stitch-complex/screen-dashboard-variant.png" alt="Dashboard Variant" loading="lazy" /></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="第-4-步按-stitchreact-components-落地-vite-react-ts-应用">第 4 步：按 <code>stitch::react-components</code> 落地 Vite + React + TS 应用</h3>
+<p>严格遵循 <code>stitch::react-components</code> 的 4 个强制门禁（Phase 1–4）：</p>
+<ol>
+<li><strong>Phase 1–2（Token 提取与同步）</strong>：从 <a href="../../assets/stitch-complex/screen-dashboard-edited.html">screen-dashboard-edited.html</a> 的 <code>&lt;head&gt;</code> 中解析 <code>&lt;script id=&quot;tailwind-config&quot;&gt;</code>，覆盖写入 <code>demos/saas-react/resources/style-guide.json</code>（55 个语义色值、7 个间距 Token、9 个字体阶梯），并同步至 <code>tailwind.config.js</code> 与 <code>src/index.css</code>；同时更新 <code>demos/saas-react/.stitch/metadata.json</code>。</li>
+<li><strong>Phase 3（模块化、类型安全与路由接线）</strong>：<ul>
+<li><strong>数据解耦</strong>：全部 KPI、时间窗口序列（<code>24h</code>/<code>7d</code>/<code>30d</code>）、告警事件、9 个微服务、接口明细、部署时间线集中于 <code>src/data/mockData.ts</code>。</li>
+<li><strong>Hooks 逻辑抽离</strong>：<code>src/hooks/useTheme.ts</code>、<code>useProjectFilter.ts</code>、<code>useIncidentFilter.ts</code>。</li>
+<li><strong>13 个单职责组件 + 5 个路由页面</strong>：所有 18 个 <code>.tsx</code> 文件均声明 <code>Readonly</code> <code>[Name]Props</code> 接口，<code>className</code> 中<strong>零硬编码 Hex 色值</strong>（SVG 图表同样通过 <code>currentColor</code> 绑定 Tailwind Token）；所有 <code>href=&quot;#&quot;</code> 均替换为 React Router <code>&lt;Link&gt;</code>，且 TopBar 品牌 Logo 始终链接至 <code>/</code>。</li>
+</ul>
+</li>
+<li><strong>Phase 4（构建、AST 校验与实机预览）</strong>：<ul>
+<li><code>npm run build</code>（<code>tsc -b &amp;&amp; vite build</code>）：转换 <code>1603</code> 个模块，构建耗时 <code>1.14s</code>，退出码 <code>0</code>。</li>
+<li><code>npm run validate &lt;file&gt;</code>（SWC AST 校验）：<strong>全部 18 个 <code>.tsx</code> 文件一次通过</strong>。</li>
+<li>Headless Chrome（<code>1440x900</code>）预览实拍：修复了初次预览时 SVG 左侧 <code>200k req/s</code> 标签被裁剪的问题（<code>padLeft</code> 从 <code>48</code> 调整为 <code>74</code>）。</li>
+</ul>
+</li>
+</ol>
+<div class="table-wrap"><table><thead><tr>
+<th align="center">最终运行的 React 控制台首页 (<code>/</code>)</th>
+<th align="center">服务详情页 (<code>/projects/billing-webhooks-eu</code>)</th>
+</tr>
+</thead><tbody><tr>
+<td align="center"><img src="../../assets/stitch-complex/react-app-running.png" alt="React App Running" loading="lazy" /></td>
+<td align="center"><img src="../../assets/stitch-complex/react-app-detail.png" alt="React App Detail" loading="lazy" /></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="6-多-skill-amp-多-mcp-组合配方recipes">6. 多 Skill &amp; 多 MCP 组合配方（Recipes）</h2>
+<p>在实际工程中，Stitch 很少只靠单一工具跑完，以下是 5 个高频组合配方：</p>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">场景配方</th>
+<th align="left">参与 Skills &amp; MCP 工具</th>
+<th align="left">核心输入 / 产物</th>
+<th align="left">适用场景</th>
+</tr>
+</thead><tbody><tr>
+<td align="left"><strong>1. 已有前端代码 → Stitch 设计稿</strong></td>
+<td align="left"><code>stitch::code-to-design</code> + <code>extract-static-html</code> + <code>extract-design-md</code> + <code>manage-design-system</code> + <code>upload-to-stitch</code></td>
+<td align="left">本地源码 / 运行中 Dev Server → <code>.stitch/DESIGN.md</code> + 自包含静态 HTML → Stitch 画布画面</td>
+<td align="left">老项目 UI 翻新、逆向梳理现有项目设计规范</td>
+</tr>
+<tr>
+<td align="left"><strong>2. 自治多页站点接力构建</strong></td>
+<td align="left"><code>site-md</code> + <code>taste-design</code> + <code>enhance-prompt</code> + <code>stitch-loop</code> + <strong>Chrome DevTools MCP</strong></td>
+<td align="left"><code>.stitch/SITE.md</code> + <code>DESIGN.md</code> + <code>next-prompt.md</code> + <code>metadata.json</code> → <code>site/public/*.html</code></td>
+<td align="left">营销官网、文档站、多页面静态站点持续自动扩建</td>
+</tr>
+<tr>
+<td align="left"><strong>3. Stitch → 移动端原生应用</strong></td>
+<td align="left"><code>stitch::react-native</code> + Stitch MCP（<code>get_screen</code> / <code>get_project</code>）</td>
+<td align="left"><code>tailwind.config</code> → <code>src/theme.ts</code> + Atomic Design（<code>atoms/molecules/organisms</code>）+ React Navigation</td>
+<td align="left">iOS / Android 跨端原型快速转 RN 工程</td>
+</tr>
+<tr>
+<td align="left"><strong>4. 数据看板与设计系统工程化</strong></td>
+<td align="left"><code>react-vite-dashboard</code> + <code>shadcn-ui</code> + <strong>shadcn MCP</strong> + Stitch MCP</td>
+<td align="left"><code>DESIGN.md</code> CSS 变量桥接 + TanStack Query + <code>npx shadcn@latest add</code> + <code>npx @google/design.md lint</code></td>
+<td align="left">企业后台、BI 看板、Web3 只读数据控制台</td>
+</tr>
+<tr>
+<td align="left"><strong>5. Stitch → Remotion 产品走查视频</strong></td>
+<td align="left"><code>remotion</code>（<code>stitch-build</code>）+ Remotion 官方 Skills + Stitch MCP + Remotion CLI/MCP</td>
+<td align="left">Stitch 多屏截图与宽高 → <code>screens.json</code> + <code>ScreenSlide.tsx</code> + <code>WalkthroughComposition.tsx</code> → MP4</td>
+<td align="left">产品发布宣传片、迭代演示视频、设计评审录屏</td>
+</tr>
+</tbody></table></div>
+<h3 id="61-配方流向图已有前端代码-stitch-设计稿">6.1 配方流向图：已有前端代码 → Stitch 设计稿</h3>
+<div class="mermaid" data-rendered="true"><svg id="mmd-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 1295.40625px;" viewBox="4 4 1295.40625 272" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mmd-1{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;fill:#1e293b;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mmd-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mmd-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mmd-1 .error-icon{fill:#f1f5f9;}#mmd-1 .error-text{fill:#0e0a06;stroke:#0e0a06;}#mmd-1 .edge-thickness-normal{stroke-width:1px;}#mmd-1 .edge-thickness-thick{stroke-width:3.5px;}#mmd-1 .edge-pattern-solid{stroke-dasharray:0;}#mmd-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#mmd-1 .edge-pattern-dashed{stroke-dasharray:3;}#mmd-1 .edge-pattern-dotted{stroke-dasharray:2;}#mmd-1 .marker{fill:#64748b;stroke:#64748b;}#mmd-1 .marker.cross{stroke:#64748b;}#mmd-1 svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;}#mmd-1 p{margin:0;}#mmd-1 .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;}#mmd-1 .cluster-label text{fill:#0e0a06;}#mmd-1 .cluster-label span{color:#0e0a06;}#mmd-1 .cluster-label span p{background-color:transparent;}#mmd-1 .label text,#mmd-1 span{fill:#1e293b;color:#1e293b;}#mmd-1 .node rect,#mmd-1 .node circle,#mmd-1 .node ellipse,#mmd-1 .node polygon,#mmd-1 .node path{fill:#eef2ff;stroke:#6366f1;stroke-width:1px;}#mmd-1 .rough-node .label text,#mmd-1 .node .label text,#mmd-1 .image-shape .label,#mmd-1 .icon-shape .label{text-anchor:middle;}#mmd-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mmd-1 .rough-node .label,#mmd-1 .node .label,#mmd-1 .image-shape .label,#mmd-1 .icon-shape .label{text-align:center;}#mmd-1 .node.clickable{cursor:pointer;}#mmd-1 .root .anchor path{fill:#64748b!important;stroke-width:0;stroke:#64748b;}#mmd-1 .arrowheadPath{fill:#0b0b0b;}#mmd-1 .edgePaths .path{stroke:#64748b;stroke-width:1px;}#mmd-1 .flowchart-link{stroke:#64748b;fill:none;}#mmd-1 .edgeLabel{background-color:#f8fafc;text-align:center;}#mmd-1 .edgeLabel p{background-color:#f8fafc;}#mmd-1 .edgeLabel rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-1 .labelBkg{background-color:rgba(248, 250, 252, 0.5);}#mmd-1 .cluster rect{fill:#f1f5f9;stroke:hsl(210, 0%, 86.0784313725%);stroke-width:1px;}#mmd-1 .cluster text{fill:#0e0a06;}#mmd-1 .cluster span{color:#0e0a06;}#mmd-1 .node .collapsed-indicator{fill:hsl(210, 0%, 86.0784313725%);stroke:none;opacity:0.6;}#mmd-1 .node .collapsed-separator{stroke:hsl(210, 0%, 86.0784313725%);stroke-width:0.75px;}#mmd-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;background:#f1f5f9;border:1px solid hsl(210, 0%, 86.0784313725%);border-radius:2px;pointer-events:none;z-index:100;}#mmd-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1e293b;}#mmd-1 rect.text{fill:none;stroke-width:0;}#mmd-1 .icon-shape,#mmd-1 .image-shape{background-color:#f8fafc;text-align:center;}#mmd-1 .icon-shape p,#mmd-1 .image-shape p{background-color:#f8fafc;padding:2px;}#mmd-1 .icon-shape .label rect,#mmd-1 .image-shape .label rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mmd-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mmd-1 .node .neo-node{stroke:#6366f1;}#mmd-1 [data-look="neo"].node rect,#mmd-1 [data-look="neo"].cluster rect,#mmd-1 [data-look="neo"].node polygon{stroke:url(#mmd-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#mmd-1 [data-look="neo"].node path{stroke:url(#mmd-1-gradient);stroke-width:1px;}#mmd-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 [data-look="neo"].node .neo-line path{stroke:#6366f1;filter:none;}#mmd-1 [data-look="neo"].node circle{stroke:url(#mmd-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 [data-look="neo"].node circle .state-start{fill:#000000;}#mmd-1 [data-look="neo"].icon-shape .icon{fill:url(#mmd-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mmd-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="mmd-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mmd-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mmd-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M164,129.33333333333331L176.92893218813452,129.33333333333331Q184,129.33333333333331 184,122.26226552146784L184,79.07106781186548Q184,72 191.07106781186548,72L416.125,72" id="mmd-1-L_A_B_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 300.1300048828125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MTY0LCJ5IjoxMjkuMzMzMzMzMzMzMzMzMzF9LHsieCI6MTg0LCJ5IjoxMjkuMzMzMzMzMzMzMzMzMzF9LHsieCI6MTg0LCJ5Ijo3Mn0seyJ4Ijo0MjAuMTI1LCJ5Ijo3Mn1d" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M164,162.66666666666666L176.92893218813452,162.66666666666666Q184,162.66666666666666 184,169.73773447853213L184,212.92893218813452Q184,220 191.07106781186548,220L409,220" id="mmd-1-L_A_C_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 293.0050048828125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_C_0" data-points="W3sieCI6MTY0LCJ5IjoxNjIuNjY2NjY2NjY2NjY2NjZ9LHsieCI6MTg0LCJ5IjoxNjIuNjY2NjY2NjY2NjY2NjZ9LHsieCI6MTg0LCJ5IjoyMjB9LHsieCI6NDEzLCJ5IjoyMjB9XQ==" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M579.25,220L943.40625,220" id="mmd-1-L_C_D_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 360.15625 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6NTc5LjI1LCJ5IjoyMjB9LHsieCI6OTQ3LjQwNjI1LCJ5IjoyMjB9XQ==" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M572.125,72L1023.40625,72L1112.3351821881345,72Q1119.40625,72 1119.40625,79.07106781186548L1119.40625,122.26226552146784Q1119.40625,129.33333333333331 1126.4773178118655,129.33333333333331L1135.40625,129.33333333333331" id="mmd-1-L_B_E_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 611.2863159179688 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_E_0" data-points="W3sieCI6NTcyLjEyNSwieSI6NzJ9LHsieCI6MTAyMy40MDYyNSwieSI6NzJ9LHsieCI6MTExOS40MDYyNSwieSI6NzJ9LHsieCI6MTExOS40MDYyNSwieSI6MTI5LjMzMzMzMzMzMzMzMzMxfSx7IngiOjExMzkuNDA2MjUsInkiOjEyOS4zMzMzMzMzMzMzMzMzMX1d" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M1099.40625,220L1112.3351821881345,220Q1119.40625,220 1119.40625,212.92893218813452L1119.40625,169.73773447853213Q1119.40625,162.66666666666666 1126.4773178118655,162.66666666666666L1135.40625,162.66666666666666" id="mmd-1-L_D_E_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 84.0050277709961 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_E_0" data-points="W3sieCI6MTA5OS40MDYyNSwieSI6MjIwfSx7IngiOjExMTkuNDA2MjUsInkiOjIyMH0seyJ4IjoxMTE5LjQwNjI1LCJ5IjoxNjIuNjY2NjY2NjY2NjY2NjZ9LHsieCI6MTEzOS40MDYyNSwieSI6MTYyLjY2NjY2NjY2NjY2NjY2fV0=" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(288.5, 71.5)"><g class="label" data-id="L_A_B_0" transform="translate(-84.5, -24)"><foreignObject width="169" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>extract-static-html<br/>snapshot.ts / Puppeteer</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(288.5, 219.5)"><g class="label" data-id="L_A_C_0" transform="translate(-72.4609375, -24)"><foreignObject width="144.921875" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>extract-design-md<br/>解析源码或 live URL</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(763.328125, 219.5)"><g class="label" data-id="L_C_D_0" transform="translate(-144.078125, -36)"><foreignObject width="288.15625" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel "><p>upload_to_stitch.py<br/>+ create_design_system_from_design_md</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(763.328125, 71.5)"><g class="label" data-id="L_B_E_0" transform="translate(-68.9375, -24)"><foreignObject width="137.875" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>upload_to_stitch.py<br/>--title '/route'</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default  " id="mmd-1-flowchart-A-0" data-look="neo" transform="translate(88, 146)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>运行中的 Web 应用<br/>React / Vue / Angular / Next.js</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-B-1" data-look="neo" transform="translate(496.125, 72)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>单文件静态 HTML<br/>CSS/图片/字体全内联</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-C-3" data-look="neo" transform="translate(496.125, 220)"><rect class="basic label-container" style="" x="-83.125" y="-48" width="166.25" height="96"></rect><g class="label" style="" transform="translate(-67.125, -36)"><rect></rect><foreignObject width="134.25" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>.stitch/DESIGN.md<br/>含 YAML frontmatter</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-D-5" data-look="neo" transform="translate(1023.40625, 220)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>Stitch 项目级设计系统<br/>assets/{assetId}</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-E-7" data-look="neo" transform="translate(1215.40625, 146)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>Stitch 画布画面<br/>可继续 edit_screens 迭代</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="mmd-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="mmd-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="mmd-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(210, 0%, 88.0392156863%)" stop-opacity="1"></stop></linearGradient></svg></div>
+<h3 id="62-配方流向图接力棒式自治多页构建stitch-loop-chrome-devtools-mcp">6.2 配方流向图：接力棒式自治多页构建（<code>stitch-loop</code> + Chrome DevTools MCP）</h3>
+<div class="mermaid" data-rendered="true"><svg id="mmd-2" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 253.8359375px;" viewBox="4 4 253.8359375 1374" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mmd-2{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;fill:#1e293b;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mmd-2 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mmd-2 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mmd-2 .error-icon{fill:#f1f5f9;}#mmd-2 .error-text{fill:#0e0a06;stroke:#0e0a06;}#mmd-2 .edge-thickness-normal{stroke-width:1px;}#mmd-2 .edge-thickness-thick{stroke-width:3.5px;}#mmd-2 .edge-pattern-solid{stroke-dasharray:0;}#mmd-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#mmd-2 .edge-pattern-dashed{stroke-dasharray:3;}#mmd-2 .edge-pattern-dotted{stroke-dasharray:2;}#mmd-2 .marker{fill:#64748b;stroke:#64748b;}#mmd-2 .marker.cross{stroke:#64748b;}#mmd-2 svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;}#mmd-2 p{margin:0;}#mmd-2 .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;}#mmd-2 .cluster-label text{fill:#0e0a06;}#mmd-2 .cluster-label span{color:#0e0a06;}#mmd-2 .cluster-label span p{background-color:transparent;}#mmd-2 .label text,#mmd-2 span{fill:#1e293b;color:#1e293b;}#mmd-2 .node rect,#mmd-2 .node circle,#mmd-2 .node ellipse,#mmd-2 .node polygon,#mmd-2 .node path{fill:#eef2ff;stroke:#6366f1;stroke-width:1px;}#mmd-2 .rough-node .label text,#mmd-2 .node .label text,#mmd-2 .image-shape .label,#mmd-2 .icon-shape .label{text-anchor:middle;}#mmd-2 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mmd-2 .rough-node .label,#mmd-2 .node .label,#mmd-2 .image-shape .label,#mmd-2 .icon-shape .label{text-align:center;}#mmd-2 .node.clickable{cursor:pointer;}#mmd-2 .root .anchor path{fill:#64748b!important;stroke-width:0;stroke:#64748b;}#mmd-2 .arrowheadPath{fill:#0b0b0b;}#mmd-2 .edgePaths .path{stroke:#64748b;stroke-width:1px;}#mmd-2 .flowchart-link{stroke:#64748b;fill:none;}#mmd-2 .edgeLabel{background-color:#f8fafc;text-align:center;}#mmd-2 .edgeLabel p{background-color:#f8fafc;}#mmd-2 .edgeLabel rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-2 .labelBkg{background-color:rgba(248, 250, 252, 0.5);}#mmd-2 .cluster rect{fill:#f1f5f9;stroke:hsl(210, 0%, 86.0784313725%);stroke-width:1px;}#mmd-2 .cluster text{fill:#0e0a06;}#mmd-2 .cluster span{color:#0e0a06;}#mmd-2 .node .collapsed-indicator{fill:hsl(210, 0%, 86.0784313725%);stroke:none;opacity:0.6;}#mmd-2 .node .collapsed-separator{stroke:hsl(210, 0%, 86.0784313725%);stroke-width:0.75px;}#mmd-2 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;background:#f1f5f9;border:1px solid hsl(210, 0%, 86.0784313725%);border-radius:2px;pointer-events:none;z-index:100;}#mmd-2 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1e293b;}#mmd-2 rect.text{fill:none;stroke-width:0;}#mmd-2 .icon-shape,#mmd-2 .image-shape{background-color:#f8fafc;text-align:center;}#mmd-2 .icon-shape p,#mmd-2 .image-shape p{background-color:#f8fafc;padding:2px;}#mmd-2 .icon-shape .label rect,#mmd-2 .image-shape .label rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-2 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mmd-2 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mmd-2 .node .neo-node{stroke:#6366f1;}#mmd-2 [data-look="neo"].node rect,#mmd-2 [data-look="neo"].cluster rect,#mmd-2 [data-look="neo"].node polygon{stroke:url(#mmd-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-2 [data-look="neo"].swimlane.cluster rect{filter:none;}#mmd-2 [data-look="neo"].node path{stroke:url(#mmd-2-gradient);stroke-width:1px;}#mmd-2 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-2 [data-look="neo"].node .neo-line path{stroke:#6366f1;filter:none;}#mmd-2 [data-look="neo"].node circle{stroke:url(#mmd-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-2 [data-look="neo"].node circle .state-start{fill:#000000;}#mmd-2 [data-look="neo"].icon-shape .icon{fill:url(#mmd-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-2 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mmd-2-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-2 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="mmd-2_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-2_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-2_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-2_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mmd-2_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-2_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-2_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-2_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-2_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-2_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-2_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mmd-2_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M136,132L136,168" id="mmd-2-L_S_G_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_S_G_0" data-points="W3sieCI6MTM2LCJ5IjoxMzJ9LHsieCI6MTM2LCJ5IjoxNzJ9XQ==" data-look="neo" marker-end="url(#mmd-2_flowchart-v2-pointEnd-margin)"></path><path d="M136,244L136,280" id="mmd-2-L_G_DL_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_G_DL_0" data-points="W3sieCI6MTM2LCJ5IjoyNDR9LHsieCI6MTM2LCJ5IjoyODR9XQ==" data-look="neo" marker-end="url(#mmd-2_flowchart-v2-pointEnd-margin)"></path><path d="M136,404L136,440" id="mmd-2-L_DL_INT_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_DL_INT_0" data-points="W3sieCI6MTM2LCJ5Ijo0MDR9LHsieCI6MTM2LCJ5Ijo0NDR9XQ==" data-look="neo" marker-end="url(#mmd-2_flowchart-v2-pointEnd-margin)"></path><path d="M136,540L136,576" id="mmd-2-L_INT_VER_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_INT_VER_0" data-points="W3sieCI6MTM2LCJ5Ijo1NDB9LHsieCI6MTM2LCJ5Ijo1ODB9XQ==" data-look="neo" marker-end="url(#mmd-2_flowchart-v2-pointEnd-margin)"></path><path d="M102.33333333333333,768.3332872390747L102.33333333333333,802L102.33333333333333,814.9289321881345Q102.33333333333333,822 95.26226552146785,822L95.07106781186548,822Q88,822 88,829.0710678118655L88,902" id="mmd-2-L_VER_CHK_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 138.6717529296875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_VER_CHK_0" data-points="W3sieCI6MTAyLjMzMzMzMzMzMzMzMzMzLCJ5Ijo3NjguMzMzMjg3MjM5MDc0N30seyJ4IjoxMDIuMzMzMzMzMzMzMzMzMzMsInkiOjgwMn0seyJ4IjoxMDIuMzMzMzMzMzMzMzMzMzMsInkiOjgyMn0seyJ4Ijo4OCwieSI6ODIyfSx7IngiOjg4LCJ5Ijo5MDZ9XQ==" data-look="neo" marker-end="url(#mmd-2_flowchart-v2-pointEnd-margin)"></path><path d="M169.66666666666669,768.3332872390747L169.66666666666669,802L169.66666666666669,814.9289321881345Q169.66666666666669,822 176.73773447853216,822L176.92893218813452,822Q184,822 184,829.0710678118655L184,978L184,1062.9289321881345Q184,1070 176.92893218813452,1070L165.07106781186548,1070Q158,1070 158,1077.0710678118655L158,1086" id="mmd-2-L_VER_DOC_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 343.34344482421875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_VER_DOC_0" data-points="W3sieCI6MTY5LjY2NjY2NjY2NjY2NjY5LCJ5Ijo3NjguMzMzMjg3MjM5MDc0N30seyJ4IjoxNjkuNjY2NjY2NjY2NjY2NjksInkiOjgwMn0seyJ4IjoxNjkuNjY2NjY2NjY2NjY2NjksInkiOjgyMn0seyJ4IjoxODQsInkiOjgyMn0seyJ4IjoxODQsInkiOjk3OH0seyJ4IjoxODQsInkiOjEwNzB9LHsieCI6MTU4LCJ5IjoxMDcwfSx7IngiOjE1OCwieSI6MTA5MH1d" data-look="neo" marker-end="url(#mmd-2_flowchart-v2-pointEnd-margin)"></path><path d="M88,1050L88,1062.9289321881345Q88,1070 95.07106781186548,1070L106.92893218813452,1070Q114,1070 114,1077.0710678118655L114,1086" id="mmd-2-L_CHK_DOC_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 52.67168045043945 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_CHK_DOC_0" data-points="W3sieCI6ODgsInkiOjEwNTB9LHsieCI6ODgsInkiOjEwNzB9LHsieCI6MTE0LCJ5IjoxMDcwfSx7IngiOjExNCwieSI6MTA5MH1d" data-look="neo" marker-end="url(#mmd-2_flowchart-v2-pointEnd-margin)"></path><path d="M136,1186L136,1222" id="mmd-2-L_DOC_NEXT_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_DOC_NEXT_0" data-points="W3sieCI6MTM2LCJ5IjoxMTg2fSx7IngiOjEzNiwieSI6MTIyNn1d" data-look="neo" marker-end="url(#mmd-2_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(87.5078125, 854)"><g class="label" data-id="L_VER_CHK_0" transform="translate(-8.0078125, -12)"><foreignObject width="16.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>是</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(183.5078125, 854)"><g class="label" data-id="L_VER_DOC_0" transform="translate(-8.0078125, -12)"><foreignObject width="16.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>否</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default  " id="mmd-2-flowchart-S-0" data-look="neo" transform="translate(136, 72)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>读取 .stitch/next-prompt.md<br/>与 SITE.md / DESIGN.md</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-2-flowchart-G-1" data-look="neo" transform="translate(136, 208)"><rect class="basic label-container" style="" x="-113.8359375" y="-36" width="227.671875" height="72"></rect><g class="label" style="" transform="translate(-97.8359375, -24)"><rect></rect><foreignObject width="195.671875" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>调用 Stitch MCP<br/>generate_screen_from_text</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-2-flowchart-DL-3" data-look="neo" transform="translate(136, 344)"><rect class="basic label-container" style="" x="-89.375" y="-60" width="178.75" height="120"></rect><g class="label" style="" transform="translate(-73.375, -48)"><rect></rect><foreignObject width="146.75" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>下载 HTML 与 =w{width} 截图<br/>更新 .stitch/metadata.json</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-2-flowchart-INT-5" data-look="neo" transform="translate(136, 492)"><rect class="basic label-container" style="" x="-94.2734375" y="-48" width="188.546875" height="96"></rect><g class="label" style="" transform="translate(-78.2734375, -36)"><rect></rect><foreignObject width="156.546875" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>写入 site/public/{page}.html<br/>串联全站导航链接</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-2-flowchart-VER-7" data-look="neo" transform="translate(136, 691)"><polygon points="111,0 222,-111 111,-222 0,-111" class="label-container" transform="translate(-110.5, 111)"></polygon><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>Chrome DevTools MCP<br/>是否可用？</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-2-flowchart-CHK-9" data-look="neo" transform="translate(88, 978)"><rect class="basic label-container" style="" x="-76" y="-72" width="152" height="144"></rect><g class="label" style="" transform="translate(-60, -60)"><rect></rect><foreignObject width="120" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>本地 serve + navigate + screenshot<br/>对比 Stitch 原图保真度</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-2-flowchart-DOC-11" data-look="neo" transform="translate(136, 1138)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>更新 SITE.md Sitemap &amp; Roadmap</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-2-flowchart-NEXT-15" data-look="neo" transform="translate(136, 1298)"><rect class="basic label-container" style="" x="-76" y="-72" width="152" height="144"></rect><g class="label" style="" transform="translate(-60, -60)"><rect></rect><foreignObject width="120" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>写入下一棒 .stitch/next-prompt.md<br/>交接给下一轮 Agent</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="mmd-2-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="mmd-2-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="mmd-2-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(210, 0%, 88.0392156863%)" stop-opacity="1"></stop></linearGradient></svg></div>
+<h3 id="63-各组合配方实操要点">6.3 各组合配方实操要点</h3>
+<ol>
+<li><strong>已有代码 → Stitch（<code>stitch::code-to-design</code>）</strong>：<ul>
+<li>必须以“路由路径”作为 <code>--title</code>（如 <code>/dashboard</code>、<code>/settings/profile</code>），画布上的页面层级才清晰。</li>
+<li>若页面带登录态或 Canvas 图表（ECharts / D3），给 <code>snapshot.ts</code> 加上 <code>--auth-script ./auth.ts</code> 与 <code>--inline-canvas</code>。</li>
+<li>仅有一个线上域名、没有源码时，可直接调用 <code>extract-design-md</code> 的 <code>scripts/extract-live-url.mjs</code> 本地 Puppeteer 抓取计算样式，零第三方 API 依赖。</li>
+</ul>
+</li>
+<li><strong>React Native 转换（<code>stitch::react-native</code>）</strong>：<ul>
+<li>HTML 标签严格映射：<code>div</code> → <code>View</code>、<code>p/span/h1-h6</code> → <code>Text</code>（所有文字必须包在 <code>&lt;Text&gt;</code> 内）、<code>button/a</code> → <code>Pressable</code>、页面根容器使用 <code>react-native-safe-area-context</code> 的 <code>SafeAreaView</code>。</li>
+<li>Flex 默认主轴为 <code>column</code>（与 Web <code>row</code> 相反），阴影需使用 <code>Platform.select({ ios: shadow*, android: elevation })</code>。</li>
+</ul>
+</li>
+<li><strong>数据仪表盘 + shadcn/ui（<code>react-vite-dashboard</code> + <code>shadcn-ui</code>）</strong>：<ul>
+<li>先用 <code>shadcn</code> MCP 的 <code>list_components</code> / <code>list_blocks</code>（如 <code>dashboard</code>、<code>sidebar</code>、<code>login</code>）选型，再用 <code>npx shadcn@latest add &lt;name&gt;</code> 拉取源码到 <code>src/components/ui/</code>。</li>
+<li>表格使用语义化 <code>&lt;table&gt;</code> 或 TanStack Table，表单绑定 <code>&lt;label htmlFor&gt;</code> 与 <code>aria-describedby</code>，异步状态配合 <code>aria-busy</code> 与骨架屏。</li>
+<li>发布前运行 <code>npx @google/design.md lint DESIGN.md</code> 校验 WCAG 2.2 AA 对比度与 Token 规范。</li>
+</ul>
+</li>
+<li><strong>Stitch → Remotion 视频交接</strong>：<ul>
+<li>下载 Stitch 截图时务必在 <code>screenshot.downloadUrl</code> 后拼接 <code>=w{width}</code> 获取全分辨率原图，否则视频放大镜头会发糊（详细 Remotion 编排与渲染参见 <a href="./remotion-guide.html">Remotion 实战指南</a>）。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="7-现代高审美提示词工程anti-slop-prompting-craft">7. 现代高审美提示词工程（Anti-Slop Prompting Craft）</h2>
+<p>结合 <code>enhance-prompt</code>、<code>generate-design</code> 与 <code>taste-design</code>，总结出避免“AI 廉价模板感”的 7 条黄金法则：</p>
+<h3 id="71-提示词结构公式生成阶段-vs-编辑阶段">7.1 提示词结构公式（生成阶段 vs 编辑阶段）</h3>
+<ul>
+<li><strong>新屏生成（已绑定 Design System）</strong>：<ul>
+<li>只写 <strong>页面意图 + 平台（<code>PLATFORM</code>） + 编号页面结构（<code>PAGE STRUCTURE</code>） + 交互状态</strong>。</li>
+<li><strong>禁止</strong>在提示词里写 Hex 色值、字体名、圆角像素（防止与项目 Design System 冲突）。</li>
+</ul>
+</li>
+<li><strong>定向编辑（<code>edit_screens</code>）</strong>：<ul>
+<li>使用 <strong>「精确定位 + 视觉目标 + 结构变更」</strong> 三段式，一次只改 1–2 个点；此时<strong>可以</strong>给出具体 Hex 色值以保证精确命中。</li>
+</ul>
+</li>
+</ul>
+<h3 id="72-术语升级映射表">7.2 术语升级映射表</h3>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">模糊说法（避免）</th>
+<th align="left">专业 UI/UX 术语（推荐）</th>
+</tr>
+</thead><tbody><tr>
+<td align="left">顶部做个好看的菜单</td>
+<td align="left">Sticky navigation bar with glassmorphism effect, brand mark on left, and concise nav links</td>
+</tr>
+<tr>
+<td align="left">放一张大图</td>
+<td align="left">High-impact asymmetric hero section with focal-point editorial photography</td>
+</tr>
+<tr>
+<td align="left">下面放一排功能卡片</td>
+<td align="left">2-column zig-zag feature showcase or asymmetric bento grid with subtle hairline borders</td>
+</tr>
+<tr>
+<td align="left">加一个按钮</td>
+<td align="left">Primary call-to-action button with tactile active push feedback and subtle hover shift</td>
+</tr>
+<tr>
+<td align="left">做个现代风格</td>
+<td align="left">Clean, gallery-airy aesthetic with generous whitespace, tight display tracking, and restrained single accent</td>
+</tr>
+</tbody></table></div>
+<h3 id="73-taste-design-反-ai-廉价感anti-slop红线清单">7.3 <code>taste-design</code> 反 AI 廉价感（Anti-Slop）红线清单</h3>
+<p>在撰写 <code>DESIGN.md</code> 或审校出图时，明确禁止以下常见“AI 套路”：</p>
+<ol>
+<li><strong>禁止默认字体与纯黑</strong>：创意/高级感页面禁用 <code>Inter</code> 与通用衬线体（<code>Times New Roman</code> / <code>Georgia</code>），推荐 <code>Geist</code>、<code>Outfit</code>、<code>Cabinet Grotesk</code>、<code>Satoshi</code>（或现代展示衬线 <code>Fraunces</code>、<code>Instrument Serif</code>）；Dashboard 严格使用无衬线 + 等宽组合（<code>Geist</code> + <code>Geist Mono</code> 或 <code>Satoshi</code> + <code>JetBrains Mono</code>）。禁止纯黑 <code>#000000</code>，改用 Charcoal / Zinc-950（如 <code>#18181B</code>）。</li>
+<li><strong>禁止“AI 紫蓝霓虹光晕”</strong>：全站最多 1 个主强调色（饱和度 <code>&lt; 80%</code>），禁止霓虹外发光与大面积紫色渐变标题。</li>
+<li><strong>禁止偷懒对称模板</strong>：当审美方差 <code>Variance &gt; 4</code> 时禁用居中对称 Hero；禁用“三等分均等卡片行”；高密度面板用 <code>border-top</code> 分割线和留白替代堆砌卡片。</li>
+<li><strong>禁止编造虚假指标与 AI 套话</strong>：严禁虚构 <code>99.98% UPTIME SLA</code>、<code>124ms AVG. RESPONSE</code>、<code>500k+ users</code> 等假数据，严禁 <code>SYSTEM // 2025</code> 标签和 <code>Elevate / Seamless / Unleash / Next-Gen</code> 等套话；也不要放 <code>Scroll to explore</code> 弹跳箭头和 Emoji。</li>
+<li><strong>交互与布局硬标准</strong>：严禁元素重叠；全屏高度用 <code>min-h-[100dvh]</code> 代替 <code>h-screen</code>；移动端 <code>&lt; 768px</code> 强制单列折叠且零横向溢出；触控热区至少 <code>44px</code>；加载态用与布局等尺寸的骨架屏代替转圈 spinner。</li>
+</ol>
+<hr>
+<h2 id="8-常见问题与排障清单troubleshooting">8. 常见问题与排障清单（Troubleshooting）</h2>
+<div class="table-wrap"><table><thead><tr>
+<th align="left">问题现象</th>
+<th align="left">根本原因</th>
+<th align="left">解决方案</th>
+</tr>
+</thead><tbody><tr>
+<td align="left"><strong>MCP 上传图片/HTML/<code>DESIGN.md</code> 报错或截断</strong></td>
+<td align="left">直接调用 MCP 工具传 base64 时，AI 模型必须把整串 base64 作为生成文本输出，极易触及模型单次输出 Token 上限（~16K tokens，例如 53KB PNG 会膨胀成 ~71K 字符，导致半途截断 JSON 损坏）</td>
+<td align="left">使用 <code>stitch::upload-to-stitch</code> 插件脚本 <code>scripts/upload_to_stitch.py</code>，在本地 Python 进程内读取文件并直连 <code>/v1/projects/{projectId}/screens:batchCreate</code> HTTP 接口，彻底绕开 Token 限制；仅当 <code>DESIGN.md</code> 极小（<code>&lt; 5KB</code>）时才考虑直接调用 <code>upload_design_md</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>upload_to_stitch.py</code> 报 SSL 证书验证失败</strong></td>
+<td align="left">部分 Python 环境缺少根证书链配置</td>
+<td align="left">安装 <code>certifi</code> 或显式传入 <code>SSL_CERT_FILE=$(python3 -c &quot;import certifi; print(certifi.where())&quot;)</code></td>
+</tr>
+<tr>
+<td align="left"><strong><code>generate_screen_from_text</code> / <code>edit_screens</code> / <code>generate_variants</code> 超时或断连</strong></td>
+<td align="left">服务端生成需要数十秒至数分钟，HTTP 连接超时时后台任务往往仍在运行</td>
+<td align="left"><strong>不要立即重发生成请求</strong>（否则会产生重复画面）。按照工具 Schema 指导，每隔 30 秒调用 <code>get_screen</code>（或 <code>list_screens</code>）轮询最多 10 次即可取回结果</td>
+</tr>
+<tr>
+<td align="left"><strong><code>apply_design_system</code> 报错 <code>invalid argument</code></strong></td>
+<td align="left">传入了 <code>x</code>/<code>y</code>/<code>width</code>/<code>height</code> 等位置尺寸字段，或把 <code>type: &quot;DESIGN_SYSTEM_INSTANCE&quot;</code> 的节点当成了普通画面</td>
+<td align="left">从 <code>get_project</code> 取 <code>screenInstances</code> 后，过滤掉 <code>DESIGN_SYSTEM_INSTANCE</code>，每个对象<strong>仅保留 <code>id</code> 与 <code>sourceScreen</code></strong> 两个字段；同时确认 <code>assetId</code> 不带 <code>assets/</code> 前缀</td>
+</tr>
+<tr>
+<td align="left"><strong>生成画面未套用 Design System 风格</strong></td>
+<td align="left">① 调用 <code>create_design_system</code> 后忘记立即调用 <code>update_design_system</code>；② 调用 <code>upload_design_md</code> 后忘记调用 <code>create_design_system_from_design_md</code>；③ 生成提示词里写了冲突的色值/字体</td>
+<td align="left">严格走完两步建库流程；在 <code>generate_screen_from_text</code> 传入 <code>designSystem: &quot;assets/{id}&quot;</code>，并在生成提示词中删去颜色与字体指令</td>
+</tr>
+<tr>
+<td align="left"><strong>React 转换后样式/配色仍是旧项目的</strong></td>
+<td align="left"><code>stitch::react-components</code> 中的 <code>resources/style-guide.json</code> 未覆盖更新</td>
+<td align="left">在 Phase 2 中打开本次拉取的 <code>.stitch/designs/*.html</code>，重新提取 <code>&lt;head&gt;</code> 中 <code>tailwind.config</code> 的颜色、字体、圆角与间距并覆盖 <code>resources/style-guide.json</code></td>
+</tr>
+<tr>
+<td align="left"><strong>下载 <code>downloadUrl</code> 或 <code>fetch-stitch.sh</code> 报 <code>HTTP 401 UNAUTHENTICATED</code></strong></td>
+<td align="left"><code>get_screen</code> 返回的 <code>downloadUrl</code> 指向需要鉴权的 Stitch API 接口（<code>stitch.googleapis.com/v1/...:download</code>），而非公开 GCS 签名 URL</td>
+<td align="left">在 MCP 会话中优先使用 <code>download_file</code> 工具（传 <code>projects/{project}/files/{file}</code>，返回 <code>html</code> 或 base64 <code>image</code>）</td>
+</tr>
+<tr>
+<td align="left"><strong><code>list_screens</code> / <code>get_project</code> 看不到新生成或编辑后的画面</strong></td>
+<td align="left">实测 MCP <code>generate_screen_from_text</code>、<code>edit_screens</code>、<code>generate_variants</code> 产出的画面未必出现在 <code>list_screens</code> 列表中，且 <code>edit_screens</code> 会生成新 <code>screenId</code> 而非原地覆盖</td>
+<td align="left">在每次生成/编辑返回后<strong>立即记录 <code>outputComponents</code> 中的 <code>screenId</code></strong> 到 <code>.stitch/metadata.json</code>；后续可用 <code>get_screen</code> 按 ID 直接读取</td>
+</tr>
+<tr>
+<td align="left"><strong>批量 <code>edit_screens</code> 返回顺序与输入不一致</strong></td>
+<td align="left">服务端返回数组并不保证与 <code>selectedScreenIds</code> 顺序一一对应</td>
+<td align="left">按返回对象的 <code>title</code> 或元信息匹配画面名称后再保存文件，切勿按数组下标硬编码</td>
+</tr>
+<tr>
+<td align="left"><strong>React/RN 组件校验 <code>npm run validate</code> 失败</strong></td>
+<td align="left">缺少 <code>[ComponentName]Props</code> 接口（React Native 要求 <code>export interface</code>）或 <code>className</code>/SVG 内存在硬编码 hex 色值</td>
+<td align="left">为每个组件和页面文件补齐只读 <code>Props</code> 接口；SVG 图表使用 <code>currentColor</code> + Tailwind Token 类（如 <code>text-mineral-teal</code>），所有颜色统一走 <code>style-guide.json</code> 或 <code>src/theme.ts</code></td>
+</tr>
+<tr>
+<td align="left"><strong>下载的 Stitch 截图分辨率很模糊</strong></td>
+<td align="left">Google CDN 对 <code>screenshot.downloadUrl</code> 默认返回低分辨率缩略图</td>
+<td align="left">下载前在 URL 末尾拼接 <code>=w{width}</code>（<code>width</code> 取自 <code>get_screen</code> 返回的画面宽度），或直接使用 <code>download_file</code> MCP 工具</td>
+</tr>
+<tr>
+<td align="left"><strong>React 页面缺少返回首页入口或链接点不动</strong></td>
+<td align="left">Stitch 导出的 HTML 中所有链接默认是 <code>href=&quot;#&quot;</code>，且移动端底栏在桌面端会被 <code>md:hidden</code> 隐藏</td>
+<td align="left">将所有 <code>href=&quot;#&quot;</code> 替换为 React Router <code>&lt;Link to=&quot;...&quot;&gt;</code>，并确保 TopAppBar 的品牌 Logo/标题包裹 <code>&lt;Link to=&quot;/&quot;&gt;</code></td>
+</tr>
+</tbody></table></div>
+
+        <footer class="footer-meta">
+          <span>Generated by scripts/build_html.mjs</span>
+          <span>Build: 2026-11-30 15:04:45Z</span>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img alt="preview" /></div>
+
+  <script>
+    (() => {
+      const tocToggle = document.getElementById('tocToggle');
+      const sidebar = document.getElementById('sidebar');
+      if (tocToggle && sidebar) {
+        tocToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+        sidebar.querySelectorAll('a').forEach((a) =>
+          a.addEventListener('click', () => sidebar.classList.remove('open'))
+        );
+      }
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.closest('.code-wrap')?.querySelector('pre code')?.textContent || '';
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = '已复制';
+            setTimeout(() => (btn.textContent = '复制'), 1500);
+          } catch {
+            btn.textContent = '复制失败';
+          }
+        });
+      });
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = lightbox?.querySelector('img');
+      document.querySelectorAll('.article img').forEach((img) => {
+        img.addEventListener('click', () => {
+          if (!lightbox || !lbImg) return;
+          lbImg.src = img.src;
+          lbImg.alt = img.alt || '';
+          lightbox.classList.add('open');
+        });
+      });
+      lightbox?.addEventListener('click', () => lightbox.classList.remove('open'));
+
+      const links = Array.from(document.querySelectorAll('.toc-link'));
+      const headings = links
+        .map((l) => document.getElementById(l.dataset.target || ''))
+        .filter(Boolean);
+      const onScroll = () => {
+        const y = window.scrollY + 110;
+        let current = headings[0]?.id;
+        for (const h of headings) {
+          if (h.offsetTop <= y) current = h.id;
+        }
+        for (const l of links) {
+          l.classList.toggle('active', l.dataset.target === current);
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>

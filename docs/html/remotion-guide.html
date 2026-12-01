@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Remotion Agent Skills 实战指南：从独立短视频到 Stitch 应用导览视频</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --sidebar-w: 290px;
+      --header-h: 58px;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 20px); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+      font-size: 15.5px;
+    }
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .top-nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .top-nav-link:hover { background: var(--surface-muted); color: var(--text); }
+    .top-nav-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .toc-toggle {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .layout {
+      display: flex;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding-top: var(--header-h);
+    }
+    .sidebar {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      width: var(--sidebar-w);
+      flex: 0 0 var(--sidebar-w);
+      overflow-y: auto;
+      padding: 24px 16px 36px 20px;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .sidebar-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 12px 10px;
+    }
+    .toc-link {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border-left: 2px solid transparent;
+      transition: all 0.12s;
+    }
+    .toc-link:hover { color: var(--text); background: var(--surface-muted); }
+    .toc-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+    .toc-level-3 { padding-left: 22px; font-size: 12.5px; }
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 44px 72px;
+    }
+    .article {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 48px 56px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .article h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .article h2 {
+      font-size: 1.45rem;
+      line-height: 1.35;
+      margin: 42px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .article h3 {
+      font-size: 1.15rem;
+      line-height: 1.4;
+      margin: 28px 0 10px;
+      color: #1e293b;
+    }
+    .article h4 { font-size: 1rem; margin: 20px 0 8px; }
+    .article p { margin: 0 0 14px; }
+    .article a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .article a:hover { text-decoration: underline; }
+    .article ul, .article ol { padding-left: 24px; margin: 0 0 16px; }
+    .article li { margin: 5px 0; }
+    .article hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+    .article code {
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.87em;
+      background: var(--surface-muted);
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .code-wrap {
+      position: relative;
+      margin: 16px 0 20px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+    }
+    .copy-btn {
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; color: #fff; }
+    .article pre {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      background: transparent;
+      color: var(--code-text);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .article pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .article table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+    .article th {
+      background: var(--surface-muted);
+      font-weight: 600;
+      color: var(--text);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .article td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .article tr:last-child td { border-bottom: none; }
+    .article blockquote {
+      margin: 16px 0;
+      padding: 12px 18px;
+      border-left: 4px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: 0 8px 8px 0;
+      color: var(--text-muted);
+    }
+    .callout {
+      margin: 18px 0;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border-left: 4px solid;
+      background: var(--surface-muted);
+    }
+    .callout-title { font-weight: 700; font-size: 13.5px; margin-bottom: 6px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-note { border-color: #3b82f6; background: #eff6ff; }
+    .callout-note .callout-title { color: #1d4ed8; }
+    .callout-tip { border-color: #10b981; background: #ecfdf5; }
+    .callout-tip .callout-title { color: #047857; }
+    .callout-important { border-color: #6366f1; background: #eef2ff; }
+    .callout-important .callout-title { color: #4338ca; }
+    .callout-warning { border-color: #f59e0b; background: #fffbeb; }
+    .callout-warning .callout-title { color: #b45309; }
+    .callout-caution { border-color: #ef4444; background: #fef2f2; }
+    .callout-caution .callout-title { color: #b91c1c; }
+    .mermaid {
+      margin: 22px 0;
+      padding: 20px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      text-align: center;
+    }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .article img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 18px auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      cursor: zoom-in;
+    }
+    .footer-meta {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    @media (max-width: 980px) {
+      .toc-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: var(--header-h);
+        z-index: 35;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main { padding: 20px 14px 48px; }
+      .article { padding: 24px 18px 36px; border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button class="toc-toggle" id="tocToggle" type="button">目录</button>
+      <span class="brand-badge">SR</span>
+      <span>Stitch × Remotion 实战指南</span>
+    </div>
+    <nav class="top-nav"><a class="top-nav-link " href="./stitch-guide.html">Stitch 实战指南</a><a class="top-nav-link active" href="./remotion-guide.html">Remotion 实战指南</a><a class="top-nav-link " href="../../README.md">总览 README</a></nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-title">本页目录</div>
+      <nav id="tocNav">
+        <a class="toc-link toc-level-2" href="#1-概览与-skill-路由机制" data-target="1-概览与-skill-路由机制">1. 概览与 Skill 路由机制</a>
+<a class="toc-link toc-level-3" href="#11-为什么是-agent-skills而不是旧版-remotionmcp" data-target="11-为什么是-agent-skills而不是旧版-remotionmcp">1.1 为什么是 Agent Skills，而不是旧版 @remotion/mcp？</a>
+<a class="toc-link toc-level-3" href="#12-官方-14-个-remotion-skills-分工与路由图" data-target="12-官方-14-个-remotion-skills-分工与路由图">1.2 官方 14 个 remotion-* Skills 分工与路由图</a>
+<a class="toc-link toc-level-3" href="#13-stitch-build-的-remotion-skill-如何与官方-skills-互补" data-target="13-stitch-build-的-remotion-skill-如何与官方-skills-互补">1.3 stitch-build 的 remotion Skill 如何与官方 Skills 互补？</a>
+<a class="toc-link toc-level-2" href="#2-环境预览与授权规范" data-target="2-环境预览与授权规范">2. 环境、预览与授权规范</a>
+<a class="toc-link toc-level-3" href="#21-运行与渲染环境要求" data-target="21-运行与渲染环境要求">2.1 运行与渲染环境要求</a>
+<a class="toc-link toc-level-3" href="#22-remotion-studio-实时预览" data-target="22-remotion-studio-实时预览">2.2 Remotion Studio 实时预览</a>
+<a class="toc-link toc-level-3" href="#23-remotion-授权license与商业合规规则" data-target="23-remotion-授权license与商业合规规则">2.3 Remotion 授权（License）与商业合规规则</a>
+<a class="toc-link toc-level-2" href="#3-实战案例一独立动效宣传短视频standalone-promo" data-target="3-实战案例一独立动效宣传短视频standalone-promo">3. 实战案例一：独立动效宣传短视频（Standalone Promo）</a>
+<a class="toc-link toc-level-3" href="#31-分步工作流与可复制提示词" data-target="31-分步工作流与可复制提示词">3.1 分步工作流与可复制提示词</a>
+<a class="toc-link toc-level-3" href="#32-核心真实代码片段" data-target="32-核心真实代码片段">3.2 核心真实代码片段</a>
+<a class="toc-link toc-level-3" href="#33-实测渲染输出关键帧与-ffprobe-指标" data-target="33-实测渲染输出关键帧与-ffprobe-指标">3.3 实测渲染输出、关键帧与 ffprobe 指标</a>
+<a class="toc-link toc-level-2" href="#4-实战案例二stitch-页面批量转产品导览视频stitch-walkthrough" data-target="4-实战案例二stitch-页面批量转产品导览视频stitch-walkthrough">4. 实战案例二：Stitch 页面批量转产品导览视频（Stitch → Walkthrough）</a>
+<a class="toc-link toc-level-3" href="#41-端到端协作流程图" data-target="41-端到端协作流程图">4.1 端到端协作流程图</a>
+<a class="toc-link toc-level-3" href="#42-可复制提示词模板" data-target="42-可复制提示词模板">4.2 可复制提示词模板</a>
+<a class="toc-link toc-level-3" href="#43-核心清单与组件实现" data-target="43-核心清单与组件实现">4.3 核心清单与组件实现</a>
+<a class="toc-link toc-level-3" href="#44-实测渲染输出关键帧与-ffprobe-指标" data-target="44-实测渲染输出关键帧与-ffprobe-指标">4.4 实测渲染输出、关键帧与 ffprobe 指标</a>
+<a class="toc-link toc-level-2" href="#5-进阶组合玩法advanced-combination-recipes" data-target="5-进阶组合玩法advanced-combination-recipes">5. 进阶组合玩法（Advanced Combination Recipes）</a>
+<a class="toc-link toc-level-3" href="#51-字幕转录与逐词高亮remotion-captions" data-target="51-字幕转录与逐词高亮remotion-captions">5.1 字幕转录与逐词高亮（remotion-captions）</a>
+<a class="toc-link toc-level-3" href="#52-地图动画与路线飞越remotion-maps" data-target="52-地图动画与路线飞越remotion-maps">5.2 地图动画与路线飞越（remotion-maps）</a>
+<a class="toc-link toc-level-3" href="#53-studio-可交互性与-zod-参数化remotion-interactivity" data-target="53-studio-可交互性与-zod-参数化remotion-interactivity">5.3 Studio 可交互性与 Zod 参数化（remotion-interactivity）</a>
+<a class="toc-link toc-level-3" href="#54-可复用-elements-组件库remotion-elements" data-target="54-可复用-elements-组件库remotion-elements">5.4 可复用 Elements 组件库（remotion-elements）</a>
+<a class="toc-link toc-level-3" href="#55-浏览器端多媒体解析remotion-multimedia-mediabunny" data-target="55-浏览器端多媒体解析remotion-multimedia-mediabunny">5.5 浏览器端多媒体解析（remotion-multimedia / Mediabunny）</a>
+<a class="toc-link toc-level-3" href="#56-saas-应用嵌入与云端渲染remotion-saas" data-target="56-saas-应用嵌入与云端渲染remotion-saas">5.6 SaaS 应用嵌入与云端渲染（remotion-saas）</a>
+<a class="toc-link toc-level-3" href="#57-版本与-skills-同步升级remotion-upgrade" data-target="57-版本与-skills-同步升级remotion-upgrade">5.7 版本与 Skills 同步升级（remotion-upgrade）</a>
+<a class="toc-link toc-level-2" href="#6-常见问题排查troubleshooting" data-target="6-常见问题排查troubleshooting">6. 常见问题排查（Troubleshooting）</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <article class="article">
+        <h1 id="remotion-agent-skills-实战指南从独立短视频到-stitch-应用导览视频">Remotion Agent Skills 实战指南：从独立短视频到 Stitch 应用导览视频</h1>
+<blockquote>
+<p>本文档系统梳理 <strong>Remotion 官方 14 个 Agent Skills（v4.0.547）</strong> 与 <strong><code>stitch-build</code> 插件中的 <code>remotion</code> Skill</strong> 的完整协同方案，并通过两个本地可复现的真实工程案例，带你打通：</p>
+<ol>
+<li><strong>独立动效宣传短视频（Standalone Promo）</strong>：从 <code>create-video</code> 初始化到动效编写、Studio 参数化与 MP4/GIF 导出。</li>
+<li><strong>Stitch 设计稿批量转导览视频（Stitch → Walkthrough）</strong>：将真实 Stitch 页面截图与 Vite + React 运行画面编排为带浏览器容器、平滑滚动与热点标注的产品演示视频。</li>
+<li><strong>高阶组合玩法与排错手册</strong>：字幕、地图动画、Studio 交互式 Schema、可复用 Elements、浏览器多媒体解析、SaaS 云端渲染与帧确定性排查。</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="1-概览与-skill-路由机制">1. 概览与 Skill 路由机制</h2>
+<h3 id="11-为什么是-agent-skills而不是旧版-remotionmcp">1.1 为什么是 Agent Skills，而不是旧版 <code>@remotion/mcp</code>？</h3>
+<div class="callout callout-important"><div class="callout-title">重要 Important</div><div class="callout-body"><p><strong>重要迁移提示</strong>：Remotion 官方托管的 <strong>Remotion MCP Server（<code>@remotion/mcp</code> / <code>remotion-documentation</code>）已于 2026 年 10 月 26 日正式下线关停</strong>。官方现已全面转向 <strong>Remotion Agent Skills + 本地 <code>npx remotion</code> CLI</strong>。</p>
+<ul>
+<li>如果你曾在编辑器中配置过 <code>remotion-documentation</code> MCP，或看到旧教程（包括 <code>stitch-build/skills/remotion/SKILL.md</code> 等早期外部文档）仍提及 <code>Remotion MCP Server</code>，请直接移除旧的 Remotion MCP 配置。</li>
+<li>需要查阅最新 Remotion API 文档时，代理会自动启用 <code>remotion-docs</code> Skill（先调用官方 Algolia 索引检索页面 URL，再抓取对应的 <code>.md</code> 原文），相比旧版 MCP 时效性更高、Token 占用更低、触发更稳定。</li>
+</ul>
+</div></div>
+<h3 id="12-官方-14-个-remotion-skills-分工与路由图">1.2 官方 14 个 <code>remotion-*</code> Skills 分工与路由图</h3>
+<p>在官方 <code>remotion-skills</code> 插件（当前版本 <code>4.0.547</code>）中，<strong><code>remotion-best-practices</code> 担任总路由器（Router）</strong>，根据用户意图将任务精准分发到其余 13 个专项 Skill：</p>
+<div class="mermaid" data-rendered="true"><svg id="mmd-0" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 2534.765625px;" viewBox="4 4 2534.765625 620" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mmd-0{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;fill:#1e293b;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mmd-0 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mmd-0 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mmd-0 .error-icon{fill:#f1f5f9;}#mmd-0 .error-text{fill:#0e0a06;stroke:#0e0a06;}#mmd-0 .edge-thickness-normal{stroke-width:1px;}#mmd-0 .edge-thickness-thick{stroke-width:3.5px;}#mmd-0 .edge-pattern-solid{stroke-dasharray:0;}#mmd-0 .edge-thickness-invisible{stroke-width:0;fill:none;}#mmd-0 .edge-pattern-dashed{stroke-dasharray:3;}#mmd-0 .edge-pattern-dotted{stroke-dasharray:2;}#mmd-0 .marker{fill:#64748b;stroke:#64748b;}#mmd-0 .marker.cross{stroke:#64748b;}#mmd-0 svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;}#mmd-0 p{margin:0;}#mmd-0 .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;}#mmd-0 .cluster-label text{fill:#0e0a06;}#mmd-0 .cluster-label span{color:#0e0a06;}#mmd-0 .cluster-label span p{background-color:transparent;}#mmd-0 .label text,#mmd-0 span{fill:#1e293b;color:#1e293b;}#mmd-0 .node rect,#mmd-0 .node circle,#mmd-0 .node ellipse,#mmd-0 .node polygon,#mmd-0 .node path{fill:#eef2ff;stroke:#6366f1;stroke-width:1px;}#mmd-0 .rough-node .label text,#mmd-0 .node .label text,#mmd-0 .image-shape .label,#mmd-0 .icon-shape .label{text-anchor:middle;}#mmd-0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mmd-0 .rough-node .label,#mmd-0 .node .label,#mmd-0 .image-shape .label,#mmd-0 .icon-shape .label{text-align:center;}#mmd-0 .node.clickable{cursor:pointer;}#mmd-0 .root .anchor path{fill:#64748b!important;stroke-width:0;stroke:#64748b;}#mmd-0 .arrowheadPath{fill:#0b0b0b;}#mmd-0 .edgePaths .path{stroke:#64748b;stroke-width:1px;}#mmd-0 .flowchart-link{stroke:#64748b;fill:none;}#mmd-0 .edgeLabel{background-color:#f8fafc;text-align:center;}#mmd-0 .edgeLabel p{background-color:#f8fafc;}#mmd-0 .edgeLabel rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-0 .labelBkg{background-color:rgba(248, 250, 252, 0.5);}#mmd-0 .cluster rect{fill:#f1f5f9;stroke:hsl(210, 0%, 86.0784313725%);stroke-width:1px;}#mmd-0 .cluster text{fill:#0e0a06;}#mmd-0 .cluster span{color:#0e0a06;}#mmd-0 .node .collapsed-indicator{fill:hsl(210, 0%, 86.0784313725%);stroke:none;opacity:0.6;}#mmd-0 .node .collapsed-separator{stroke:hsl(210, 0%, 86.0784313725%);stroke-width:0.75px;}#mmd-0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;background:#f1f5f9;border:1px solid hsl(210, 0%, 86.0784313725%);border-radius:2px;pointer-events:none;z-index:100;}#mmd-0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1e293b;}#mmd-0 rect.text{fill:none;stroke-width:0;}#mmd-0 .icon-shape,#mmd-0 .image-shape{background-color:#f8fafc;text-align:center;}#mmd-0 .icon-shape p,#mmd-0 .image-shape p{background-color:#f8fafc;padding:2px;}#mmd-0 .icon-shape .label rect,#mmd-0 .image-shape .label rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-0 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mmd-0 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mmd-0 .node .neo-node{stroke:#6366f1;}#mmd-0 [data-look="neo"].node rect,#mmd-0 [data-look="neo"].cluster rect,#mmd-0 [data-look="neo"].node polygon{stroke:url(#mmd-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 [data-look="neo"].swimlane.cluster rect{filter:none;}#mmd-0 [data-look="neo"].node path{stroke:url(#mmd-0-gradient);stroke-width:1px;}#mmd-0 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 [data-look="neo"].node .neo-line path{stroke:#6366f1;filter:none;}#mmd-0 [data-look="neo"].node circle{stroke:url(#mmd-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 [data-look="neo"].node circle .state-start{fill:#000000;}#mmd-0 [data-look="neo"].icon-shape .icon{fill:url(#mmd-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mmd-0-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-0 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="mmd-0_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mmd-0_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-0_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-0_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-0_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-0_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-0_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mmd-0_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M1284.515625,84L1284.515625,120" id="mmd-0-L_User_Router_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 32 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_User_Router_0" data-points="W3sieCI6MTI4NC41MTU2MjUsInkiOjg0fSx7IngiOjEyODQuNTE1NjI1LCJ5IjoxMjR9XQ==" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1227.9441964285713,220L1227.9441964285713,232.92893218813452Q1227.9441964285713,240 1220.8731286167058,240L95.07106781186548,240Q88,240 88,247.07106781186548L88,444" id="mmd-0-L_Router_Create_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1354.6160888671875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Create_0" data-points="W3sieCI6MTIyNy45NDQxOTY0Mjg1NzEzLCJ5IjoyMjB9LHsieCI6MTIyNy45NDQxOTY0Mjg1NzEzLCJ5IjoyNDB9LHsieCI6ODgsInkiOjI0MH0seyJ4Ijo4OCwieSI6NDQ4fV0=" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1237.372767857143,220L1237.372767857143,252.92893218813452Q1237.372767857143,260 1230.3017000452774,260L287.0710678118655,260Q280,260 280,267.0710678118655L280,444" id="mmd-0-L_Router_Markup_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1172.0445556640625 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Markup_0" data-points="W3sieCI6MTIzNy4zNzI3Njc4NTcxNDMsInkiOjIyMH0seyJ4IjoxMjM3LjM3Mjc2Nzg1NzE0MywieSI6MjYwfSx7IngiOjI4MCwieSI6MjYwfSx7IngiOjI4MCwieSI6NDQ4fV0=" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1246.8013392857142,220L1246.8013392857142,272.9289321881345Q1246.8013392857142,280 1239.7302714738487,280L507.0710678118655,280Q500,280 500,287.0710678118655L500,444" id="mmd-0-L_Router_Inter_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 961.4732666015625 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Inter_0" data-points="W3sieCI6MTI0Ni44MDEzMzkyODU3MTQyLCJ5IjoyMjB9LHsieCI6MTI0Ni44MDEzMzkyODU3MTQyLCJ5IjoyODB9LHsieCI6NTAwLCJ5IjoyODB9LHsieCI6NTAwLCJ5Ijo0NDh9XQ==" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1256.2299107142858,220L1256.2299107142858,292.9289321881345Q1256.2299107142858,300 1249.1588429024202,300L707.5710678118655,300Q700.5,300 700.5,307.0710678118655L700.5,444" id="mmd-0-L_Router_Studio_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 770.401611328125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Studio_0" data-points="W3sieCI6MTI1Ni4yMjk5MTA3MTQyODU4LCJ5IjoyMjB9LHsieCI6MTI1Ni4yMjk5MTA3MTQyODU4LCJ5IjozMDB9LHsieCI6NzAwLjUsInkiOjMwMH0seyJ4Ijo3MDAuNSwieSI6NDQ4fV0=" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1265.658482142857,220L1265.658482142857,312.9289321881345Q1265.658482142857,320 1258.5874143309916,320L907.0866928118655,320Q900.015625,320 900.015625,327.0710678118655L900.015625,444" id="mmd-0-L_Router_Render_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 580.3145141601562 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Render_0" data-points="W3sieCI6MTI2NS42NTg0ODIxNDI4NTcsInkiOjIyMH0seyJ4IjoxMjY1LjY1ODQ4MjE0Mjg1NywieSI6MzIwfSx7IngiOjkwMC4wMTU2MjUsInkiOjMyMH0seyJ4Ijo5MDAuMDE1NjI1LCJ5Ijo0NDh9XQ==" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1275.0870535714287,220L1275.0870535714287,332.9289321881345Q1275.0870535714287,340 1268.0159857595631,340L1099.5866928118655,340Q1092.515625,340 1092.515625,347.0710678118655L1092.515625,444" id="mmd-0-L_Router_Captions_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 397.24322509765625 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Captions_0" data-points="W3sieCI6MTI3NS4wODcwNTM1NzE0Mjg3LCJ5IjoyMjB9LHsieCI6MTI3NS4wODcwNTM1NzE0Mjg3LCJ5IjozNDB9LHsieCI6MTA5Mi41MTU2MjUsInkiOjM0MH0seyJ4IjoxMDkyLjUxNTYyNSwieSI6NDQ4fV0=" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1284.515625,220L1284.515625,444" id="mmd-0-L_Router_Maps_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 220 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Maps_0" data-points="W3sieCI6MTI4NC41MTU2MjUsInkiOjIyMH0seyJ4IjoxMjg0LjUxNTYyNSwieSI6NDQ4fV0=" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1293.9441964285716,220L1293.9441964285716,332.9289321881345Q1293.9441964285716,340 1301.015264240437,340L1469.4445571881345,340Q1476.515625,340 1476.515625,347.0710678118655L1476.515625,444" id="mmd-0-L_Router_Elements_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 397.24322509765625 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Elements_0" data-points="W3sieCI6MTI5My45NDQxOTY0Mjg1NzE2LCJ5IjoyMjB9LHsieCI6MTI5My45NDQxOTY0Mjg1NzE2LCJ5IjozNDB9LHsieCI6MTQ3Ni41MTU2MjUsInkiOjM0MH0seyJ4IjoxNDc2LjUxNTYyNSwieSI6NDQ4fV0=" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1303.372767857143,220L1303.372767857143,312.9289321881345Q1303.372767857143,320 1310.4438356690084,320L1661.4445571881345,320Q1668.515625,320 1668.515625,327.0710678118655L1668.515625,444" id="mmd-0-L_Router_Media_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 579.8145751953125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Media_0" data-points="W3sieCI6MTMwMy4zNzI3Njc4NTcxNDMsInkiOjIyMH0seyJ4IjoxMzAzLjM3Mjc2Nzg1NzE0MywieSI6MzIwfSx7IngiOjE2NjguNTE1NjI1LCJ5IjozMjB9LHsieCI6MTY2OC41MTU2MjUsInkiOjQ0OH1d" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1312.8013392857142,220L1312.8013392857142,292.9289321881345Q1312.8013392857142,300 1319.8724070975798,300L1868.9601821881345,300Q1876.03125,300 1876.03125,307.0710678118655L1876.03125,444" id="mmd-0-L_Router_Saas_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 777.9014892578125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Saas_0" data-points="W3sieCI6MTMxMi44MDEzMzkyODU3MTQyLCJ5IjoyMjB9LHsieCI6MTMxMi44MDEzMzkyODU3MTQyLCJ5IjozMDB9LHsieCI6MTg3Ni4wMzEyNSwieSI6MzAwfSx7IngiOjE4NzYuMDMxMjUsInkiOjQ0OH1d" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1322.2299107142858,220L1322.2299107142858,272.9289321881345Q1322.2299107142858,280 1329.3009785261513,280L2060.9601821881347,280Q2068.03125,280 2068.03125,287.0710678118655L2068.03125,444" id="mmd-0-L_Router_Docs_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 960.47314453125 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Docs_0" data-points="W3sieCI6MTMyMi4yMjk5MTA3MTQyODU4LCJ5IjoyMjB9LHsieCI6MTMyMi4yMjk5MTA3MTQyODU4LCJ5IjoyODB9LHsieCI6MjA2OC4wMzEyNSwieSI6MjgwfSx7IngiOjIwNjguMDMxMjUsInkiOjQ0OH1d" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1331.658482142857,220L1331.658482142857,252.92893218813452Q1331.658482142857,260 1338.7295499547226,260L2252.9601821881347,260Q2260.03125,260 2260.03125,267.0710678118655L2260.03125,444" id="mmd-0-L_Router_License_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1143.0445556640625 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_License_0" data-points="W3sieCI6MTMzMS42NTg0ODIxNDI4NTcsInkiOjIyMH0seyJ4IjoxMzMxLjY1ODQ4MjE0Mjg1NywieSI6MjYwfSx7IngiOjIyNjAuMDMxMjUsInkiOjI2MH0seyJ4IjoyMjYwLjAzMTI1LCJ5Ijo0NDh9XQ==" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path><path d="M1341.0870535714287,220L1341.0870535714287,232.92893218813452Q1341.0870535714287,240 1348.1581213832942,240L2444.9601821881347,240Q2452.03125,240 2452.03125,247.07106781186548L2452.03125,444" id="mmd-0-L_Router_Upgrade_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 1325.615966796875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_Router_Upgrade_0" data-points="W3sieCI6MTM0MS4wODcwNTM1NzE0Mjg3LCJ5IjoyMjB9LHsieCI6MTM0MS4wODcwNTM1NzE0Mjg3LCJ5IjoyNDB9LHsieCI6MjQ1Mi4wMzEyNSwieSI6MjQwfSx7IngiOjI0NTIuMDMxMjUsInkiOjQ0OH1d" data-look="neo" marker-end="url(#mmd-0_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(87.5078125, 384)"><g class="label" data-id="L_Router_Create_0" transform="translate(-64.0078125, -12)"><foreignObject width="128.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>新建项目或新视频</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(280, 384)"><g class="label" data-id="L_Router_Markup_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel "><p>编写组件、动效、转场与字体</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(500, 384)"><g class="label" data-id="L_Router_Inter_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel "><p>使图层、时间轴与样式可在 Studio 编辑</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(700.0078125, 384)"><g class="label" data-id="L_Router_Studio_0" transform="translate(-80.0078125, -12)"><foreignObject width="160.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>浏览器实时预览与调参</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(900.015625, 384)"><g class="label" data-id="L_Router_Render_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel "><p>导出 MP4、静帧、序列帧或 OTIO</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1092.0234375, 384)"><g class="label" data-id="L_Router_Captions_0" transform="translate(-72.0078125, -12)"><foreignObject width="144.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>字幕转录与逐词高亮</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1284.1953125, 384)"><g class="label" data-id="L_Router_Maps_0" transform="translate(-86.6796875, -12)"><foreignObject width="173.359375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>地图路线与 3D 地理飞越</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1476.0234375, 384)"><g class="label" data-id="L_Router_Elements_0" transform="translate(-72.0078125, -12)"><foreignObject width="144.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>安装可复用视频组件</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1668.0234375, 384)"><g class="label" data-id="L_Router_Media_0" transform="translate(-88.0078125, -12)"><foreignObject width="176.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>浏览器音视频元数据解析</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1876.03125, 384)"><g class="label" data-id="L_Router_Saas_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel "><p>SaaS 应用、Player 与云端渲染</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(2067.875, 384)"><g class="label" data-id="L_Router_Docs_0" transform="translate(-65.34375, -12)"><foreignObject width="130.6875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>查询最新 API 文档</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(2259.5390625, 384)"><g class="label" data-id="L_Router_License_0" transform="translate(-72.0078125, -12)"><foreignObject width="144.015625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>商业授权与计费判定</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(2451.6484375, 384)"><g class="label" data-id="L_Router_Upgrade_0" transform="translate(-79.1171875, -12)"><foreignObject width="158.234375" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>版本与 Skills 同步升级</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default  " id="mmd-0-flowchart-User-0" data-look="neo" transform="translate(1284.515625, 48)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>用户需求与提示词</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Router-1" data-look="neo" transform="translate(1284.515625, 172)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-best-practices (总路由)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Create-3" data-look="neo" transform="translate(88, 496)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-create (脚手架与布局规范)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Markup-5" data-look="neo" transform="translate(280, 496)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-markup (React 帧驱动标记)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Inter-7" data-look="neo" transform="translate(500, 508)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-interactivity (Interactive 组件与 Schema)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Studio-9" data-look="neo" transform="translate(700.5, 496)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-studio (npx remotion studio)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Render-11" data-look="neo" transform="translate(900.015625, 496)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-render (npx remotion render / still)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Captions-13" data-look="neo" transform="translate(1092.515625, 520)"><rect class="basic label-container" style="" x="-76" y="-72" width="152" height="144"></rect><g class="label" style="" transform="translate(-60, -60)"><rect></rect><foreignObject width="120" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-captions (Whisper WebGPU 与 BasicCaptions)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Maps-15" data-look="neo" transform="translate(1284.515625, 532)"><rect class="basic label-container" style="" x="-76" y="-84" width="152" height="168"></rect><g class="label" style="" transform="translate(-60, -72)"><rect></rect><foreignObject width="120" height="144"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-maps (Static / MapLibre / Mapbox / MapTiler / CesiumJS)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Elements-17" data-look="neo" transform="translate(1476.515625, 508)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-elements (npx remotion elements use)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Media-19" data-look="neo" transform="translate(1668.515625, 496)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-multimedia (Mediabunny)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Saas-21" data-look="neo" transform="translate(1876.03125, 508)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-saas (Player / Node / Lambda / Vercel)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Docs-23" data-look="neo" transform="translate(2068.03125, 496)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-docs (Algolia 与 .md 文档)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-License-25" data-look="neo" transform="translate(2260.03125, 508)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-license (Free / Company / Enterprise)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-0-flowchart-Upgrade-27" data-look="neo" transform="translate(2452.03125, 508)"><rect class="basic label-container" style="" x="-76" y="-60" width="152" height="120"></rect><g class="label" style="" transform="translate(-60, -48)"><rect></rect><foreignObject width="120" height="96"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>remotion-upgrade (npx remotion upgrade)</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="mmd-0-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="mmd-0-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="mmd-0-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(210, 0%, 88.0392156863%)" stop-opacity="1"></stop></linearGradient></svg></div>
+<p>14 个官方 Skill 清单速览：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Skill 名称</th>
+<th>核心职责</th>
+<th>典型触发场景 / 关键命令或 API</th>
+</tr>
+</thead><tbody><tr>
+<td><code>remotion-best-practices</code></td>
+<td><strong>总路由</strong>，识别上下文并分发至专项子 Skill</td>
+<td>任何 Remotion 开发、重构、预览或选型任务</td>
+</tr>
+<tr>
+<td><code>remotion-create</code></td>
+<td>检查空目录规则、初始化脚手架、设定视频排版基线</td>
+<td><code>npx --yes create-video@latest --yes --blank --no-tailwind .</code></td>
+</tr>
+<tr>
+<td><code>remotion-markup</code></td>
+<td>帧驱动动画、音视频媒体、转场、内置效果、字体、动态元数据</td>
+<td><code>useCurrentFrame()</code>、<code>interpolate()</code>、<code>npx remotion add</code></td>
+</tr>
+<tr>
+<td><code>remotion-interactivity</code></td>
+<td>让组件、样式、SVG 路径与关键帧可在 Studio 中可视化编辑</td>
+<td><code>&lt;Interactive.Div&gt;</code>、<code>Interactive.create()</code>、<code>Interactive.Path</code></td>
+</tr>
+<tr>
+<td><code>remotion-studio</code></td>
+<td>启动并验证本地浏览器实时预览</td>
+<td><code>npx remotion studio</code> / <code>--no-open</code> / <code>--port</code></td>
+</tr>
+<tr>
+<td><code>remotion-render</code></td>
+<td>命令行渲染 MP4、静帧 PNG、指定抽帧、透明视频、OTIO</td>
+<td><code>npx remotion render [id] out/video.mp4</code>、<code>npx remotion still</code></td>
+</tr>
+<tr>
+<td><code>remotion-docs</code></td>
+<td>查询官方 Algolia 文档索引并拉取 <code>.md</code> 省 Token 原文</td>
+<td>检索并读取 <code>https://www.remotion.dev/docs/...md</code></td>
+</tr>
+<tr>
+<td><code>remotion-captions</code></td>
+<td>本地 Whisper WebGPU 转录、<code>Caption[]</code> 数据规范与字幕显示</td>
+<td><code>@remotion/whisper-webgpu</code>、<code>&lt;BasicCaptions&gt;</code></td>
+</tr>
+<tr>
+<td><code>remotion-elements</code></td>
+<td>注册 Element 库并安装可复用组件源码至当前项目</td>
+<td><code>npx remotion elements add-library</code> / <code>elements use</code></td>
+</tr>
+<tr>
+<td><code>remotion-maps</code></td>
+<td>5 种地图技术选型（静态图、MapLibre、Mapbox、MapTiler、CesiumJS）</td>
+<td><code>maplibre-gl</code>、<code>mapbox-gl</code>、<code>@maptiler/sdk</code>、<code>@turf/turf</code></td>
+</tr>
+<tr>
+<td><code>remotion-multimedia</code></td>
+<td>使用 Mediabunny 在浏览器/Node/Bun 获取音视频时长与分辨率</td>
+<td><code>mediabunny</code>（<code>Input</code>、<code>UrlSource</code>、<code>FilePathSource</code>、<code>BlobSource</code>）</td>
+</tr>
+<tr>
+<td><code>remotion-saas</code></td>
+<td>将 Remotion 集成到 Web/SaaS 应用与服务端/无服务器渲染</td>
+<td><code>&lt;Player&gt;</code>、<code>@remotion/renderer</code>、<code>@remotion/lambda</code></td>
+</tr>
+<tr>
+<td><code>remotion-license</code></td>
+<td>授权范围判定（Free / Company / Enterprise）与计费规则</td>
+<td>团队人数核查、商业化合规、<code>--license-key</code></td>
+</tr>
+<tr>
+<td><code>remotion-upgrade</code></td>
+<td>统一升级 <code>remotion</code>、<code>@remotion/*</code>、配套依赖与 Skills</td>
+<td><code>npx remotion upgrade</code>、<code>npx remotion versions</code>、<code>npx skills update</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="13-stitch-build-的-remotion-skill-如何与官方-skills-互补">1.3 <code>stitch-build</code> 的 <code>remotion</code> Skill 如何与官方 Skills 互补？</h3>
+<p>Google Stitch 的 <code>stitch-build</code> 插件提供了一个专用 Skill：<strong><code>remotion</code></strong>（位于 <code>stitch-build/skills/remotion/SKILL.md</code>）。它与官方 <code>remotion-*</code> Skills 并非互斥关系，而是<strong>上游设计资产桥接 + 下游视频工程加固</strong>的协同组合：</p>
+<ul>
+<li><strong><code>stitch-build</code> 的 <code>remotion</code> Skill（上游资产编排）</strong>：<ul>
+<li>定义如何通过 Stitch MCP（<code>list_projects</code>、<code>list_screens</code>、<code>get_screen</code>）查找项目、提取屏幕信息、下载截图与可选 HTML 到 <code>public/assets/screens/</code>。</li>
+<li>定义产品导览视频的经典组件骨架：<code>screens.json</code> 清单、<code>ScreenSlide.tsx</code>、<code>WalkthroughComposition.tsx</code>、<code>Hotspot</code> 热点指示器和步骤进度条。</li>
+</ul>
+</li>
+<li><strong>官方 <code>remotion-*</code> Skills（下游工程规范与纠偏）</strong>：<ul>
+<li>接管代码质量与 Remotion 4.0.547 最新 API 规范：包括修正 <code>stitch-build</code> 示例中已过时的 <code>&lt;TransitionSeries.Transition&gt;</code> 嵌套写法与总时长漏减重叠帧问题、优先使用 <code>&lt;Interactive.Div&gt;</code> 与内联 <code>interpolate()</code>、使用 <code>staticFile()</code> 管理 <code>public/</code> 资源，以及通过捆绑浏览器完成 <code>npx remotion render</code> 与 <code>npx remotion still</code> 抽帧验收。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="2-环境预览与授权规范">2. 环境、预览与授权规范</h2>
+<h3 id="21-运行与渲染环境要求">2.1 运行与渲染环境要求</h3>
+<ol>
+<li><strong>Node.js 与 Git</strong>：<ul>
+<li>本指南案例实测基线：<code>Node.js v22.23.1</code>、<code>npm 10.9.8</code>、<code>Remotion 4.0.547</code>、<code>FFmpeg / FFprobe 9.0.2</code>。</li>
+</ul>
+</li>
+<li><strong>捆绑浏览器（Chrome Headless Shell）</strong>：<ul>
+<li>遵循 <code>remotion-render</code> 规范：<strong>始终使用 Remotion 默认下载的捆绑浏览器进行渲染</strong>（包括包含 <code>&lt;HtmlInCanvas&gt;</code> 的合成）。</li>
+<li>首次执行 <code>npx remotion render</code> 时，Remotion 会自动将匹配的 Chrome Headless Shell（如本机实测的 <code>chromium-headless-shell-linux-x64-158.0.8127.2.zip</code>）下载到当前项目的 <code>node_modules/.remotion/</code> 中（实测耗时约 <code>5.7s - 6.0s</code>），后续同一项目再次渲染或执行 <code>still</code> 将直接命中缓存。</li>
+<li><strong>除非用户明确要求，否则不要自行传入 <code>--browser-executable</code>、<code>browserExecutable</code> 或 <code>chromeMode</code></strong>，也不要复用外部录制浏览器。</li>
+</ul>
+</li>
+<li><strong>FFmpeg / FFprobe</strong>：<ul>
+<li>建议本机安装系统级 <code>ffmpeg</code> 与 <code>ffprobe</code>，用于渲染后的编码检查（码率、像素格式、帧数、时长）以及将 MP4 转换为文档/PR 预览用的轻量级 GIF。</li>
+</ul>
+</li>
+<li><strong>配套包安装命令</strong>：<ul>
+<li>统一使用 <code>npx remotion add &lt;package...&gt;</code>（例如 <code>npx remotion add @remotion/transitions zod @remotion/zod-types</code>），确保所有 <code>@remotion/*</code> 包、<code>zod</code>、<code>mediabunny</code> 和 <code>@huggingface/transformers</code> 版本与项目主版本严格一致。</li>
+</ul>
+</li>
+</ol>
+<h3 id="22-remotion-studio-实时预览">2.2 Remotion Studio 实时预览</h3>
+<p><code>remotion-create</code> 与 <code>remotion-studio</code> 建议在项目可运行后<strong>立即启动 Studio</strong>，边改边预览：</p>
+<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash"># 默认启动并在系统浏览器打开预览
+npx remotion studio
+
+# 若运行在自带内嵌浏览器的客户端中，启动后打印本地精确 URL（如 http://localhost:3000）
+npx remotion studio --no-open</code></pre></div>
+<p>常用参数：</p>
+<ul>
+<li><code>--port=&lt;number&gt;</code>：指定端口（默认自动选择空闲端口）。</li>
+<li><code>--log=&lt;level&gt;</code>：日志级别（<code>error</code>、<code>warn</code>、<code>info</code>、<code>verbose</code>）。</li>
+<li><code>--force-new</code>：即使同项目同端口已启动实例，仍强制启动新实例。</li>
+<li>直接跳转指定合成预览：<code>http://localhost:3000/&lt;CompositionId&gt;</code>（例如 <code>http://localhost:3000/PromoVideo</code>）。</li>
+</ul>
+<h3 id="23-remotion-授权license与商业合规规则">2.3 Remotion 授权（License）与商业合规规则</h3>
+<p>基于 <code>remotion-license</code> 与官方条款（<a href="https://www.remotion.dev/docs/license/pricing.md" target="_blank" rel="noopener noreferrer">License &amp; Pricing</a> / <a href="https://www.remotion.dev/docs/license/faq.md" target="_blank" rel="noopener noreferrer">License FAQ</a>）：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>授权等级</th>
+<th>适用主体与人数门槛</th>
+<th>费用与权限要点</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>Free License（免费授权）</strong></td>
+<td>个人开发者、<strong>总人数不超过 3 人</strong>的公司或团队（含单人注册公司）、符合条件的非营利组织（注：政府/公立机构、教育机构、商业子公司及行业协会需另行联系获取书面许可）、以及非商业评估期用户</td>
+<td><strong>$0</strong>。功能与付费版<strong>完全一致</strong>（无功能限制），支持商业用途与不限次数本地/云端自动化渲染；无需注册账号或申请 Key</td>
+</tr>
+<tr>
+<td><strong>Company License（公司授权）</strong></td>
+<td>总人数 <strong>4 人及以上的营利性企业</strong>（按公司总人数核定，而非使用人数；例如 20 人公司哪怕只有 1 人使用 Remotion，仍需购买 Company License）</td>
+<td>可二选一或组合启用：<br>1. <strong>Remotion for Creators</strong>：<strong>$25 / 月 / 席位</strong>，适合人工编写代码、通过 AI Agent 或 Studio 制作低频视频（每个创作者 1 个席位）；<br>2. <strong>Remotion for Automators</strong>：<strong>$0.01 / 次渲染</strong>（按每 1000 次 $10 阶梯计费，最低消费 <strong>$100 / 月</strong>），适合批处理、Prompt-to-Video 产品及嵌入 <code>&lt;Player&gt;</code> 的视频编辑器（开发自动化系统的开发者无需额外买 Creator 席位）</td>
+</tr>
+<tr>
+<td><strong>Enterprise License（企业授权）</strong></td>
+<td>需要定制合同、合规表单、专属支持的大型组织</td>
+<td><strong>$500 / 月起</strong>，包含专属沟通群、月度咨询、优先需求与 Editor Starter</td>
+</tr>
+</tbody></table></div>
+<p><strong>CLI 与代码渲染中的 License 传参规范</strong>：</p>
+<ul>
+<li>需要 Company License 的公司必须在每次渲染传入 <code>--license-key=YOUR_API_KEY</code>（Node/Lambda API 中为 <code>licenseKey</code>）。</li>
+<li>符合 Free License 的个人或 ≤3 人团队可传入 <code>--license-key=free-license</code>（或省略不传，<strong>绝对不要传空字符串 <code>&quot;&quot;</code></strong>，在代码 API 中无 Key 时传 <code>null</code>）。</li>
+<li>执行<strong>非生产测试渲染</strong>时，追加 <code>--is-production=false</code>（代码 API 为 <code>isProduction: false</code>），以免计入生产渲染账单。</li>
+</ul>
+<hr>
+<h2 id="3-实战案例一独立动效宣传短视频standalone-promo">3. 实战案例一：独立动效宣传短视频（Standalone Promo）</h2>
+<p>本案例完整演示了只用官方 Skills（<code>remotion-create → remotion-markup → remotion-interactivity → remotion-studio → remotion-render</code>）构建的 <strong>9 秒（270 帧 @ 30fps, 1280×720）三场景产品宣传短片 <code>PromoVideo</code></strong>，工程源码位于 <code>demos/remotion-promo/</code>（入口配置见 <a href="../../demos/remotion-promo/package.json">package.json</a>）。</p>
+<h3 id="31-分步工作流与可复制提示词">3.1 分步工作流与可复制提示词</h3>
+<ol>
+<li><strong>Step 1：初始化干净项目（<code>remotion-create</code>）</strong><ul>
+<li><strong>可复制提示词</strong>：<div class="code-wrap"><div class="code-header"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">请遵循 remotion-create 规范，在当前空目录初始化一个 TypeScript Remotion 空白项目（不使用 Tailwind），
+安装 @remotion/transitions、zod 和 @remotion/zod-types，并启动 Remotion Studio。</code></pre></div>
+</li>
+<li><strong>实际执行命令</strong>（非交互终端需加 <code>npx --yes</code>，避免触发 npm 确认卡死）：<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">npx --yes create-video@latest --yes --blank --no-tailwind .
+npx remotion add @remotion/transitions zod @remotion/zod-types
+npm run lint   # 执行 eslint src &amp;&amp; tsc</code></pre></div>
+</li>
+</ul>
+</li>
+<li><strong>Step 2：编写多场景合成与物理弹簧动效（<code>remotion-markup</code>）</strong><ul>
+<li><strong>可复制提示词</strong>：<div class="code-wrap"><div class="code-header"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">按 remotion-markup 规范创建 PromoVideo（1280x720, 30fps）：
+使用 TransitionSeries 串联 HeroScene (95帧)、MetricsScene (105帧)、ClosingScene (103帧)，
+中间分别用 springTiming slide (18帧) 和 linearTiming fade (15帧) 转场，确保总帧数精确减去重叠帧（270帧）。
+全片动画仅使用 useCurrentFrame()、spring() 和 interpolate()，禁止使用 CSS transition 或 Math.random()。</code></pre></div>
+</li>
+</ul>
+</li>
+<li><strong>Step 3：增强 Studio 可编辑性与 Zod 参数化（<code>remotion-interactivity</code>）</strong><ul>
+<li><strong>可复制提示词</strong>：<div class="code-wrap"><div class="code-header"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">按 remotion-interactivity 与 parameters 规范，为 PromoVideo 添加基于 zod 与 zColor() 的 PromoSchema；
+将文字、徽章和 SVG 图形改用 &lt;Interactive.Div&gt; / &lt;Interactive.Svg&gt; / &lt;Interactive.Path&gt;，
+保持 style 与 interpolate() 内联、优先使用 scale / translate / rotate 替代 transform，
+并在 Root.tsx 的 &lt;Composition&gt; 上内联全部元数据与 defaultProps。</code></pre></div>
+</li>
+</ul>
+</li>
+<li><strong>Step 4：渲染 MP4、抽帧静帧与 GIF 预览（<code>remotion-studio</code> → <code>remotion-render</code>）</strong><ul>
+<li><strong>可复制提示词</strong>：<div class="code-wrap"><div class="code-header"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">执行 npx remotion render PromoVideo ../../assets/remotion/promo.mp4 渲染正式视频，
+用 npx remotion still 导出 4 张关键帧 PNG，并用 ffprobe 校验视频编码、分辨率、帧率与时长。</code></pre></div>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="32-核心真实代码片段">3.2 核心真实代码片段</h3>
+<h4 id="1-zod-参数化与取色器-schemademosremotion-promosrcschemats">(1) Zod 参数化与取色器 Schema（<code>demos/remotion-promo/src/schema.ts</code>）</h4>
+<div class="code-wrap"><div class="code-header"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">import { z } from &quot;zod&quot;;
+import { zColor } from &quot;@remotion/zod-types&quot;;
+
+export const PromoSchema = z.object({
+  badgeText: z.string(),
+  headlineWords: z.array(z.string()),
+  subtitle: z.string(),
+  metricsTitle: z.string(),
+  metrics: z.array(MetricItemSchema),
+  ctaTitle: z.string(),
+  ctaCommand: z.string(),
+  ctaFooter: z.string(),
+  bgColor: zColor(),
+  accentColor: zColor(),
+  secondaryColor: zColor(),
+});</code></pre></div>
+<h4 id="2-transitionseries-多场景编排与精确帧数计算promocompositiontsx">(2) <code>TransitionSeries</code> 多场景编排与精确帧数计算（<a href="../../demos/remotion-promo/src/PromoComposition.tsx">PromoComposition.tsx</a>）</h4>
+<p><code>Hero</code>（95 帧）+ <code>Metrics</code>（105 帧）+ <code>Closing</code>（103 帧）减去两次转场重叠（<code>18 + 15 = 33</code> 帧），精确等于 <code>270</code> 帧（<code>9.00s</code>）：</p>
+<div class="code-wrap"><div class="code-header"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">import { TransitionSeries, linearTiming, springTiming } from &quot;@remotion/transitions&quot;;
+import { fade } from &quot;@remotion/transitions/fade&quot;;
+import { slide } from &quot;@remotion/transitions/slide&quot;;
+
+export const PromoComposition: React.FC&lt;PromoProps&gt; = (props) =&gt; {
+  return (
+    &lt;TransitionSeries&gt;
+      &lt;TransitionSeries.Sequence name=&quot;Hero&quot; durationInFrames={95}&gt;
+        &lt;HeroScene {...props} /&gt;
+      &lt;/TransitionSeries.Sequence&gt;
+
+      &lt;TransitionSeries.Transition
+        presentation={slide({ direction: &quot;from-right&quot; })}
+        timing={springTiming({ config: { damping: 200 }, durationInFrames: 18 })}
+      /&gt;
+
+      &lt;TransitionSeries.Sequence name=&quot;Metrics&quot; durationInFrames={105}&gt;
+        &lt;MetricsScene {...props} /&gt;
+      &lt;/TransitionSeries.Sequence&gt;
+
+      &lt;TransitionSeries.Transition
+        presentation={fade()}
+        timing={linearTiming({ durationInFrames: 15 })}
+      /&gt;
+
+      &lt;TransitionSeries.Sequence name=&quot;Closing&quot; durationInFrames={103}&gt;
+        &lt;ClosingScene {...props} /&gt;
+      &lt;/TransitionSeries.Sequence&gt;
+    &lt;/TransitionSeries&gt;
+  );
+};</code></pre></div>
+<h4 id="3-内联-interactivediv-与可编辑参数注册heroscenetsx-amp-roottsx">(3) 内联 <code>Interactive.Div</code> 与可编辑参数注册（<a href="../../demos/remotion-promo/src/scenes/HeroScene.tsx">HeroScene.tsx</a> &amp; <a href="../../demos/remotion-promo/src/Root.tsx">Root.tsx</a>）</h4>
+<div class="code-wrap"><div class="code-header"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">// HeroScene.tsx：内联 interpolate() 与独立 translate / scale 属性，使 Studio 可直接识别关键帧
+&lt;Interactive.Div
+  name=&quot;Hero Subtitle&quot;
+  style={{
+    fontSize: 32,
+    fontWeight: 500,
+    lineHeight: 1.4,
+    color: &quot;#CBD5E1&quot;,
+    maxWidth: 840,
+    opacity: interpolate(frame, [28, 48], [0, 1], {
+      extrapolateLeft: &quot;clamp&quot;,
+      extrapolateRight: &quot;clamp&quot;,
+      easing: Easing.bezier(0.16, 1, 0.3, 1),
+    }),
+    translate: interpolate(frame, [28, 48], [&quot;0px 24px&quot;, &quot;0px 0px&quot;], {
+      extrapolateLeft: &quot;clamp&quot;,
+      extrapolateRight: &quot;clamp&quot;,
+      easing: Easing.bezier(0.16, 1, 0.3, 1),
+    }),
+  }}
+&gt;
+  {subtitle}
+&lt;/Interactive.Div&gt;</code></pre></div>
+<h3 id="33-实测渲染输出关键帧与-ffprobe-指标">3.3 实测渲染输出、关键帧与 <code>ffprobe</code> 指标</h3>
+<p>实际渲染与抽帧命令（记录于 <a href="../../notes/remotion.md">notes/remotion.md</a>）：</p>
+<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash"># 渲染 H.264 MP4（8 并发；首次自动下载 Headless Shell 5764 ms）
+# Rspack 打包 385 ms | 渲染 270 帧 2495 ms | 视频编码 29 ms | 总耗时 10.650 s
+npx remotion render PromoVideo ../../assets/remotion/promo.mp4
+
+# 导出 4 张关键帧静帧 PNG
+npx remotion still PromoVideo ../../assets/remotion/promo-frame-1.png --frame=38
+npx remotion still PromoVideo ../../assets/remotion/promo-frame-2.png --frame=108
+npx remotion still PromoVideo ../../assets/remotion/promo-frame-3.png --frame=145
+npx remotion still PromoVideo ../../assets/remotion/promo-frame-4.png --frame=235
+
+# 生成轻量 GIF 预览（640x360 @ 10fps，关闭渐变抖动将体积从 6.3 MB 降至 3.4 MB）
+ffmpeg -y -i ../../assets/remotion/promo.mp4 \
+  -vf &quot;fps=10,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96:stats_mode=diff[p];[s1][p]paletteuse=dither=none&quot; \
+  ../../assets/remotion/promo-preview.gif</code></pre></div>
+<p><strong><code>ffprobe</code> 实测视频流指标（<a href="../../assets/remotion/promo.mp4">promo.mp4</a>）</strong>：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>指标</th>
+<th>实测值</th>
+</tr>
+</thead><tbody><tr>
+<td>编码与配置</td>
+<td><code>h264 (High)</code> / <code>yuv420p</code></td>
+</tr>
+<tr>
+<td>分辨率与帧率</td>
+<td><code>1280x720</code> @ <code>30/1 fps</code></td>
+</tr>
+<tr>
+<td>总帧数与时长</td>
+<td><code>270</code> 帧 / <code>9.000000 s</code></td>
+</tr>
+<tr>
+<td>码率与文件大小</td>
+<td><code>1,104,288 bps</code> / <code>1,246,287 bytes</code>（约 <code>1.2 MB</code>）</td>
+</tr>
+</tbody></table></div>
+<p><strong>动态 GIF 预览</strong>：</p>
+<p><img src="../../assets/remotion/promo-preview.gif" alt="Promo Video 动态预览" loading="lazy" /></p>
+<p><strong>关键帧抽样对比（Frame 38 → 108 → 145 → 235）</strong>：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Frame 38（Hero 弹簧排版）</th>
+<th>Frame 108（指标卡片入场）</th>
+</tr>
+</thead><tbody><tr>
+<td><img src="../../assets/remotion/promo-frame-1.png" alt="Promo Frame 1" loading="lazy" /></td>
+<td><img src="../../assets/remotion/promo-frame-2.png" alt="Promo Frame 2" loading="lazy" /></td>
+</tr>
+<tr>
+<td>Frame 145（指标进度条动画）</td>
+<td>Frame 235（Closing CTA 与 SVG 路径）</td>
+</tr>
+<tr>
+<td><img src="../../assets/remotion/promo-frame-3.png" alt="Promo Frame 3" loading="lazy" /></td>
+<td><img src="../../assets/remotion/promo-frame-4.png" alt="Promo Frame 4" loading="lazy" /></td>
+</tr>
+</tbody></table></div>
+<p>📦 <strong>导出成品下载 / 播放</strong>：<a href="../../assets/remotion/promo.mp4">promo.mp4</a></p>
+<hr>
+<h2 id="4-实战案例二stitch-页面批量转产品导览视频stitch-walkthrough">4. 实战案例二：Stitch 页面批量转产品导览视频（Stitch → Walkthrough）</h2>
+<p>本案例演示如何将真实生成的 Stitch 设计稿（<code>Kestrel Studio</code> 落地页、<code>SignalLedger</code> 多页 SaaS 控制台）与已编译运行的 Vite + React 页面截图串联起来，通过 <strong><code>stitch-build:remotion</code> + 官方 <code>remotion-markup</code> / <code>remotion-interactivity</code> / <code>remotion-render</code></strong> 生成 <strong>10.83 秒（325 帧 @ 30fps, 1280×720）导览视频 <code>WalkthroughComposition</code></strong>，工程源码位于 <code>demos/remotion-walkthrough/</code>（入口配置见 <a href="../../demos/remotion-walkthrough/package.json">package.json</a>）。</p>
+<h3 id="41-端到端协作流程图">4.1 端到端协作流程图</h3>
+<div class="mermaid" data-rendered="true"><svg id="mmd-1" width="100%" xmlns="http://www.w3.org/2000/svg" class="flowchart" style="max-width: 2666.15625px;" viewBox="4 4 2666.15625 160" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mmd-1{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;fill:#1e293b;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#mmd-1 .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#mmd-1 .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#mmd-1 .error-icon{fill:#f1f5f9;}#mmd-1 .error-text{fill:#0e0a06;stroke:#0e0a06;}#mmd-1 .edge-thickness-normal{stroke-width:1px;}#mmd-1 .edge-thickness-thick{stroke-width:3.5px;}#mmd-1 .edge-pattern-solid{stroke-dasharray:0;}#mmd-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#mmd-1 .edge-pattern-dashed{stroke-dasharray:3;}#mmd-1 .edge-pattern-dotted{stroke-dasharray:2;}#mmd-1 .marker{fill:#64748b;stroke:#64748b;}#mmd-1 .marker.cross{stroke:#64748b;}#mmd-1 svg{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;}#mmd-1 p{margin:0;}#mmd-1 .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;}#mmd-1 .cluster-label text{fill:#0e0a06;}#mmd-1 .cluster-label span{color:#0e0a06;}#mmd-1 .cluster-label span p{background-color:transparent;}#mmd-1 .label text,#mmd-1 span{fill:#1e293b;color:#1e293b;}#mmd-1 .node rect,#mmd-1 .node circle,#mmd-1 .node ellipse,#mmd-1 .node polygon,#mmd-1 .node path{fill:#eef2ff;stroke:#6366f1;stroke-width:1px;}#mmd-1 .rough-node .label text,#mmd-1 .node .label text,#mmd-1 .image-shape .label,#mmd-1 .icon-shape .label{text-anchor:middle;}#mmd-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mmd-1 .rough-node .label,#mmd-1 .node .label,#mmd-1 .image-shape .label,#mmd-1 .icon-shape .label{text-align:center;}#mmd-1 .node.clickable{cursor:pointer;}#mmd-1 .root .anchor path{fill:#64748b!important;stroke-width:0;stroke:#64748b;}#mmd-1 .arrowheadPath{fill:#0b0b0b;}#mmd-1 .edgePaths .path{stroke:#64748b;stroke-width:1px;}#mmd-1 .flowchart-link{stroke:#64748b;fill:none;}#mmd-1 .edgeLabel{background-color:#f8fafc;text-align:center;}#mmd-1 .edgeLabel p{background-color:#f8fafc;}#mmd-1 .edgeLabel rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-1 .labelBkg{background-color:rgba(248, 250, 252, 0.5);}#mmd-1 .cluster rect{fill:#f1f5f9;stroke:hsl(210, 0%, 86.0784313725%);stroke-width:1px;}#mmd-1 .cluster text{fill:#0e0a06;}#mmd-1 .cluster span{color:#0e0a06;}#mmd-1 .node .collapsed-indicator{fill:hsl(210, 0%, 86.0784313725%);stroke:none;opacity:0.6;}#mmd-1 .node .collapsed-separator{stroke:hsl(210, 0%, 86.0784313725%);stroke-width:0.75px;}#mmd-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;background:#f1f5f9;border:1px solid hsl(210, 0%, 86.0784313725%);border-radius:2px;pointer-events:none;z-index:100;}#mmd-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1e293b;}#mmd-1 rect.text{fill:none;stroke-width:0;}#mmd-1 .icon-shape,#mmd-1 .image-shape{background-color:#f8fafc;text-align:center;}#mmd-1 .icon-shape p,#mmd-1 .image-shape p{background-color:#f8fafc;padding:2px;}#mmd-1 .icon-shape .label rect,#mmd-1 .image-shape .label rect{opacity:0.5;background-color:#f8fafc;fill:#f8fafc;}#mmd-1 .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#mmd-1 .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#mmd-1 .node .neo-node{stroke:#6366f1;}#mmd-1 [data-look="neo"].node rect,#mmd-1 [data-look="neo"].cluster rect,#mmd-1 [data-look="neo"].node polygon{stroke:url(#mmd-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 [data-look="neo"].swimlane.cluster rect{filter:none;}#mmd-1 [data-look="neo"].node path{stroke:url(#mmd-1-gradient);stroke-width:1px;}#mmd-1 [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 [data-look="neo"].node .neo-line path{stroke:#6366f1;filter:none;}#mmd-1 [data-look="neo"].node circle{stroke:url(#mmd-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 [data-look="neo"].node circle .state-start{fill:#000000;}#mmd-1 [data-look="neo"].icon-shape .icon{fill:url(#mmd-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 [data-look="neo"].icon-shape .icon-neo path{stroke:url(#mmd-1-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#mmd-1 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="mmd-1_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-pointEnd-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="11.5" refY="7" markerUnits="userSpaceOnUse" markerWidth="10.5" markerHeight="14" orient="auto"><path d="M 0 0 L 11.5 7 L 0 14 z" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-pointStart-margin" class="marker flowchart-v2" viewBox="0 0 11.5 14" refX="1" refY="7" markerUnits="userSpaceOnUse" markerWidth="11.5" markerHeight="14" orient="auto"><polygon points="0,7 11.5,14 11.5,0" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></polygon></marker><marker id="mmd-1_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-1_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-1_flowchart-v2-circleEnd-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refY="5" refX="12.25" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-1_flowchart-v2-circleStart-margin" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-2" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 0; stroke-dasharray: 1, 0;"></circle></marker><marker id="mmd-1_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mmd-1_flowchart-v2-crossEnd-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="17.7" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5;"></path></marker><marker id="mmd-1_flowchart-v2-crossStart-margin" class="marker cross flowchart-v2" viewBox="0 0 15 15" refX="-3.5" refY="7.5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 1,1 L 14,14 M 1,14 L 14,1" class="arrowMarkerPath" style="stroke-width: 2.5; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edges edgePaths"><path d="M164,84L440,84" id="mmd-1-L_A_B_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 272 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_A_B_0" data-points="W3sieCI6MTY0LCJ5Ijo4NH0seyJ4Ijo0NDQsInkiOjg0fV0=" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M596,84L872,84" id="mmd-1-L_B_C_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 272 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_B_C_0" data-points="W3sieCI6NTk2LCJ5Ijo4NH0seyJ4Ijo4NzYsInkiOjg0fV0=" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M1065.40625,84L1284.578125,84" id="mmd-1-L_C_D_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 215.171875 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_C_D_0" data-points="W3sieCI6MTA2NS40MDYyNSwieSI6ODR9LHsieCI6MTI4OC41NzgxMjUsInkiOjg0fV0=" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M1440.578125,84L1716.578125,84" id="mmd-1-L_D_E_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 272 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_D_E_0" data-points="W3sieCI6MTQ0MC41NzgxMjUsInkiOjg0fSx7IngiOjE3MjAuNTc4MTI1LCJ5Ijo4NH1d" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M1872.578125,84L2088.21875,84" id="mmd-1-L_E_F_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 211.640625 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_E_F_0" data-points="W3sieCI6MTg3Mi41NzgxMjUsInkiOjg0fSx7IngiOjIwOTIuMjE4NzUsInkiOjg0fV0=" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path><path d="M2244.21875,84L2499.859375,84" id="mmd-1-L_F_G_0" class=" edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style="stroke-dasharray: 0 0 251.640625 4; stroke-dashoffset: 0;;" data-edge="true" data-et="edge" data-id="L_F_G_0" data-points="W3sieCI6MjI0NC4yMTg3NSwieSI6ODR9LHsieCI6MjUwMy44NTkzNzUsInkiOjg0fV0=" data-look="neo" marker-end="url(#mmd-1_flowchart-v2-pointEnd-margin)"></path></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(304, 83.5)"><g class="label" data-id="L_A_B_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel "><p>list_projects / list_screens / get_screen</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(736, 83.5)"><g class="label" data-id="L_B_C_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel "><p>使用 download_file 或鉴权下载</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1176.9921875, 83.5)"><g class="label" data-id="L_C_D_0" transform="translate(-71.5859375, -12)"><foreignObject width="143.171875" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>stitch-build:remotion</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1580.578125, 83.5)"><g class="label" data-id="L_D_E_0" transform="translate(-100, -24)"><foreignObject width="200" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel "><p>remotion-markup + remotion-interactivity</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1982.3984375, 83.5)"><g class="label" data-id="L_E_F_0" transform="translate(-69.8203125, -12)"><foreignObject width="139.640625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>npx remotion studio</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(2374.0390625, 83.5)"><g class="label" data-id="L_F_G_0" transform="translate(-89.8203125, -12)"><foreignObject width="179.640625" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel "><p>npx remotion render / still</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default  " id="mmd-1-flowchart-A-0" data-look="neo" transform="translate(88, 84)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>Stitch 项目资产 (Kestrel Studio / SignalLedger)</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-B-1" data-look="neo" transform="translate(520, 84)"><rect class="basic label-container" style="" x="-76" y="-36" width="152" height="72"></rect><g class="label" style="" transform="translate(-60, -24)"><rect></rect><foreignObject width="120" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>获取 Screen ID 与 downloadUrl</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-C-3" data-look="neo" transform="translate(970.703125, 84)"><rect class="basic label-container" style="" x="-94.703125" y="-36" width="189.40625" height="72"></rect><g class="label" style="" transform="translate(-78.703125, -24)"><rect></rect><foreignObject width="157.40625" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>存入 public/assets/screens/</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-D-5" data-look="neo" transform="translate(1364.578125, 84)"><rect class="basic label-container" style="" x="-76" y="-72" width="152" height="144"></rect><g class="label" style="" transform="translate(-60, -60)"><rect></rect><foreignObject width="120" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>生成 screens.json 与 BrowserFrame / CalloutOverlay 骨架</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-E-7" data-look="neo" transform="translate(1796.578125, 84)"><rect class="basic label-container" style="" x="-76" y="-72" width="152" height="144"></rect><g class="label" style="" transform="translate(-60, -60)"><rect></rect><foreignObject width="120" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>改用 TransitionSeries 同级转场、减去重叠帧与 inline interpolate</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-F-9" data-look="neo" transform="translate(2168.21875, 84)"><rect class="basic label-container" style="" x="-76" y="-48" width="152" height="96"></rect><g class="label" style="" transform="translate(-60, -36)"><rect></rect><foreignObject width="120" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>Studio 核对热点坐标与文字清晰度</p></span></div></foreignObject></g></g><g class="node default  " id="mmd-1-flowchart-G-11" data-look="neo" transform="translate(2583.0078125, 84)"><rect class="basic label-container" style="" x="-79.1484375" y="-48" width="158.296875" height="96"></rect><g class="label" style="" transform="translate(-63.1484375, -36)"><rect></rect><foreignObject width="126.296875" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 120px; text-align: center; width: 120px;"><span class="nodeLabel "><p>输出 walkthrough.mp4 与关键帧验收</p></span></div></foreignObject></g></g></g></g></g><defs><filter id="mmd-1-drop-shadow" height="130%" width="130%"><feDropShadow dx="4" dy="4" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><defs><filter id="mmd-1-drop-shadow-small" height="150%" width="150%"><feDropShadow dx="2" dy="2" stdDeviation="0" flood-opacity="0.06" flood-color="#000000"></feDropShadow></filter></defs><linearGradient id="mmd-1-gradient" gradientUnits="objectBoundingBox" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1" stop-opacity="1"></stop><stop offset="100%" stop-color="hsl(210, 0%, 88.0392156863%)" stop-opacity="1"></stop></linearGradient></svg></div>
+<div class="callout callout-tip"><div class="callout-title">技巧 Tip</div><div class="callout-body"><p><strong>与 Stitch MCP 衔接的两个实战细节</strong>：</p>
+<ol>
+<li>若在同一个代理会话里调用 <code>generate_screen_from_text</code> 或 <code>edit_screens</code> 刚生成屏幕，记得直接从返回结果的 <code>outputComponents</code> 中记录 <code>screenId</code>（某些场景下 <code>list_screens</code> 不会立刻列出 MCP 新建页面），并用带鉴权的 <code>download_file</code> 工具下载截图，直接裸用无头 <code>curl</code> 请求受保护 <code>downloadUrl</code> 可能返回 HTTP 401。</li>
+<li>只把最终用于视频渲染的 PNG 放进 <code>public/assets/screens/</code>，避免将未使用的中间草稿打入 Rspack 静态包。</li>
+</ol>
+</div></div>
+<h3 id="42-可复制提示词模板">4.2 可复制提示词模板</h3>
+<div class="code-wrap"><div class="code-header"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">请查找我的 Stitch 项目 &quot;Guide Demo - Simple Landing Page&quot; 与 &quot;Guide Demo - SaaS Analytics Console&quot;
+（通过 Stitch MCP list_projects / list_screens / get_screen），
+将目标页面截图放入 Remotion 项目的 public/assets/screens/，并生成 screens.json 清单。
+按 stitch-build 的 remotion Skill 构建 ScreenSlide、BrowserFrame（支持高长图垂直平移与微缩放）与 CalloutOverlay 热点标注；
+同时严格遵循官方 remotion-markup 与 remotion-interactivity 规范修正 TransitionSeries 同级结构与总帧数重叠扣减，
+最后渲染为 walkthrough.mp4 并导出 4 个关键帧进行验收。</code></pre></div>
+<h3 id="43-核心清单与组件实现">4.3 核心清单与组件实现</h3>
+<h4 id="1-stitch-屏幕清单screensjson-节选">(1) Stitch 屏幕清单（<a href="../../demos/remotion-walkthrough/screens.json">screens.json</a> 节选）</h4>
+<p>本导览串联了 4 张真实产物截图（覆盖从 Stitch 设计稿到局部 <code>edit_screens</code> 修改再到 Vite React 实机运行）：</p>
+<ul>
+<li>Slide 1：<code>landing-edited.png</code>（<code>2560×5580</code>，90 帧，<code>panEndY: -480</code>）— <em>Kestrel Studio</em></li>
+<li>Slide 2：<code>screen-dashboard-edited.png</code>（<code>2560×3004</code>，95 帧，<code>panEndY: -400</code>）— <em>SignalLedger Overview</em></li>
+<li>Slide 3：<code>screen-detail.png</code>（<code>2560×2598</code>，90 帧，<code>panEndY: -350</code>）— <em>Service Drilldown</em></li>
+<li>Slide 4：<code>react-app-running.png</code>（<code>1440×900</code>，95 帧，<code>panEndY: -100</code>）— <em>Live Vite + React Build</em></li>
+</ul>
+<p>总时长公式：<code>90 + 95 + 90 + 95 - (15 × 3) = 325</code> 帧（<code>10.833333s</code> @ <code>30fps</code>）。</p>
+<h4 id="2-长截图锐利滚屏容器browserframetsx">(2) 长截图锐利滚屏容器（<a href="../../demos/remotion-walkthrough/src/components/BrowserFrame.tsx">BrowserFrame.tsx</a>）</h4>
+<p>Desktop Stitch 全页截图往往高达 <code>2560×5580</code>（极窄长宽比）。如果直接等比缩进 <code>1280×720</code> 画布，页面文字会缩成无法辨认的像素块。正确做法是将 <code>&lt;Img src={staticFile(imagePath)} style={{ width: &quot;100%&quot;, height: &quot;auto&quot; }} /&gt;</code> 放入固定视口高度的 <code>BrowserFrame</code> 中并做受控垂直平移与微缩放：</p>
+<div class="code-wrap"><div class="code-header"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">const panY = interpolate(frame, [10, Math.max(12, durationInFrames - 10)], [0, panEndY], {
+  extrapolateLeft: &quot;clamp&quot;,
+  extrapolateRight: &quot;clamp&quot;,
+  easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+});
+
+const zoom = interpolate(frame, [0, durationInFrames], [1, zoomEnd], {
+  extrapolateLeft: &quot;clamp&quot;,
+  extrapolateRight: &quot;clamp&quot;,
+  easing: Easing.bezier(0.16, 1, 0.3, 1),
+});
+
+// 在 overflow: hidden 的视口内渲染全宽长图：
+&lt;Img
+  src={staticFile(imagePath)}
+  style={{ width: &quot;100%&quot;, height: &quot;auto&quot;, display: &quot;block&quot; }}
+/&gt;</code></pre></div>
+<h4 id="3-transitionseries-同级转场与-stitch-build-旧示例纠偏walkthroughcompositiontsx">(3) <code>TransitionSeries</code> 同级转场与 <code>stitch-build</code> 旧示例纠偏（<a href="../../demos/remotion-walkthrough/src/WalkthroughComposition.tsx">WalkthroughComposition.tsx</a>）</h4>
+<div class="callout callout-warning"><div class="callout-title">注意 Warning</div><div class="callout-body"><p><strong>实测踩坑提醒</strong>：<code>stitch-build/skills/remotion/examples/WalkthroughComposition.tsx</code> 的旧版示例把 <code>&lt;TransitionSeries.Transition&gt;</code> 错误地嵌套在 <code>&lt;TransitionSeries.Sequence&gt;</code> 内部，并传入了纯对象 <code>{ durationInFrames: 20 }</code> 作为 <code>timing</code>，且 <code>calculateDuration()</code> 未减去转场重叠帧。在 <strong>Remotion 4.0.547</strong> 中，必须按下方写法将 <code>Transition</code> 作为 <code>Sequence</code> 的<strong>同级兄弟节点</strong>，使用 <code>linearTiming(...)</code> / <code>springTiming(...)</code>，并扣减全部重叠帧（否则视频末尾会出现黑屏）：</p>
+</div></div>
+<div class="code-wrap"><div class="code-header"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">&lt;TransitionSeries&gt;
+  {screens.map((screen, index) =&gt; {
+    const isLast = index === screens.length - 1;
+    const transition =
+      index === 0 ? slide({ direction: &quot;from-right&quot; })
+      : index === 1 ? fade()
+      : slide({ direction: &quot;from-bottom&quot; });
+
+    return (
+      &lt;Fragment key={screen.id}&gt;
+        &lt;TransitionSeries.Sequence name={screen.title} durationInFrames={screen.durationFrames}&gt;
+          &lt;ScreenSlide screen={screen} stepIndex={index} totalSteps={screens.length} {...theme} /&gt;
+        &lt;/TransitionSeries.Sequence&gt;
+        {!isLast &amp;&amp; (
+          &lt;TransitionSeries.Transition
+            presentation={transition}
+            timing={linearTiming({ durationInFrames: 15 })}
+          /&gt;
+        )}
+      &lt;/Fragment&gt;
+    );
+  })}
+&lt;/TransitionSeries&gt;</code></pre></div>
+<h3 id="44-实测渲染输出关键帧与-ffprobe-指标">4.4 实测渲染输出、关键帧与 <code>ffprobe</code> 指标</h3>
+<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash"># 渲染 Walkthrough MP4（8 并发；缓存 Rspack 打包 277 ms | 渲染 325 帧 4124 ms | 编码 22 ms | 总耗时 5.297 s）
+npx remotion render WalkthroughComposition ../../assets/remotion/walkthrough.mp4
+
+# 导出 4 张代表性关键帧 PNG
+npx remotion still WalkthroughComposition ../../assets/remotion/walkthrough-frame-1.png --frame=48
+npx remotion still WalkthroughComposition ../../assets/remotion/walkthrough-frame-2.png --frame=125
+npx remotion still WalkthroughComposition ../../assets/remotion/walkthrough-frame-3.png --frame=205
+npx remotion still WalkthroughComposition ../../assets/remotion/walkthrough-frame-4.png --frame=285
+
+# 生成轻量 GIF 预览
+ffmpeg -y -i ../../assets/remotion/walkthrough.mp4 \
+  -vf &quot;fps=10,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96:stats_mode=diff[p];[s1][p]paletteuse=dither=none&quot; \
+  ../../assets/remotion/walkthrough-preview.gif</code></pre></div>
+<p><strong><code>ffprobe</code> 实测视频流指标（<a href="../../assets/remotion/walkthrough.mp4">walkthrough.mp4</a>）</strong>：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>指标</th>
+<th>实测值</th>
+</tr>
+</thead><tbody><tr>
+<td>编码与配置</td>
+<td><code>h264 (High)</code> / <code>yuv420p</code></td>
+</tr>
+<tr>
+<td>分辨率与帧率</td>
+<td><code>1280x720</code> @ <code>30/1 fps</code></td>
+</tr>
+<tr>
+<td>总帧数与时长</td>
+<td><code>325</code> 帧 / <code>10.833333 s</code></td>
+</tr>
+<tr>
+<td>码率与文件大小</td>
+<td><code>2,563,685 bps</code> / <code>3,476,137 bytes</code>（约 <code>3.4 MB</code>）</td>
+</tr>
+</tbody></table></div>
+<p><strong>动态 GIF 预览</strong>：</p>
+<p><img src="../../assets/remotion/walkthrough-preview.gif" alt="Walkthrough Video 动态预览" loading="lazy" /></p>
+<p><strong>关键帧抽样对比（Frame 48 → 125 → 205 → 285）</strong>：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Frame 48（Kestrel Studio 落地页）</th>
+<th>Frame 125（SignalLedger 仪表盘）</th>
+</tr>
+</thead><tbody><tr>
+<td><img src="../../assets/remotion/walkthrough-frame-1.png" alt="Walkthrough Frame 1" loading="lazy" /></td>
+<td><img src="../../assets/remotion/walkthrough-frame-2.png" alt="Walkthrough Frame 2" loading="lazy" /></td>
+</tr>
+<tr>
+<td>Frame 205（Service Drilldown 详情）</td>
+<td>Frame 285（Vite + React 实机应用）</td>
+</tr>
+<tr>
+<td><img src="../../assets/remotion/walkthrough-frame-3.png" alt="Walkthrough Frame 3" loading="lazy" /></td>
+<td><img src="../../assets/remotion/walkthrough-frame-4.png" alt="Walkthrough Frame 4" loading="lazy" /></td>
+</tr>
+</tbody></table></div>
+<p>📦 <strong>导出成品下载 / 播放</strong>：<a href="../../assets/remotion/walkthrough.mp4">walkthrough.mp4</a></p>
+<hr>
+<h2 id="5-进阶组合玩法advanced-combination-recipes">5. 进阶组合玩法（Advanced Combination Recipes）</h2>
+<h3 id="51-字幕转录与逐词高亮remotion-captions">5.1 字幕转录与逐词高亮（<code>remotion-captions</code>）</h3>
+<p><code>remotion-captions</code> 采用<strong>标准 JSON <code>Caption</code> 结构 + 本地 Whisper WebGPU 转录 + 可编辑字幕组件 <code>&lt;BasicCaptions&gt;</code></strong> 的端到端管线：</p>
+<ol>
+<li><strong>标准 <code>Caption</code> 类型</strong>（空格敏感，通常在词前保留空格，可用 <code>pageBreakAfter: true</code> 触发分页）：<div class="code-wrap"><div class="code-header"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">import type { Caption } from &quot;@remotion/captions&quot;;
+// 示例：{ text: &quot; world&quot;, startMs: 5400, endMs: 5900, timestampMs: 5650, confidence: null }</code></pre></div>
+</li>
+<li><strong>本地 Whisper WebGPU 转录（<code>transcribe-captions.md</code>）</strong>：<ul>
+<li>安装依赖：<code>npx remotion add @remotion/whisper-webgpu @huggingface/transformers mediabunny @mediabunny/server</code>（需要兼容 GPU；注意 ONNX Runtime 不支持 Linux arm64）。</li>
+<li>Node.js 中用 <code>mediabunny</code> 解码 16kHz 单声道 PCM 波形（浏览器端直接用 <code>resampleTo16Khz()</code>），调用 <code>downloadWhisperModel</code> → <code>loadWhisperModel</code> → <code>transcribe</code> → <code>toCaptions</code> 生成 JSON。英文推荐 <code>small.en</code>，中文等其他语种用多语模型 <code>small</code> 并显式传 <code>language</code>（不支持自动语种检测）。</li>
+<li><strong>重要原则</strong>：对每个原始音视频文件<strong>单独转录</strong>，保留相对于源文件起点的毫秒数，不要提前叠加合成时间轴偏移。</li>
+</ul>
+</li>
+<li><strong>安装并同步显示 <code>&lt;BasicCaptions&gt;</code>（<code>display-captions.md</code>）</strong>：<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">npx remotion elements use https://www.remotion.dev/elements/captions/basic-captions/ --composition &lt;composition-id&gt; --yes</code></pre></div>
+<ul>
+<li>将 <code>&lt;Video&gt;</code> 与 <code>&lt;BasicCaptions&gt;</code> 放在<strong>同一个 <code>&lt;Sequence&gt;</code> 或 <code>&lt;TransitionSeries.Sequence&gt;</code></strong> 内，把 <code>trimBefore</code>、<code>durationInFrames</code>、<code>playbackRate</code> 统一挂在共享父节点上，保证剪辑或变速时音画字幕不脱节。</li>
+<li><strong>将字幕数组直接内联在 <code>captions={[...]}</code> 属性中</strong>（不要放到 <code>defaultProps</code> 或外部变量），否则 Studio 的 Caption 编辑器无法将可视化修改写回源码。</li>
+</ul>
+</li>
+</ol>
+<h3 id="52-地图动画与路线飞越remotion-maps">5.2 地图动画与路线飞越（<code>remotion-maps</code>）</h3>
+<p><code>remotion-maps</code> 严格按<strong>是否需要商业 API Token</strong> 与<strong>镜头自由度</strong>划分为 5 种独立技术方案：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>技术方案</th>
+<th>Token / 费用要求</th>
+<th>核心能力与适用场景</th>
+<th>关键工程规范与避坑</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>Static Map（静态底图）</strong></td>
+<td><strong>无需 API Key（免费）</strong></td>
+<td>仅展示固定地理背景、无镜头移动的轻量定位图</td>
+<td>放入 <code>public/</code> 用 <code>&lt;CanvasImage src={staticFile(...)} /&gt;</code> 渲染，最快且 100% 确定性</td>
+</tr>
+<tr>
+<td><strong>MapLibre GL JS（<code>maplibre-gl</code>）</strong></td>
+<td><strong>完全免费、无需 API Key</strong>（仍需保留所用底图源的署名并遵守服务条款）</td>
+<td>2D 矢量地图、配合 <code>@turf/turf</code> 绘制大圆航线与动画标注</td>
+<td>必须设 <code>interactive: false</code>、<code>fadeDuration: 0</code>、<code>preserveDrawingBuffer: true</code>；渲染加 <code>--gl=angle</code>；默认保持相机静止或使用固定地图板（Fixed Map Plate）防抖；<strong>切勿安装 <code>@types/maplibre-gl</code></strong></td>
+</tr>
+<tr>
+<td><strong>Mapbox GL JS（<code>mapbox-gl</code>）</strong></td>
+<td><strong>需要 Mapbox Access Token</strong></td>
+<td>更高视觉保真度样式、缩小可呈现 3D 球体、含 3D 建筑模型</td>
+<td>同需 <code>interactive: false</code>、<code>preserveDrawingBuffer: true</code> 与 <code>--gl=angle</code>；坐标顺序统一为 <code>[经度, 纬度]</code>；<strong>切勿安装 <code>@types/mapbox-gl</code></strong></td>
+</tr>
+<tr>
+<td><strong>MapTiler（<code>@maptiler/sdk</code>）</strong></td>
+<td><strong>需要 MapTiler API Key</strong></td>
+<td>在国家边界、河流、POI 标签等矢量层上精准高亮或叠绘 GeoJSON</td>
+<td>构造图层时省略未定义属性（如 <code>...(layer.filter ? {filter: layer.filter} : {})</code>，切忌传 <code>filter: undefined</code>）；移动镜头改用固定地图板以消除卫星图/山体阴影闪烁</td>
+</tr>
+<tr>
+<td><strong>CesiumJS</strong></td>
+<td><strong>需要商业 Key</strong>（<code>landscape</code> 地形模式需 MapTiler Key；<code>city</code> 写实 3D 城市需启用计费的 Google Map Tiles API Key）</td>
+<td>“飞行模拟器”视角的山谷地形穿越或城市 3D 建筑航拍</td>
+<td>使用 <code>CesiumFlythrough</code> 与 Chaikin 路径平滑（<code>pathSmoothingPasses={3}</code>）；先渲染单张中间帧静帧验收，再跑全片</td>
+</tr>
+</tbody></table></div>
+<h3 id="53-studio-可交互性与-zod-参数化remotion-interactivity">5.3 Studio 可交互性与 Zod 参数化（<code>remotion-interactivity</code>）</h3>
+<ul>
+<li><strong>结构化交互要素（<code>Interactive</code>）</strong>：<ul>
+<li>使用 <code>&lt;Interactive.Div&gt;</code>、<code>&lt;Interactive.Svg&gt;</code>、<code>&lt;Interactive.Path&gt;</code>（可配合 <code>@remotion/paths</code> 的内联 <code>interpolatePaths()</code> 实现路径形变关键帧），让图层和图形在 Studio 画布与时间轴中直接可点选、可拖拽。</li>
+<li>遵守<strong>内联三原则</strong>：内联 <code>style</code> 对象（禁用 <code>...spread</code> 与外部常量引用）、内联 <code>interpolate()</code>（输入范围仅允许字面量及直接解构自 <code>useVideoConfig()</code> 的 <code>fps</code>/<code>durationInFrames</code>/<code>width</code>/<code>height</code>）、用 <code>scale</code>/<code>translate</code>/<code>rotate</code> 取代 <code>transform</code>。</li>
+<li>自定义组件通过 <code>Interactive.create({ Component, layout, schema })</code> 注册；复用内置 Schema 片段（<code>Interactive.textSchema</code>、<code>backgroundSchema</code>、<code>borderRadiusSchema</code>、<code>borderSchema</code>、<code>childrenSchema</code>）即可自动获得 Studio 控件，且不必重复声明 <code>translate</code>/<code>scale</code>/<code>rotate</code>/<code>opacity</code>。</li>
+</ul>
+</li>
+<li><strong>Zod 参数面板与颜色选择器</strong>：<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">npx remotion add zod @remotion/zod-types</code></pre></div>
+<ul>
+<li>顶层必须为 <code>z.object({...})</code>，颜色字段用 <code>zColor()</code> 即可在 Studio 右侧面板生成取色器；<code>&lt;Composition&gt;</code> 上的 <code>id</code>、<code>width</code>、<code>height</code>、<code>fps</code>、<code>durationInFrames</code> 与 <code>defaultProps</code> 保持内联字面量（禁用 <code>as Props</code> 断言），Studio 修改参数后才能直接写回源码。</li>
+</ul>
+</li>
+</ul>
+<h3 id="54-可复用-elements-组件库remotion-elements">5.4 可复用 Elements 组件库（<code>remotion-elements</code>）</h3>
+<p>Elements 会把组件源码直接安装到你的项目旁（如生成 <code>*.element.tsx</code>），归你完全拥有并可二次定制：</p>
+<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash"># 1. 注册 Element 库到 remotion.config.ts（可在 Studio 的 Browse Elements 浏览拖拽）
+npx remotion elements add-library &lt;library-url&gt;
+
+# 2. Dry run 预览将被创建/修改的文件和安装依赖
+npx remotion elements use &lt;element-page-url&gt; --composition &lt;composition-id&gt; --dry-run
+
+# 3. 正式写入项目
+npx remotion elements use &lt;element-page-url&gt; --composition &lt;composition-id&gt; --yes</code></pre></div>
+<p>可在 <code>https://www.remotion.dev/elements/libraries.md</code> 查看最新库目录（要求 Remotion <code>&gt;= 4.0.547</code> 获得完整命令支持）。</p>
+<h3 id="55-浏览器端多媒体解析remotion-multimedia-mediabunny">5.5 浏览器端多媒体解析（<code>remotion-multimedia</code> / Mediabunny）</h3>
+<p>无需服务端 FFmpeg，即可在浏览器、Node.js 或 Bun 中用 <code>mediabunny</code> 读取音视频时长与尺寸（常用于 <code>calculateMetadata()</code> 动态计算合成时长）：</p>
+<div class="code-wrap"><div class="code-header"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">import { Input, ALL_FORMATS, UrlSource } from &quot;mediabunny&quot;;
+import { staticFile } from &quot;remotion&quot;;
+
+export const getVideoDuration = async (filename: string) =&gt; {
+  const input = new Input({
+    formats: ALL_FORMATS,
+    source: new UrlSource(staticFile(filename)),
+  });
+  return await input.computeDuration();
+};</code></pre></div>
+<ul>
+<li>浏览器拖入的 <code>File</code> 对象使用 <code>new BlobSource(file)</code>；Node/Bun 本地磁盘文件使用 <code>new FilePathSource(path)</code> 并记得调用 <code>input.dispose()</code>。</li>
+</ul>
+<h3 id="56-saas-应用嵌入与云端渲染remotion-saas">5.6 SaaS 应用嵌入与云端渲染（<code>remotion-saas</code>）</h3>
+<ul>
+<li><strong>React 应用内实时预览（<code>@remotion/player</code>）</strong>：使用 <code>&lt;Player component={MyVideo} durationInFrames={120} compositionWidth={1920} compositionHeight={1080} fps={30} controls /&gt;</code>（官方亦提供 Vue / Angular / Svelte 集成文档）。</li>
+<li><strong>程序化与云端渲染架构选型</strong>：<ol>
+<li><strong>AWS Lambda（<code>@remotion/lambda</code>）</strong>：并发最快、扩展性最强。注意：Lambda 函数强绑定 Remotion 版本（升级后须重新部署函数），修改视频代码后须重新部署 Site，AWS 凭证通过 <code>.env</code> 的 <code>REMOTION_AWS_ACCESS_KEY_ID</code> / <code>REMOTION_AWS_SECRET_ACCESS_KEY</code> 配置。</li>
+<li><strong>Node.js 常驻服务器（<code>@remotion/bundler</code> + <code>@remotion/renderer</code>）</strong>：启动时 <code>bundle()</code> 一次，每次请求按不同 <code>inputProps</code> 调用 <code>selectComposition()</code> 与 <code>renderMedia()</code>。</li>
+<li><strong>Vercel / Cloudflare Containers / Azure Container Apps</strong>：官方均有对应模板仓库（Next.js、React Router 7、Express render-server 等）可供克隆。</li>
+</ol>
+</li>
+</ul>
+<h3 id="57-版本与-skills-同步升级remotion-upgrade">5.7 版本与 Skills 同步升级（<code>remotion-upgrade</code>）</h3>
+<p>禁止只升级单个 <code>remotion</code> 包而忽略 <code>@remotion/*</code> 子包，否则极易触发版本校验错误：</p>
+<div class="code-wrap"><div class="code-header"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash"># 项目内存在 @remotion/cli 时，同步升级所有 Remotion 包及本地 Skills
+npx remotion upgrade
+
+# 验证全部 Remotion 包版本完全一致
+npx remotion versions
+
+# 无 @remotion/cli 时，手动更新全局/本地 Remotion Skills
+npx skills update remotion-best-practices remotion-captions remotion-create remotion-docs remotion-elements remotion-interactivity remotion-license remotion-maps remotion-markup remotion-multimedia remotion-render remotion-saas remotion-studio remotion-upgrade --yes</code></pre></div>
+<hr>
+<h2 id="6-常见问题排查troubleshooting">6. 常见问题排查（Troubleshooting）</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>问题类别</th>
+<th>典型报错或异常现象</th>
+<th>根因分析与标准解法</th>
+</tr>
+</thead><tbody><tr>
+<td><strong>帧不确定性（闪烁 / 动效失效）</strong></td>
+<td>Studio 预览看似正常，导出 MP4 却卡在首/尾帧、元素闪烁，或多次渲染结果不一致</td>
+<td>1. <strong>禁用 CSS 动画</strong>：CSS <code>transition</code>、<code>animation</code> 和 Tailwind <code>animate-*</code> 类不受 Remotion 帧号控制，并发截图必然失效，必须改用 <code>useCurrentFrame()</code> + <code>interpolate()</code> / <code>spring()</code>。<br>2. <strong>禁用 <code>Math.random()</code></strong>：多 Worker 并发渲染不同帧时 <code>Math.random()</code> 会产生随机闪烁，改用 <code>remotion</code> 导出的确定性函数 <code>random(seed)</code>。<br>3. <strong>异步图层同步</strong>：地图/Canvas/外部数据必须用 <code>delayRender()</code> / <code>continueRender()</code> 等待就绪，WebGL 需开启 <code>preserveDrawingBuffer: true</code>。</td>
+</tr>
+<tr>
+<td><strong>字体未加载或回退</strong></td>
+<td>导出的 MP4 使用了系统默认宋体/黑体</td>
+<td>1. <strong>Google Fonts</strong>：安装并使用 <code>@remotion/google-fonts/&lt;FontName&gt;</code> 的 <code>loadFont()</code>（自动阻塞渲染直至字体下载完成，推荐显式限定 <code>weights</code> 与 <code>subsets</code>）。<br>2. <strong>本地字体</strong>：通过 <code>@remotion/fonts</code> 的 <code>loadFont({ family, url: staticFile(&quot;...&quot;) })</code> 加载；若字体 URL 来自 <code>inputProps</code>，需在 <code>useEffect</code> 内配合 <code>useDelayRender()</code> 等待完成。<br>3. <strong>离线确定性字体</strong>：参考本案例做法，用 <code>fc-list</code> 确认本机已安装字体（如 <code>Inter Display</code> / <code>Adwaita Mono</code>）后直接引用。</td>
+</tr>
+<tr>
+<td><strong><code>staticFile()</code> 资源 404</strong></td>
+<td>图片裂图、视频黑屏或提示资源找不到</td>
+<td>1. 静态文件必须放在项目根目录的 <strong><code>public/</code></strong> 文件夹下，引用时写 <code>staticFile(&quot;assets/screens/home.png&quot;)</code>，<strong>不要写</strong> <code>./public/...</code> 或文件系统绝对路径。<br>2. 只在 <code>public/</code> 保留最终渲染所需资源，本指南案例二清理冗余草稿后静态资源包保持在 <code>3.3 MB</code>，打包仅耗时 <code>277 ms</code>。</td>
+</tr>
+<tr>
+<td><strong>Chrome / Headless Shell 异常</strong></td>
+<td>无头渲染崩溃、WebGL 黑屏或报错缺少浏览器 API</td>
+<td>1. 移除手动覆盖的 <code>--browser-executable</code> / <code>chromeMode</code>，让 Remotion 使用按项目缓存在 <code>node_modules/.remotion/</code> 中的官方捆绑 Headless Shell。<br>2. 注意每个新脚手架项目的首次渲染会各自下载一次 Headless Shell（约 6 秒）。<br>3. 使用 MapLibre / Mapbox / Three.js 等 WebGL 场景时，渲染命令务必加 <code>--gl=angle</code>。</td>
+</tr>
+<tr>
+<td><strong>渲染性能与内存优化</strong></td>
+<td>渲染耗时过长、CPU/内存吃紧或 GIF 预览过大</td>
+<td>1. <strong>收窄 <code>useCurrentFrame()</code> 订阅粒度</strong>：将随帧变化的小组件（标题、进度条、计数）拆成独立子组件，避免整棵树每帧全量重渲染。<br>2. <strong>先抽帧后全量</strong>：先用 <code>npx remotion still</code> 或 <code>npx remotion render --frames=0,30,90 --image-format=png</code> 验收关键帧，再执行全片渲染；在 <code>remotion.config.ts</code> 中启用 <code>Config.setRspack(true)</code> 加速打包（本机 325 帧实测 <code>277 ms</code> 打包、<code>5.297 s</code> 全程渲染完毕）。<br>3. <strong>GIF 体积控制</strong>：对深色渐变背景启用 <code>palettegen=max_colors=96:stats_mode=diff</code> 与 <code>paletteuse=dither=none</code>，避免 Floyd-Steinberg 抖动产生巨量帧间噪点。</td>
+</tr>
+</tbody></table></div>
+
+        <footer class="footer-meta">
+          <span>Generated by scripts/build_html.mjs</span>
+          <span>Build: 2026-11-30 15:04:46Z</span>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img alt="preview" /></div>
+
+  <script>
+    (() => {
+      const tocToggle = document.getElementById('tocToggle');
+      const sidebar = document.getElementById('sidebar');
+      if (tocToggle && sidebar) {
+        tocToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+        sidebar.querySelectorAll('a').forEach((a) =>
+          a.addEventListener('click', () => sidebar.classList.remove('open'))
+        );
+      }
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.closest('.code-wrap')?.querySelector('pre code')?.textContent || '';
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = '已复制';
+            setTimeout(() => (btn.textContent = '复制'), 1500);
+          } catch {
+            btn.textContent = '复制失败';
+          }
+        });
+      });
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = lightbox?.querySelector('img');
+      document.querySelectorAll('.article img').forEach((img) => {
+        img.addEventListener('click', () => {
+          if (!lightbox || !lbImg) return;
+          lbImg.src = img.src;
+          lbImg.alt = img.alt || '';
+          lightbox.classList.add('open');
+        });
+      });
+      lightbox?.addEventListener('click', () => lightbox.classList.remove('open'));
+
+      const links = Array.from(document.querySelectorAll('.toc-link'));
+      const headings = links
+        .map((l) => document.getElementById(l.dataset.target || ''))
+        .filter(Boolean);
+      const onScroll = () => {
+        const y = window.scrollY + 110;
+        let current = headings[0]?.id;
+        for (const h of headings) {
+          if (h.offsetTop <= y) current = h.id;
+        }
+        for (const l of links) {
+          l.classList.toggle('active', l.dataset.target === current);
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>

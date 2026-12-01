@@ -1,0 +1,94 @@
+{
+  "projectName": "Stitch-to-Remotion Walkthrough",
+  "stitchProjects": [
+    {
+      "name": "Guide Demo - Simple Landing Page",
+      "projectId": "10726150359901418347"
+    },
+    {
+      "name": "Guide Demo - SaaS Analytics Console",
+      "projectId": "11557976583145575277"
+    }
+  ],
+  "videoConfig": {
+    "fps": 30,
+    "width": 1280,
+    "height": 720,
+    "transitionFrames": 15,
+    "durationInFrames": 325
+  },
+  "screens": [
+    {
+      "id": "1",
+      "screenId": "26b84fcbd8f74d72adf64c51cbeb75fb",
+      "title": "Kestrel Studio — Stitch Landing Page",
+      "description": "Generated via generate_screen_from_text & refined with targeted edit_screens",
+      "url": "https://kestrel.studio",
+      "imagePath": "assets/screens/landing-edited.png",
+      "width": 2560,
+      "height": 5580,
+      "durationFrames": 90,
+      "panEndY": -480,
+      "zoomEnd": 1.04,
+      "calloutTitle": "DESIGN.md Token Fidelity",
+      "calloutDetail": "Alabaster #F8F7F4 · Copper #C2593F",
+      "hotspotX": 110,
+      "hotspotY": 380,
+      "transitionType": "slide"
+    },
+    {
+      "id": "2",
+      "screenId": "06094cdd4ca6425dbc906021c2d45423",
+      "title": "SignalLedger — Analytics Overview",
+      "description": "Multi-page SaaS console edited to add region filter & degraded service status",
+      "url": "https://app.signalledger.io/overview",
+      "imagePath": "assets/screens/screen-dashboard-edited.png",
+      "width": 2560,
+      "height": 3004,
+      "durationFrames": 95,
+      "panEndY": -400,
+      "zoomEnd": 1.03,
+      "calloutTitle": "Targeted edit_screens Pass",
+      "calloutDetail": "Live incident feed + 16-region telemetry",
+      "hotspotX": 280,
+      "hotspotY": 365,
+      "transitionType": "fade"
+    },
+    {
+      "id": "3",
+      "screenId": "caae27e817d644b28bc32d66fcbdc6f3",
+      "title": "Service Drilldown — billing-webhooks-eu",
+      "description": "Cohesive detail view sharing SITE.md sidebar, tokens & deployment timeline",
+      "url": "https://app.signalledger.io/projects/billing-webhooks-eu",
+      "imagePath": "assets/screens/screen-detail.png",
+      "width": 2560,
+      "height": 2598,
+      "durationFrames": 90,
+      "panEndY": -350,
+      "zoomEnd": 1.03,
+      "calloutTitle": "Multi-Screen SITE.md System",
+      "calloutDetail": "Shared layout shell across 5 routes",
+      "hotspotX": 280,
+      "hotspotY": 365,
+      "transitionType": "slide"
+    },
+    {
+      "id": "4",
+      "screenId": "vite-react-build",
+      "title": "Live Vite + React + TypeScript App",
+      "description": "Compiled from Stitch HTML via stitch::react-components (18 TSX files, 0 hex leaks)",
+      "url": "http://localhost:5173/overview",
+      "imagePath": "assets/screens/react-app-running.png",
+      "width": 1440,
+      "height": 900,
+      "durationFrames": 95,
+      "panEndY": -100,
+      "zoomEnd": 1.03,
+      "calloutTitle": "Production React Build",
+      "calloutDetail": "tsc -b && vite build passed in 1.14s",
+      "hotspotX": 270,
+      "hotspotY": 360,
+      "transitionType": "none"
+    }
+  ]
+}

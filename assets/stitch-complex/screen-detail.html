@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"inverse-primary":"#80d5cb","secondary-fixed":"#e3e1ec","secondary":"#5d5e66","outline":"#6e7977","on-primary-fixed":"#00201d","mineral-teal":"#0F766E","surface-bright":"#fbf8fc","obsidian-charcoal":"#09090B","on-secondary":"#ffffff","pure-paper":"#FFFFFF","on-tertiary":"#ffffff","alabaster":"#FAFAFA","surface-container":"#f0edf1","tertiary":"#7f4025","inverse-on-surface":"#f3f0f4","primary-fixed-dim":"#80d5cb","surface-dim":"#dcd9dd","on-primary":"#ffffff","primary-fixed":"#9cf2e8","on-tertiary-container":"#ffe5db","surface-container-highest":"#e4e1e6","on-surface-variant":"#3e4947","primary":"#005c55","surface":"#fbf8fc","on-error-container":"#93000a","on-secondary-container":"#63646c","soft-zinc":"#F4F4F5","primary-container":"#0f766e","error-container":"#ffdad6","surface-tint":"#006a63","graphite-surface":"#18181B","surface-container-high":"#eae7eb","on-surface":"#1b1b1e","surface-container-low":"#f6f2f7","hairline-zinc":"#E4E4E7","on-error":"#ffffff","on-tertiary-fixed":"#370e00","secondary-fixed-dim":"#c6c5cf","on-primary-fixed-variant":"#00504a","background":"#fbf8fc","error":"#ba1a1a","outline-variant":"#bdc9c6","tertiary-container":"#9c573a","secondary-container":"#e3e1ec","on-secondary-fixed-variant":"#46464e","tertiary-fixed-dim":"#ffb598","on-secondary-fixed":"#1a1b22","surface-container-lowest":"#ffffff","on-primary-container":"#a3faef","surface-variant":"#e4e1e6","tertiary-fixed":"#ffdbce","on-tertiary-fixed-variant":"#72361b","inverse-surface":"#303033","teal-tint":"#F0FDFA","on-background":"#1b1b1e"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{"space-xl":"32px","space-lg":"24px","space-md":"16px",margin:"32px",gutter:"24px","space-xs":"4px","space-sm":"8px"},fontFamily:{"body-sm":["Geist"],"headline-md":["Geist"],"metric-lg":["JetBrains Mono"],"headline-lg":["Geist"],"headline-sm":["Geist"],"metric-md":["JetBrains Mono"],"label-sm":["JetBrains Mono"],"body-md":["Geist"],"body-lg":["Geist"]},fontSize:{"body-sm":["13px",{lineHeight:"18px",fontWeight:"400"}],"headline-md":["20px",{lineHeight:"28px",letterSpacing:"-0.025em",fontWeight:"600"}],"metric-lg":["24px",{lineHeight:"32px",fontWeight:"500"}],"headline-lg":["28px",{lineHeight:"36px",letterSpacing:"-0.025em",fontWeight:"600"}],"headline-sm":["16px",{lineHeight:"24px",letterSpacing:"-0.025em",fontWeight:"500"}],"metric-md":["16px",{lineHeight:"24px",fontWeight:"500"}],"label-sm":["11px",{lineHeight:"16px",letterSpacing:"0.05em",fontWeight:"500"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"body-lg":["15px",{lineHeight:"24px",fontWeight:"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-[240px] bg-alabaster border-r border-hairline-zinc z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm border-b border-hairline-zinc"><a class="flex items-center gap-space-sm group" data-path="overview" href="#"><img alt="SignalLedger Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrC2rKZPIT9bKXXee-MTTH_orkfxTsPVawvFa-dfMMKrJDlKssoA4ah0N5C7WiGAW12nnrcBjhfT-HiGkyEVUCfB-jUqyBzt2QwlTxig61vvW1fee8DhNG6t_cKvID_J_HRE9QEaWIioJmV8Dq_mMh7ihhtjc6Yo3EoB2_3mNZRu_XPDLom0Wg1YixHXY98T43Fbx6UYfJA0Oh778MGtQm8eclw9CPIwaWU--J0McZS7hA"/><span class="font-headline-sm text-headline-sm text-obsidian-charcoal tracking-tight group-hover:text-mineral-teal transition-colors">SignalLedger</span></a></div><nav class="flex flex-col gap-1 py-space-md px-space-sm" data-active-classes="bg-teal-tint text-mineral-teal font-medium border-l-2 border-mineral-teal"><a class="flex items-center px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-soft-zinc hover:text-on-surface transition-all" data-path="overview" href="#">Overview</a><a class="flex items-center px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-soft-zinc hover:text-on-surface transition-all" data-path="projects" href="#">Projects</a><a class="flex items-center px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-soft-zinc hover:text-on-surface transition-all" data-path="settings" href="#">Settings</a></nav></div><div class="p-space-sm m-space-sm bg-pure-paper rounded-xl border border-hairline-zinc shadow-[0_1px_2px_rgba(24,24,27,0.04)]"><div class="flex items-center justify-between mb-1.5"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-mineral-teal animate-pulse"></span><span class="font-label-sm text-label-sm uppercase tracking-wider text-obsidian-charcoal">Production Cluster</span></div><span class="font-label-sm text-label-sm text-mineral-teal font-medium">Healthy</span></div><div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-sm text-label-sm text-secondary">Region</span><span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal">us-east-1</span></div><div class="w-full bg-soft-zinc h-1 rounded-full mt-2 overflow-hidden"><div class="bg-mineral-teal h-full w-[94%]"></div></div></div></aside><div class="pl-[240px]"><header class="fixed top-0 left-[240px] right-0 h-16 bg-pure-paper border-b border-hairline-zinc z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full max-w-md"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input class="w-full bg-soft-zinc border border-hairline-zinc rounded-xl pl-9 pr-12 py-1.5 font-body-sm text-body-sm text-obsidian-charcoal placeholder:text-secondary focus:outline-none focus:border-mineral-teal focus:ring-1 focus:ring-mineral-teal transition-all" placeholder="Search services, endpoints, or events..." type="text"/><div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center px-1.5 py-0.5 rounded bg-pure-paper border border-hairline-zinc font-label-sm text-label-sm text-secondary">⌘K</div></div></div><div class="flex items-center gap-space-md"><div class="flex items-center p-0.5 bg-soft-zinc rounded-xl border border-hairline-zinc"><button class="px-2.5 py-1 rounded-lg font-label-sm text-label-sm text-secondary hover:text-on-surface transition-colors" type="button">24h</button><button class="px-2.5 py-1 rounded-lg font-label-sm text-label-sm bg-pure-paper text-obsidian-charcoal shadow-[0_1px_2px_rgba(24,24,27,0.04)] font-medium" type="button">7d</button><button class="px-2.5 py-1 rounded-lg font-label-sm text-label-sm text-secondary hover:text-on-surface transition-colors" type="button">30d</button></div><div class="h-4 w-px bg-hairline-zinc"></div><div class="flex items-center gap-1"><button class="relative p-2 rounded-xl text-on-surface-variant hover:bg-soft-zinc hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-mineral-teal rounded-full ring-2 ring-pure-paper"></span></button><button class="p-2 rounded-xl text-on-surface-variant hover:bg-soft-zinc hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button></div><div class="h-4 w-px bg-hairline-zinc"></div><button class="flex items-center gap-space-sm pl-1 pr-2 py-1 rounded-xl hover:bg-soft-zinc transition-colors group" type="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover border border-hairline-zinc" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsWx7rePU7KwLcXEznTKFzg9ZPXUHq0ljmmwoadPNd1o4eCLfBmUBavnyCAk4slADtP3qPfcSv3SyqncCUl1fKgAF-9YDsIrpvAF7--7-Q1jqUeE4z9vpgl8fxqby9iTHxNdwdMYWcPnge58TEfIHXCrIGOTOvQtzUyxSDQJ_luUfw26tfXf8oLerQQgNpByfTZvWA2cDF9O5ucwNsnHA3MWjvGpGNiN3NQ_-SgNCBiPdEBKz8yPd8a0QccPiku6A"/><div class="flex flex-col text-left"><span class="font-headline-sm text-[13px] leading-tight text-obsidian-charcoal font-medium group-hover:text-mineral-teal transition-colors">Linnea Park</span><span class="font-label-sm text-[10px] leading-tight text-secondary uppercase">Lead Eng</span></div><span class="material-symbols-outlined text-secondary text-[16px] ml-1 group-hover:text-on-surface transition-colors">expand_more</span></button></div></header><main class="relative pt-16 w-full min-h-screen bg-surface"><div class="flex flex-col w-full">
+<div class="max-w-[1440px] w-full mx-auto px-space-lg py-space-lg flex flex-col gap-space-lg">
+<!-- Section 1: Breadcrumb, Service Identity & Global Actions -->
+<div class="flex flex-col gap-space-md">
+<!-- Breadcrumb Navigation -->
+<nav class="flex items-center gap-2">
+<a class="font-body-sm text-body-sm text-secondary hover:text-mineral-teal transition-colors flex items-center gap-1" href="#">
+<span>Projects</span>
+</a>
+<span class="text-hairline-zinc font-label-sm text-label-sm select-none">/</span>
+<span class="font-label-sm text-label-sm text-obsidian-charcoal font-medium">billing-webhooks-eu</span>
+</nav>
+<!-- Main Header Row -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pb-2">
+<div class="flex flex-wrap items-center gap-space-sm sm:gap-3">
+<div class="p-2 rounded-xl bg-pure-paper shadow-sm">
+<span class="material-symbols-outlined text-mineral-teal text-[24px]">terminal</span>
+</div>
+<h1 class="font-metric-lg text-metric-lg text-obsidian-charcoal tracking-tight">
+            billing-webhooks-eu
+          </h1>
+<div class="flex items-center gap-1.5 ml-0 sm:ml-2">
+<!-- Env Tag -->
+<span class="px-2 py-0.5 rounded-lg bg-soft-zinc font-label-sm text-label-sm text-on-surface-variant font-medium uppercase tracking-wider">
+              Production
+            </span>
+<!-- Health Pill -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-tint font-label-sm text-label-sm text-mineral-teal font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-mineral-teal animate-pulse"></span>
+              Healthy
+            </span>
+<!-- Region Tag -->
+<span class="px-2 py-0.5 rounded-lg bg-soft-zinc font-label-sm text-label-sm text-secondary">
+              eu-central-1
+            </span>
+</div>
+</div>
+<!-- Action CTAs -->
+<div class="flex items-center gap-2 flex-wrap">
+<button class="h-10 px-3.5 rounded-xl bg-pure-paper text-on-surface-variant hover:text-obsidian-charcoal hover:bg-soft-zinc shadow-sm transition-all flex items-center gap-2 active:translate-y-px" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications_off</span>
+<span class="font-body-sm text-body-sm font-medium">Pause Alerts</span>
+</button>
+<button class="h-10 px-3.5 rounded-xl bg-pure-paper text-on-surface-variant hover:text-obsidian-charcoal hover:bg-soft-zinc shadow-sm transition-all flex items-center gap-2 active:translate-y-px" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span class="font-body-sm text-body-sm font-medium">Configuration</span>
+</button>
+<button class="h-10 px-4 rounded-xl bg-mineral-teal text-pure-paper hover:bg-primary shadow-sm transition-all flex items-center gap-2 active:translate-y-px" type="button">
+<span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+<span class="font-body-sm text-body-sm font-medium">Deploy Build</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Section 2: Four-Column Technical Metadata Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+<!-- Col 1: Owner -->
+<div class="bg-pure-paper rounded-xl p-space-md shadow-sm flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-soft-zinc flex items-center justify-center font-metric-md text-metric-md text-obsidian-charcoal shrink-0 font-medium">
+          LP
+        </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Service Owner</span>
+<span class="font-headline-sm text-headline-sm text-obsidian-charcoal truncate">Linnea Park</span>
+<span class="font-label-sm text-[10px] text-secondary">Lead Platform Eng</span>
+</div>
+</div>
+<!-- Col 2: Runtime -->
+<div class="bg-pure-paper rounded-xl p-space-md shadow-sm flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-teal-tint flex items-center justify-center text-mineral-teal shrink-0">
+<span class="material-symbols-outlined text-[20px]">memory</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Runtime Environment</span>
+<span class="font-headline-sm text-headline-sm text-obsidian-charcoal">Node 22 Edge</span>
+<span class="font-label-sm text-label-sm font-metric-md text-secondary">V8 Isolate #442a</span>
+</div>
+</div>
+<!-- Col 3: Primary Endpoint -->
+<div class="bg-pure-paper rounded-xl p-space-md shadow-sm flex items-center justify-between gap-2">
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Primary Ingress</span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal truncate" title="api.signalledger.io/v2/webhooks">
+            api.signalledger.io/v2/webhooks
+          </span>
+<span class="font-label-sm text-label-sm text-mineral-teal font-medium">mTLS Strict • HTTP/3</span>
+</div>
+<button class="p-1.5 rounded-lg text-secondary hover:text-obsidian-charcoal hover:bg-soft-zinc transition-colors shrink-0" id="copy-endpoint-btn" title="Copy Endpoint" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+</div>
+<!-- Col 4: Last Deploy -->
+<div class="bg-pure-paper rounded-xl p-space-md shadow-sm flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-soft-zinc flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">commit</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Last Deployment</span>
+<a class="font-label-sm text-label-sm font-metric-md text-mineral-teal hover:underline flex items-center gap-1" href="#">
+<span>commit 7a4c91e</span>
+<span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+<span class="font-label-sm text-label-sm text-secondary">Deployed 18m ago</span>
+</div>
+</div>
+</div>
+<!-- Section 3: Asymmetric Layout (2fr Telemetry & Endpoints / 1fr Timeline & Config) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT REGION: 8 Cols (2fr) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg min-w-0">
+<!-- CARD 1: Dual Telemetry Visualization Card -->
+<div class="bg-pure-paper rounded-xl p-space-md sm:p-space-lg shadow-sm flex flex-col gap-space-md">
+<!-- Chart Header & Interactive Legends -->
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Ingress &amp; Reliability</span>
+<h2 class="font-headline-md text-headline-md text-obsidian-charcoal">Endpoint Throughput &amp; Error Distribution</h2>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Real-time telemetry and 5xx error frequency over selected time window</p>
+</div>
+<!-- Series Indicators -->
+<div class="flex items-center gap-2 self-start sm:self-auto bg-soft-zinc p-1 rounded-xl">
+<button class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pure-paper shadow-sm font-label-sm text-label-sm text-obsidian-charcoal font-medium" type="button">
+<span class="w-2 h-2 rounded-full bg-mineral-teal"></span>
+                Throughput (req/s)
+              </button>
+<button class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-pure-paper text-secondary hover:text-obsidian-charcoal font-label-sm text-label-sm transition-all" type="button">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                5xx Error Spikes
+              </button>
+</div>
+</div>
+<!-- SVG Chart Area with Hover Inspector Callout -->
+<div class="relative w-full bg-alabaster rounded-xl p-space-md sm:p-space-lg overflow-hidden">
+<!-- Peak Callout / Inspector Bubble (Positioned around 16:42 Peak) -->
+<div class="absolute left-[66%] top-6 -translate-x-1/2 z-10 hidden sm:flex flex-col gap-1 p-2.5 bg-graphite-surface rounded-lg shadow-md text-alabaster pointer-events-none">
+<div class="flex items-center justify-between gap-3 font-label-sm text-[10px] text-hairline-zinc">
+<span class="font-metric-md">16:42 UTC</span>
+<span class="text-on-primary-container font-medium">Peak Volume</span>
+</div>
+<div class="flex items-center gap-3 font-metric-md text-label-sm">
+<span class="text-pure-paper font-medium">4,820 req/s</span>
+<span class="text-hairline-zinc">·</span>
+<span class="text-hairline-zinc">P95: 38.4ms</span>
+<span class="text-hairline-zinc">·</span>
+<span class="text-error-container text-tertiary-fixed font-medium">5xx: 0.08%</span>
+</div>
+</div>
+<!-- High Precision Dual Layer SVG Graph -->
+<svg class="w-full h-56 overflow-visible" preserveaspectratio="none" viewbox="0 0 800 240">
+<defs>
+<lineargradient id="throughputGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#0F766E" stop-opacity="0.22"></stop>
+<stop offset="85%" stop-color="#0F766E" stop-opacity="0.01"></stop>
+<stop offset="100%" stop-color="#0F766E" stop-opacity="0"></stop>
+</lineargradient>
+<pattern height="40" id="gridPattern" patternunits="userSpaceOnUse" width="133.33">
+<path d="M 133.33 0 L 0 0 0 40" fill="none" stroke="#E4E4E7" stroke-dasharray="2,2" stroke-width="0.75"></path>
+</pattern>
+</defs>
+<!-- Subtle Drafting Grid -->
+<rect fill="url(#gridPattern)" height="200" opacity="0.7" width="800"></rect>
+<!-- Target Marker Line at 16:42 UTC -->
+<line opacity="0.6" stroke="#0F766E" stroke-dasharray="3,3" stroke-width="1.2" x1="535" x2="535" y1="10" y2="200"></line>
+<circle cx="535" cy="48" fill="#0F766E" r="4.5" stroke="#FFFFFF" stroke-width="2"></circle>
+<!-- Area Fill Wave -->
+<path d="M 0,165 
+                       C 50,158 90,142 133,148 
+                       C 180,154 220,110 266,116 
+                       C 320,122 360,78 400,90 
+                       C 450,102 490,44 535,48 
+                       C 580,52 620,130 666,112 
+                       C 710,96 750,132 800,124 
+                       L 800,200 L 0,200 Z" fill="url(#throughputGradient)"></path>
+<!-- Primary Telemetry Spline (Throughput) -->
+<path d="M 0,165 
+                       C 50,158 90,142 133,148 
+                       C 180,154 220,110 266,116 
+                       C 320,122 360,78 400,90 
+                       C 450,102 490,44 535,48 
+                       C 580,52 620,130 666,112 
+                       C 710,96 750,132 800,124" fill="none" stroke="#0F766E" stroke-linecap="round" stroke-width="2"></path>
+<!-- Subtle Error Bar Spikes at Ingress Bottom -->
+<rect fill="#7f4025" height="12" opacity="0.8" rx="1" width="3.5" x="264" y="188"></rect>
+<rect fill="#7f4025" height="18" opacity="0.75" rx="1" width="3.5" x="398" y="182"></rect>
+<rect fill="#7f4025" height="26" rx="1" width="4" x="533" y="174"></rect>
+<rect fill="#7f4025" height="9" opacity="0.6" rx="1" width="3.5" x="664" y="191"></rect>
+</svg>
+<!-- Monospace X-Axis Timeline Markers -->
+<div class="flex items-center justify-between pt-2 text-secondary font-label-sm text-label-sm">
+<span>00:00</span>
+<span>04:00</span>
+<span>08:00</span>
+<span>12:00</span>
+<span class="text-mineral-teal font-medium">16:00 (Peak)</span>
+<span>20:00</span>
+<span class="text-obsidian-charcoal font-medium">Current (Live)</span>
+</div>
+</div>
+</div>
+<!-- CARD 2: Endpoints Performance Table -->
+<div class="bg-pure-paper rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-md sm:p-space-lg pb-space-sm flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Latency Breakdown</span>
+<h3 class="font-headline-md text-headline-md text-obsidian-charcoal">Endpoints Performance</h3>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-soft-zinc font-label-sm text-label-sm text-secondary font-medium">
+              4 Active Handlers
+            </span>
+</div>
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-soft-zinc font-label-sm text-label-sm uppercase tracking-wider text-secondary">
+<th class="py-3 px-space-md font-medium">Endpoint &amp; Method</th>
+<th class="py-3 px-space-md text-right font-medium">24h Requests</th>
+<th class="py-3 px-space-md text-right font-medium">P95 Latency</th>
+<th class="py-3 px-space-md text-right font-medium">Error Rate</th>
+<th class="py-3 px-space-md text-center font-medium">Status</th>
+<th class="py-3 px-space-md text-right font-medium">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-alabaster transition-colors group">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded font-label-sm text-[10px] bg-teal-tint text-mineral-teal font-semibold">POST</span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal group-hover:text-mineral-teal transition-colors">/v2/events/batch</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-obsidian-charcoal">842,910</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-obsidian-charcoal">28.4 ms</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-secondary">0.04%</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-tint font-label-sm text-[10px] text-mineral-teal font-medium">
+                      Healthy
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="font-label-sm text-label-sm text-mineral-teal hover:underline inline-flex items-center gap-0.5" type="button">
+                      Inspect <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-alabaster/40 hover:bg-alabaster transition-colors group">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded font-label-sm text-[10px] bg-soft-zinc text-secondary font-semibold">GET</span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal group-hover:text-mineral-teal transition-colors">/v2/deliveries/:id</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-obsidian-charcoal">394,120</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-obsidian-charcoal">19.2 ms</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-secondary">0.01%</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-tint font-label-sm text-[10px] text-mineral-teal font-medium">
+                      Healthy
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="font-label-sm text-label-sm text-mineral-teal hover:underline inline-flex items-center gap-0.5" type="button">
+                      Inspect <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-alabaster transition-colors group">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded font-label-sm text-[10px] bg-teal-tint text-mineral-teal font-semibold">POST</span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal group-hover:text-mineral-teal transition-colors">/v2/webhooks/verify</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-obsidian-charcoal">128,450</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-obsidian-charcoal">46.8 ms</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-tertiary font-medium">0.12%</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-tint font-label-sm text-[10px] text-mineral-teal font-medium">
+                      Healthy
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="font-label-sm text-label-sm text-mineral-teal hover:underline inline-flex items-center gap-0.5" type="button">
+                      Inspect <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="bg-alabaster/40 hover:bg-alabaster transition-colors group">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded font-label-sm text-[10px] bg-secondary-fixed text-obsidian-charcoal font-semibold">DELETE</span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal group-hover:text-mineral-teal transition-colors">/v2/subscriptions/:id</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-obsidian-charcoal">55,320</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-obsidian-charcoal">34.0 ms</td>
+<td class="py-3.5 px-space-md text-right font-metric-md text-metric-md text-secondary">0.00%</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-tint font-label-sm text-[10px] text-mineral-teal font-medium">
+                      Healthy
+                    </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="font-label-sm text-label-sm text-mineral-teal hover:underline inline-flex items-center gap-0.5" type="button">
+                      Inspect <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- RIGHT REGION: 4 Cols (1fr) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg min-w-0">
+<!-- CARD 1: Deployment Timeline -->
+<div class="bg-pure-paper rounded-xl p-space-md sm:p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Release Log</span>
+<h3 class="font-headline-md text-headline-md text-obsidian-charcoal">Deployment Timeline</h3>
+</div>
+<a class="font-label-sm text-label-sm text-mineral-teal hover:underline flex items-center gap-0.5" href="#">
+              History <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</a>
+</div>
+<div class="relative flex flex-col gap-space-md pl-4">
+<!-- Timeline vertical connector line -->
+<div class="absolute left-1.5 top-2 bottom-3 w-px bg-hairline-zinc"></div>
+<!-- Release 1 (Active) -->
+<div class="relative flex flex-col gap-1 pl-2">
+<span class="absolute -left-[14px] top-1.5 w-2.5 h-2.5 rounded-full bg-mineral-teal ring-4 ring-pure-paper"></span>
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal font-semibold">v2.14.0</span>
+<span class="font-label-sm text-label-sm font-metric-md text-secondary">7a4c91e</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-teal-tint text-mineral-teal font-label-sm text-[10px] font-medium">Active</span>
+</div>
+<p class="font-body-sm text-body-sm text-obsidian-charcoal leading-snug">
+                Fix backoff retry jitter for 429 webhook responses
+              </p>
+<div class="flex items-center justify-between text-secondary font-label-sm text-[10px] mt-0.5">
+<span>Linnea Park</span>
+<span class="font-metric-md">18m ago</span>
+</div>
+</div>
+<!-- Release 2 -->
+<div class="relative flex flex-col gap-1 pl-2">
+<span class="absolute -left-[14px] top-1.5 w-2 h-2 rounded-full bg-outline-variant ring-4 ring-pure-paper"></span>
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal">v2.13.9</span>
+<span class="font-label-sm text-label-sm font-metric-md text-secondary">c82f91a</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+                Upgrade undici client pool buffer limits
+              </p>
+<div class="flex items-center justify-between text-secondary font-label-sm text-[10px] mt-0.5">
+<span>Mateo Silva</span>
+<span class="font-metric-md">2d ago</span>
+</div>
+</div>
+<!-- Release 3 -->
+<div class="relative flex flex-col gap-1 pl-2">
+<span class="absolute -left-[14px] top-1.5 w-2 h-2 rounded-full bg-outline-variant ring-4 ring-pure-paper"></span>
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal">v2.13.8</span>
+<span class="font-label-sm text-label-sm font-metric-md text-secondary">3b1180e</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+                Rotate TLS client certificates for sandbox hooks
+              </p>
+<div class="flex items-center justify-between text-secondary font-label-sm text-[10px] mt-0.5">
+<span>Linnea Park</span>
+<span class="font-metric-md">5d ago</span>
+</div>
+</div>
+<!-- Release 4 -->
+<div class="relative flex flex-col gap-1 pl-2">
+<span class="absolute -left-[14px] top-1.5 w-2 h-2 rounded-full bg-outline-variant ring-4 ring-pure-paper"></span>
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal">v2.13.7</span>
+<span class="font-label-sm text-label-sm font-metric-md text-secondary">d94a32f</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+                Migrate auth signature verification to WebCrypto API
+              </p>
+<div class="flex items-center justify-between text-secondary font-label-sm text-[10px] mt-0.5">
+<span>Sora Takahashi</span>
+<span class="font-metric-md">12d ago</span>
+</div>
+</div>
+</div>
+</div>
+<!-- CARD 2: Runtime Configuration Spec Sheet -->
+<div class="bg-pure-paper rounded-xl p-space-md sm:p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Parameters</span>
+<h3 class="font-headline-md text-headline-md text-obsidian-charcoal">Runtime Configuration</h3>
+</div>
+<button class="p-1 rounded-lg hover:bg-soft-zinc text-secondary transition-colors" title="Export Manifest" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+<div class="flex flex-col gap-2.5">
+<!-- Row: Concurrency -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-alabaster">
+<span class="font-body-sm text-body-sm text-secondary">Concurrency Limit</span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal font-medium">1,000 isolates</span>
+</div>
+<!-- Row: Timeout -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-alabaster">
+<span class="font-body-sm text-body-sm text-secondary">Timeout Budget</span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal font-medium">15,000 ms</span>
+</div>
+<!-- Row: Retry Policy -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-alabaster">
+<span class="font-body-sm text-body-sm text-secondary">Retry Policy</span>
+<span class="font-body-sm text-body-sm text-obsidian-charcoal text-right font-medium">Exponential (max 5)</span>
+</div>
+<!-- Row: Webhook Signing -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-alabaster">
+<span class="font-body-sm text-body-sm text-secondary">Webhook Signing</span>
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-mineral-teal"></span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal font-medium">HMAC-SHA256</span>
+</div>
+</div>
+<!-- Row: Memory -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-alabaster">
+<span class="font-body-sm text-body-sm text-secondary">Memory Allocation</span>
+<span class="font-label-sm text-label-sm font-metric-md text-obsidian-charcoal font-medium">256 MB / worker</span>
+</div>
+<!-- Row: Secret Provider -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-alabaster">
+<span class="font-body-sm text-body-sm text-secondary">Secret Provider</span>
+<span class="font-body-sm text-body-sm text-mineral-teal text-right font-medium">AWS Secrets Manager</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 4: Live Telemetry Event Stream Snippet -->
+<div class="bg-pure-paper rounded-xl p-space-md sm:p-space-lg shadow-sm flex flex-col gap-space-sm mb-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-mineral-teal animate-pulse"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-obsidian-charcoal font-medium">Live Worker Telemetry Heartbeat</span>
+</div>
+<div class="flex items-center gap-3 text-secondary font-label-sm text-label-sm font-metric-md">
+<span>Worker Sync: <strong class="text-obsidian-charcoal">99.98%</strong></span>
+<span>Buffer: <strong class="text-obsidian-charcoal">124 KB</strong></span>
+<span>Status: <strong class="text-mineral-teal">Nominal</strong></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Micro-interaction: Sync Shell Sidebar state to 'Projects'
+  (function () {
+    const navLinks = document.querySelectorAll('aside nav a');
+    navLinks.forEach((link) => {
+      const path = link.getAttribute('data-path');
+      if (path === 'projects') {
+        link.className = 'flex items-center px-space-sm py-2 rounded-lg font-body-md text-body-md bg-teal-tint text-mineral-teal font-medium border-l-2 border-mineral-teal transition-all';
+      } else {
+        link.className = 'flex items-center px-space-sm py-2 rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-soft-zinc hover:text-on-surface transition-all';
+      }
+    });
+
+    // Copy endpoint feedback
+    const copyBtn = document.getElementById('copy-endpoint-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText('api.signalledger.io/v2/webhooks').catch(() => {});
+        const icon = copyBtn.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.textContent = 'check';
+          icon.classList.add('text-mineral-teal');
+          setTimeout(() => {
+            icon.textContent = 'content_copy';
+            icon.classList.remove('text-mineral-teal');
+          }, 1500);
+        }
+      });
+    }
+  })();
+</script></main></div></body></html>

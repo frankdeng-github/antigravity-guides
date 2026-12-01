@@ -1,0 +1,178 @@
+{
+  "project": "SignalLedger (Guide Demo - SaaS Analytics Console)",
+  "projectId": "11557976583145575277",
+  "designSystemAsset": "assets/63140b01e4ab4c31b1ce076c95b50cbc",
+  "extractedFrom": "assets/stitch-complex/screen-dashboard-edited.html",
+  "theme": {
+    "colors": {
+      "inverse-primary": "#80d5cb",
+      "secondary-fixed": "#e3e1ec",
+      "secondary": "#5d5e66",
+      "outline": "#6e7977",
+      "on-primary-fixed": "#00201d",
+      "mineral-teal": "#0F766E",
+      "surface-bright": "#fbf8fc",
+      "obsidian-charcoal": "#09090B",
+      "on-secondary": "#ffffff",
+      "pure-paper": "#FFFFFF",
+      "on-tertiary": "#ffffff",
+      "alabaster": "#FAFAFA",
+      "surface-container": "#f0edf1",
+      "tertiary": "#7f4025",
+      "inverse-on-surface": "#f3f0f4",
+      "primary-fixed-dim": "#80d5cb",
+      "surface-dim": "#dcd9dd",
+      "on-primary": "#ffffff",
+      "primary-fixed": "#9cf2e8",
+      "on-tertiary-container": "#ffe5db",
+      "surface-container-highest": "#e4e1e6",
+      "on-surface-variant": "#3e4947",
+      "primary": "#005c55",
+      "surface": "#fbf8fc",
+      "on-error-container": "#93000a",
+      "on-secondary-container": "#63646c",
+      "soft-zinc": "#F4F4F5",
+      "primary-container": "#0f766e",
+      "error-container": "#ffdad6",
+      "surface-tint": "#006a63",
+      "graphite-surface": "#18181B",
+      "surface-container-high": "#eae7eb",
+      "on-surface": "#1b1b1e",
+      "surface-container-low": "#f6f2f7",
+      "hairline-zinc": "#E4E4E7",
+      "on-error": "#ffffff",
+      "on-tertiary-fixed": "#370e00",
+      "secondary-fixed-dim": "#c6c5cf",
+      "on-primary-fixed-variant": "#00504a",
+      "background": "#fbf8fc",
+      "error": "#ba1a1a",
+      "outline-variant": "#bdc9c6",
+      "tertiary-container": "#9c573a",
+      "secondary-container": "#e3e1ec",
+      "on-secondary-fixed-variant": "#46464e",
+      "tertiary-fixed-dim": "#ffb598",
+      "on-secondary-fixed": "#1a1b22",
+      "surface-container-lowest": "#ffffff",
+      "on-primary-container": "#a3faef",
+      "surface-variant": "#e4e1e6",
+      "tertiary-fixed": "#ffdbce",
+      "on-tertiary-fixed-variant": "#72361b",
+      "inverse-surface": "#303033",
+      "teal-tint": "#F0FDFA",
+      "on-background": "#1b1b1e"
+    },
+    "borderRadius": {
+      "DEFAULT": "0.125rem",
+      "lg": "0.25rem",
+      "xl": "0.5rem",
+      "full": "0.75rem"
+    },
+    "spacing": {
+      "space-xl": "32px",
+      "space-lg": "24px",
+      "space-md": "16px",
+      "margin": "32px",
+      "gutter": "24px",
+      "space-xs": "4px",
+      "space-sm": "8px"
+    },
+    "fontFamily": {
+      "body-sm": [
+        "Geist"
+      ],
+      "headline-md": [
+        "Geist"
+      ],
+      "metric-lg": [
+        "JetBrains Mono"
+      ],
+      "headline-lg": [
+        "Geist"
+      ],
+      "headline-sm": [
+        "Geist"
+      ],
+      "metric-md": [
+        "JetBrains Mono"
+      ],
+      "label-sm": [
+        "JetBrains Mono"
+      ],
+      "body-md": [
+        "Geist"
+      ],
+      "body-lg": [
+        "Geist"
+      ]
+    },
+    "fontSize": {
+      "body-sm": [
+        "13px",
+        {
+          "lineHeight": "18px",
+          "fontWeight": "400"
+        }
+      ],
+      "headline-md": [
+        "20px",
+        {
+          "lineHeight": "28px",
+          "letterSpacing": "-0.025em",
+          "fontWeight": "600"
+        }
+      ],
+      "metric-lg": [
+        "24px",
+        {
+          "lineHeight": "32px",
+          "fontWeight": "500"
+        }
+      ],
+      "headline-lg": [
+        "28px",
+        {
+          "lineHeight": "36px",
+          "letterSpacing": "-0.025em",
+          "fontWeight": "600"
+        }
+      ],
+      "headline-sm": [
+        "16px",
+        {
+          "lineHeight": "24px",
+          "letterSpacing": "-0.025em",
+          "fontWeight": "500"
+        }
+      ],
+      "metric-md": [
+        "16px",
+        {
+          "lineHeight": "24px",
+          "fontWeight": "500"
+        }
+      ],
+      "label-sm": [
+        "11px",
+        {
+          "lineHeight": "16px",
+          "letterSpacing": "0.05em",
+          "fontWeight": "500"
+        }
+      ],
+      "body-md": [
+        "14px",
+        {
+          "lineHeight": "20px",
+          "fontWeight": "400"
+        }
+      ],
+      "body-lg": [
+        "15px",
+        {
+          "lineHeight": "24px",
+          "fontWeight": "400"
+        }
+      ]
+    }
+  }
+}
