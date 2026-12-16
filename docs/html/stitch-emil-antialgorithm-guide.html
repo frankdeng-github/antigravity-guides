@@ -1,0 +1,1349 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AntiAlgorithm × Stitch × Emil UI 完整实战指南</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f8f7f4;
+        --surface: #ffffff;
+        --tint: #f2f1ec;
+        --ink: #18181b;
+        --muted: #52525b;
+        --subtle: #71717a;
+        --border: #e4e4e7;
+        --accent: #0f766e;
+        --accent-hover: #115e59;
+        --accent-soft: #e6f4f1;
+        --amber: #b45309;
+        --amber-soft: #fef3c7;
+        --rose: #be123c;
+        --rose-soft: #ffe4e6;
+        --code-bg: #18181b;
+        --code-header: #27272a;
+        --code-text: #f4f4f5;
+        --sidebar-w: 276px;
+        --header-h: 58px;
+        --radius: 10px;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(var(--header-h) + 22px);
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Geist', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        line-height: 1.72;
+        font-size: 15.5px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Top Bar */
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--header-h);
+        background: rgba(248, 247, 244, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--ink);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: var(--accent);
+        color: #fff;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+      }
+
+      .top-nav-link {
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 7px;
+        white-space: nowrap;
+        transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      }
+
+      .top-nav-link.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .toc-toggle {
+        display: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 7px;
+        padding: 6px 10px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        min-height: 36px;
+      }
+
+      /* Layout */
+      .layout {
+        display: flex;
+        max-width: 1340px;
+        margin: 0 auto;
+        padding-top: var(--header-h);
+      }
+
+      .sidebar {
+        position: sticky;
+        top: var(--header-h);
+        height: calc(100dvh - var(--header-h));
+        width: var(--sidebar-w);
+        flex: 0 0 var(--sidebar-w);
+        overflow-y: auto;
+        padding: 26px 16px 36px 20px;
+        border-right: 1px solid var(--border);
+        background: var(--bg);
+      }
+
+      .sidebar-title {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--subtle);
+        margin: 0 0 12px 10px;
+      }
+
+      .toc-link {
+        display: block;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+        padding: 6px 10px;
+        border-radius: 7px;
+        border-left: 2px solid transparent;
+        transition: color 120ms var(--ease-out), background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+      }
+
+      .toc-link.active {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-left-color: var(--accent);
+        font-weight: 600;
+      }
+
+      .toc-level-3 {
+        padding-left: 22px;
+        font-size: 12.5px;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        padding: 32px 44px 72px;
+      }
+
+      .article {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 40px 48px 56px;
+        box-shadow: 0 1px 3px rgba(24, 24, 27, 0.04);
+      }
+
+      /* Hero Header */
+      .eyebrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 10px;
+      }
+
+      .article h1 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: clamp(26px, 3.2vw, 34px);
+        line-height: 1.24;
+        letter-spacing: -0.02em;
+        margin: 0 0 14px;
+      }
+
+      .lead {
+        color: var(--muted);
+        font-size: 16px;
+        margin: 0 0 22px;
+        max-width: 68ch;
+      }
+
+      .meta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-bottom: 24px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: var(--tint);
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+
+      .pill-accent {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: rgba(15, 118, 110, 0.2);
+      }
+
+      .article h2 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 1.4rem;
+        line-height: 1.35;
+        letter-spacing: -0.015em;
+        margin: 42px 0 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .article h3 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 1.12rem;
+        line-height: 1.4;
+        margin: 28px 0 10px;
+        color: var(--ink);
+      }
+
+      .article p {
+        margin: 0 0 14px;
+      }
+
+      .article a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .article ul,
+      .article ol {
+        padding-left: 22px;
+        margin: 0 0 16px;
+      }
+
+      .article li {
+        margin: 6px 0;
+      }
+
+      .article code {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.86em;
+        background: var(--tint);
+        color: var(--ink);
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+
+      /* Interactive Mode Router */
+      .router-card {
+        margin: 18px 0 24px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+
+      .router-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 12px 14px;
+        background: var(--tint);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .router-tab {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        min-height: 40px;
+        transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 100ms var(--ease-out);
+      }
+
+      .router-tab:active {
+        transform: scale(0.97);
+      }
+
+      .router-tab.active {
+        background: var(--surface);
+        color: var(--accent);
+        border-color: var(--border);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+      }
+
+      .router-panel {
+        display: none;
+        padding: 20px 22px;
+        background: var(--surface);
+      }
+
+      .router-panel.active {
+        display: block;
+      }
+
+      .router-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .router-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+      }
+
+      .router-box-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+        margin-bottom: 4px;
+        font-weight: 600;
+      }
+
+      .router-box p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      /* Diagram */
+      .diagram-card {
+        margin: 20px 0 24px;
+        padding: 20px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow-x: auto;
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        min-width: 680px;
+        height: auto;
+      }
+
+      /* Phase Cards */
+      .phase-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin: 18px 0 24px;
+      }
+
+      .phase-card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px 20px;
+        background: var(--surface);
+      }
+
+      .phase-card.phase-creative {
+        border-left: 4px solid var(--accent);
+        background: linear-gradient(90deg, rgba(15, 118, 110, 0.04) 0%, #ffffff 28%);
+      }
+
+      .phase-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .phase-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+        margin: 0;
+      }
+
+      .phase-num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 5px;
+        background: var(--tint);
+        color: var(--ink);
+      }
+
+      .phase-creative .phase-num {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .phase-owner {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        color: var(--subtle);
+      }
+
+      .phase-gate {
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        background: var(--tint);
+        font-size: 13px;
+        color: var(--ink);
+      }
+
+      .phase-gate strong {
+        color: var(--accent);
+      }
+
+      /* Tables */
+      .table-wrap {
+        overflow-x: auto;
+        margin: 18px 0 22px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .article table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: left;
+      }
+
+      .article th {
+        background: var(--tint);
+        font-weight: 600;
+        color: var(--ink);
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .article td {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .article tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* Code & Prompt Blocks */
+      .code-wrap {
+        position: relative;
+        margin: 14px 0 18px;
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--code-bg);
+        border: 1px solid #27272a;
+      }
+
+      .code-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 14px;
+        background: var(--code-header);
+        color: #a1a1aa;
+        font-size: 12px;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .copy-btn {
+        border: 1px solid #3f3f46;
+        background: #18181b;
+        color: #e4e4e7;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-family: inherit;
+        cursor: pointer;
+        min-height: 28px;
+        transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 100ms var(--ease-out);
+      }
+
+      .copy-btn:active {
+        transform: scale(0.96);
+      }
+
+      .article pre {
+        margin: 0;
+        padding: 16px 18px;
+        overflow-x: auto;
+        background: transparent;
+        color: var(--code-text);
+        font-size: 13.5px;
+        line-height: 1.65;
+      }
+
+      .article pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+        font-size: inherit;
+      }
+
+      .prompt-card {
+        margin: 14px 0 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .prompt-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 14px;
+        background: var(--tint);
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .prompt-body {
+        padding: 14px 16px;
+        font-size: 14px;
+        color: var(--ink);
+        white-space: pre-wrap;
+        font-family: 'Geist', 'Noto Sans SC', sans-serif;
+        margin: 0;
+        line-height: 1.65;
+      }
+
+      .prompt-copy {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-family: 'JetBrains Mono', monospace;
+        cursor: pointer;
+        white-space: nowrap;
+        min-height: 30px;
+        transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 100ms var(--ease-out);
+      }
+
+      .prompt-copy:active {
+        transform: scale(0.96);
+      }
+
+      /* Callouts */
+      .callout {
+        margin: 18px 0;
+        padding: 14px 18px;
+        border-radius: var(--radius);
+        border-left: 4px solid;
+        background: var(--tint);
+      }
+
+      .callout-title {
+        font-weight: 700;
+        font-size: 13.5px;
+        margin-bottom: 6px;
+      }
+
+      .callout p:last-child {
+        margin-bottom: 0;
+      }
+
+      .callout-teal {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .callout-teal .callout-title {
+        color: var(--accent);
+      }
+
+      .callout-warn {
+        border-color: var(--amber);
+        background: var(--amber-soft);
+      }
+
+      .callout-warn .callout-title {
+        color: var(--amber);
+      }
+
+      .callout-danger {
+        border-color: var(--rose);
+        background: var(--rose-soft);
+      }
+
+      .callout-danger .callout-title {
+        color: var(--rose);
+      }
+
+      /* Checklist */
+      .checklist {
+        list-style: none;
+        padding-left: 0 !important;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .checklist li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .checklist input[type='checkbox'] {
+        margin-top: 4px;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      .checklist label {
+        cursor: pointer;
+      }
+
+      .footer-meta {
+        margin-top: 44px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        color: var(--subtle);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      /* Hover-capable devices only */
+      @media (hover: hover) and (pointer: fine) {
+        .top-nav-link:hover {
+          background: var(--tint);
+          color: var(--ink);
+        }
+        .toc-link:hover {
+          color: var(--ink);
+          background: var(--tint);
+        }
+        .article a:hover {
+          text-decoration: underline;
+        }
+        .router-tab:hover:not(.active) {
+          color: var(--ink);
+          background: rgba(255, 255, 255, 0.6);
+        }
+        .copy-btn:hover {
+          background: #3f3f46;
+          color: #ffffff;
+        }
+        .prompt-copy:hover {
+          border-color: var(--accent);
+          color: var(--accent);
+        }
+      }
+
+      @media (max-width: 980px) {
+        .toc-toggle {
+          display: inline-flex;
+          align-items: center;
+        }
+        .sidebar {
+          position: fixed;
+          left: 0;
+          top: var(--header-h);
+          z-index: 35;
+          transform: translateX(-100%);
+          transition: transform 200ms var(--ease-out);
+          box-shadow: 4px 0 24px rgba(24, 24, 27, 0.12);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .main {
+          padding: 20px 14px 48px;
+        }
+        .article {
+          padding: 24px 18px 36px;
+          border-radius: 12px;
+        }
+        .router-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+        <button class="toc-toggle" id="tocToggle" type="button" aria-label="切换目录">目录</button>
+        <a class="brand" href="../../index.html">
+          <span class="brand-badge">UI</span>
+          <span>Antigravity 实战指南</span>
+        </a>
+      </div>
+      <nav class="top-nav" aria-label="站内导航">
+        <a class="top-nav-link" href="../../index.html">指南首页</a>
+        <a class="top-nav-link" href="../../antigravity-speed-guide.html">提速指南</a>
+        <a class="top-nav-link" href="./stitch-guide.html">Stitch 指南</a>
+        <a class="top-nav-link" href="./remotion-guide.html">Remotion 指南</a>
+        <a class="top-nav-link active" href="./stitch-emil-antialgorithm-guide.html">UI 三件套工作流</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="本页目录">
+        <div class="sidebar-title">本页目录</div>
+        <nav id="tocNav">
+          <a class="toc-link" href="#why-combine" data-target="why-combine">1. 为什么三者要组合</a>
+          <a class="toc-link" href="#mode-routing" data-target="mode-routing">2. 开工 10 秒选模式</a>
+          <a class="toc-link" href="#pipeline-workflow" data-target="pipeline-workflow">3. 完整 6 阶段流程（Phase 0–5）</a>
+          <a class="toc-link toc-level-3" href="#phase-0" data-target="phase-0">Phase 0：AntiAlgorithm 破冰</a>
+          <a class="toc-link toc-level-3" href="#phase-1-2" data-target="phase-1-2">Phase 1–2：DESIGN.md 与 Stitch</a>
+          <a class="toc-link toc-level-3" href="#phase-3-4" data-target="phase-3-4">Phase 3–4：React 原语与 Emil 动效</a>
+          <a class="toc-link toc-level-3" href="#phase-5" data-target="phase-5">Phase 5：质检压测与双记忆</a>
+          <a class="toc-link" href="#conflict-rules" data-target="conflict-rules">4. 5 条强制冲突裁决规则</a>
+          <a class="toc-link" href="#cli-cheatsheet" data-target="cli-cheatsheet">5. AntiAlgorithm 脚本速查手册</a>
+          <a class="toc-link" href="#prompt-recipes" data-target="prompt-recipes">6. 日常直接复制的 4 句指令</a>
+          <a class="toc-link" href="#install-verify" data-target="install-verify">7. 本机安装与验收清单</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <article class="article">
+          <p class="eyebrow">04 / ANTI-CLICHE UI WORKFLOW</p>
+          <h1>AntiAlgorithm × Stitch × Emil UI 完整实战指南</h1>
+          <p class="lead">
+            把 <code>mankidev/antialgorithm</code>（上游反均值创意破冰）、<strong>Google Stitch</strong>（设计契约与高保真组件化）和
+            <strong>Emil Kowalski Skills</strong>（下游交互原语、克制动效与韧性压测）编排进同一条不打架的生产流水线。
+          </p>
+
+          <div class="meta-strip">
+            <span class="pill pill-accent">入口指令：/stitch-emil-ui</span>
+            <span class="pill">Creative Mode / Utility Mode 双模式</span>
+            <span class="pill">双记忆：learn-taste + moves.py</span>
+            <span class="pill">上游项目：mankidev/antialgorithm</span>
+          </div>
+
+          <!-- Section 1 -->
+          <h2 id="why-combine">1. 为什么三者要组合：拼齐「发散 → 落地 → 精修 → 记忆」闭环</h2>
+          <p>
+            单用 Google Stitch 搭配 <code>taste-design</code> 虽然能避开“紫光霓虹 + Inter + 三等宽卡片”的老 AI 套路，但因为
+            <code>taste-design</code> 本身强推一套固定配方（Zinc/Slate 灰白底 + 单强调色 + Geist/Satoshi），做到第 4、5 个项目时又会落入“第二套安全默认（Linear/Vercel 极简翻版）”。
+          </p>
+          <p>
+            引入 <strong>AntiAlgorithm</strong> 后，三个体系正好各管一段，形成互补：
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>维度</th>
+                  <th>AntiAlgorithm（上游破冰）</th>
+                  <th>Google Stitch（中游视觉落地）</th>
+                  <th>Emil Skills（下游交互工程）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>核心职责</strong></td>
+                  <td>显式命名品类默认方案，用项目事实找理由偏离，打破“顶栏+侧边栏+KPI卡”模板外壳</td>
+                  <td>用 <code>DESIGN.md</code> 统一视觉令牌、生成高保真静态屏并转为 React 模块骨架</td>
+                  <td>用 Radix/Base UI/Vaul/Sonner 替换假交互、按频率门控写克制动效、极端边界压测</td>
+                </tr>
+                <tr>
+                  <td><strong>界面文案</strong></td>
+                  <td>禁止三连排比、对仗口号、虚浮总结句，逼 AI 写具体事实</td>
+                  <td>将真实文案结构化注入页面，拒绝 <code>Lorem</code> 与伪造指标</td>
+                  <td>统一按钮动词、错误提示方向感与空状态引导</td>
+                </tr>
+                <tr>
+                  <td><strong>记忆机制</strong></td>
+                  <td><code>moves.py</code> + <code>seed.py</code>：<strong>跨项目发散</strong>，防止新项目重复上次的视觉手法</td>
+                  <td><code>DESIGN.md</code> Part A：同步当前项目的视觉系统与色板</td>
+                  <td><code>learn-taste</code>：<strong>同项目收敛</strong>，把用户修正（含原因）写进当前项目 <code>DESIGN.md</code></td>
+                </tr>
+                <tr>
+                  <td><strong>质检工具</strong></td>
+                  <td><code>rough.py</code>（手工介质 SVG 抖动）+ <code>check.py</code>（SVG 渲染查裁切/对比度/小字）</td>
+                  <td>多变体对比与定向精修（<code>generate_variants</code> / <code>edit_screens</code>）</td>
+                  <td><code>review-animations</code> + <code>animation-performance</code> + <code>break-ui</code> + <code>fix-layout-shift</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="diagram-card" aria-label="AntiAlgorithm × Stitch × Emil 流水线流程图">
+            <svg viewBox="0 0 860 286" xmlns="http://www.w3.org/2000/svg" role="img">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#71717a" />
+                </marker>
+                <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+                </marker>
+              </defs>
+
+              <!-- Top Row: Phase 0 -> 1 -> 2 -->
+              <rect x="14" y="20" width="252" height="86" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5" />
+              <text x="28" y="44" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0f766e">PHASE 0 · CREATIVE MODE</text>
+              <text x="28" y="67" font-family="Outfit, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#18181b">AntiAlgorithm 破冰</text>
+              <text x="28" y="89" font-family="Geist, Noto Sans SC, sans-serif" font-size="11.5" fill="#52525b">moves.py · 命名默认 · seed.py · 文案</text>
+
+              <line x1="266" y1="63" x2="298" y2="63" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+
+              <rect x="304" y="20" width="252" height="86" rx="10" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+              <text x="318" y="44" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#52525b">PHASE 1 · CONTRACT</text>
+              <text x="318" y="67" font-family="Outfit, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#18181b">共享契约 DESIGN.md</text>
+              <text x="318" y="89" font-family="Geist, Noto Sans SC, sans-serif" font-size="11.5" fill="#52525b">Part A 视觉令牌 + Part B Emil 规范</text>
+
+              <line x1="556" y1="63" x2="588" y2="63" stroke="#71717a" stroke-width="1.8" marker-end="url(#arrow)" />
+
+              <rect x="594" y="20" width="252" height="86" rx="10" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+              <text x="608" y="44" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#52525b">PHASE 2 · GOOGLE STITCH</text>
+              <text x="608" y="67" font-family="Outfit, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#18181b">高保真静态屏出图</text>
+              <text x="608" y="89" font-family="Geist, Noto Sans SC, sans-serif" font-size="11.5" fill="#52525b">enhance-prompt · generate_screen</text>
+
+              <!-- Turn down from Phase 2 to Phase 3 -->
+              <path d="M 720 106 L 720 170" fill="none" stroke="#71717a" stroke-width="1.8" marker-end="url(#arrow)" />
+
+              <!-- Bottom Row: Phase 5 <- 4 <- 3 -->
+              <rect x="594" y="176" width="252" height="86" rx="10" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+              <text x="608" y="200" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#52525b">PHASE 3 · CODE + SVG</text>
+              <text x="608" y="223" font-family="Outfit, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#18181b">React 原语 + 定制 SVG</text>
+              <text x="608" y="245" font-family="Geist, Noto Sans SC, sans-serif" font-size="11.5" fill="#52525b">Radix/Vaul/Sonner · rough/check</text>
+
+              <line x1="594" y1="219" x2="562" y2="219" stroke="#71717a" stroke-width="1.8" marker-end="url(#arrow)" />
+
+              <rect x="304" y="176" width="252" height="86" rx="10" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+              <text x="318" y="200" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#52525b">PHASE 4 · EMIL MOTION</text>
+              <text x="318" y="223" font-family="Outfit, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#18181b">克制动效与手势</text>
+              <text x="318" y="245" font-family="Geist, Noto Sans SC, sans-serif" font-size="11.5" fill="#52525b">高频零动画 · GPU 属性 · 降级无障碍</text>
+
+              <line x1="304" y1="219" x2="272" y2="219" stroke="#71717a" stroke-width="1.8" marker-end="url(#arrow)" />
+
+              <rect x="14" y="176" width="252" height="86" rx="10" fill="#f2f1ec" stroke="#18181b" stroke-width="1.5" />
+              <text x="28" y="200" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#18181b">PHASE 5 · AUDIT &amp; MEMORY</text>
+              <text x="28" y="223" font-family="Outfit, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#18181b">压测与双记忆闭环</text>
+              <text x="28" y="245" font-family="Geist, Noto Sans SC, sans-serif" font-size="11.5" fill="#52525b">break-ui · learn-taste · moves.py</text>
+
+              <!-- Feedback loop 1: Phase 5 -> Phase 0 (cross-project dedup) -->
+              <path d="M 110 176 L 110 112" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-teal)" />
+              <rect x="118" y="131" width="136" height="22" rx="4" fill="#e6f4f1" />
+              <text x="125" y="146" font-family="Geist, Noto Sans SC, sans-serif" font-size="11" font-weight="600" fill="#0f766e">跨项目去重 moves.py</text>
+
+              <!-- Feedback loop 2: Phase 5 -> Phase 1 (within-project taste) -->
+              <path d="M 266 184 L 368 112" fill="none" stroke="#71717a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+              <rect x="342" y="131" width="152" height="22" rx="4" fill="#f2f1ec" />
+              <text x="349" y="146" font-family="Geist, Noto Sans SC, sans-serif" font-size="11" font-weight="500" fill="#52525b">同项目沉淀 learn-taste</text>
+            </svg>
+          </div>
+
+          <!-- Section 2 -->
+          <h2 id="mode-routing">2. 开工 10 秒选模式（三条路线）</h2>
+          <p>不是所有界面都需要颠覆布局。开工前先点选你的项目类型，按对应路线走即可：</p>
+
+          <div class="router-card" id="modeRouter">
+            <div class="router-tabs" role="tablist" aria-label="工作流模式切换">
+              <button class="router-tab active" type="button" role="tab" aria-selected="true" data-mode="creative">
+                路线 A：Creative Mode（创意 / 品牌 UI）
+              </button>
+              <button class="router-tab" type="button" role="tab" aria-selected="false" data-mode="utility">
+                路线 B：Utility Mode（后台 / 效率工具）
+              </button>
+              <button class="router-tab" type="button" role="tab" aria-selected="false" data-mode="standalone">
+                路线 C：单用 AntiAlgorithm（非 UI 创意）
+              </button>
+            </div>
+
+            <div class="router-panel active" data-panel="creative">
+              <div class="router-grid">
+                <div class="router-box">
+                  <div class="router-box-label">适用场景</div>
+                  <p>落地页、品牌官网、作品集、独立小应用、创意工具、或现有界面太像通用 AI 模板需要翻新。</p>
+                </div>
+                <div class="router-box">
+                  <div class="router-box-label">执行路径</div>
+                  <p><strong>Phase 0（AntiAlgorithm 替代 taste-design）</strong> → Phase 1–2（Stitch）→ Phase 3–5（Emil + 双记忆）。</p>
+                </div>
+              </div>
+              <div class="prompt-card" style="margin: 0;">
+                <div class="prompt-head">
+                  <span>推荐开场指令（点击复制）</span>
+                  <button class="prompt-copy" type="button" data-copy-target="prompt-mode-creative">复制指令</button>
+                </div>
+                <pre class="prompt-body" id="prompt-mode-creative">/stitch-emil-ui 用 Creative Mode 做一个「[产品一句话介绍]」。先走 Phase 0 用 antialgorithm 查 moves.py、打破这类应用的默认壳子，给出视觉方向和真文案让我确认后，再生成 DESIGN.md 和 Stitch 页面。</pre>
+              </div>
+            </div>
+
+            <div class="router-panel" data-panel="utility">
+              <div class="router-grid">
+                <div class="router-box">
+                  <div class="router-box-label">适用场景</div>
+                  <p>高频生产力软件、B 端后台、复杂表单、多表数据工作台（可用性与信息密度优先，不宜强行颠覆导航壳子）。</p>
+                </div>
+                <div class="router-box">
+                  <div class="router-box-label">执行路径</div>
+                  <p><strong>跳过 Phase 0</strong>，直接 Phase 1（<code>DESIGN.template.md</code> / <code>taste-design</code>）→ Phase 2–5。仅按需借用 AntiAlgorithm 打磨空状态文案或插画。</p>
+                </div>
+              </div>
+              <div class="prompt-card" style="margin: 0;">
+                <div class="prompt-head">
+                  <span>推荐开场指令（点击复制）</span>
+                  <button class="prompt-copy" type="button" data-copy-target="prompt-mode-utility">复制指令</button>
+                </div>
+                <pre class="prompt-body" id="prompt-mode-utility">/stitch-emil-ui 用 Utility Mode 做一个「[后台模块描述]」，保持高效率标准布局，重点做好 DESIGN.md、Radix 原语交互和 Emil 动效规范。</pre>
+              </div>
+            </div>
+
+            <div class="router-panel" data-panel="standalone">
+              <div class="router-grid">
+                <div class="router-box">
+                  <div class="router-box-label">适用场景</div>
+                  <p>SVG 海报、品牌 Logo、空状态手工插画、产品命名、标语文案、游戏机制或故事构思。</p>
+                </div>
+                <div class="router-box">
+                  <div class="router-box-label">执行路径</div>
+                  <p><strong>不进 /stitch-emil-ui</strong>，直接单用 <code>antialgorithm</code>，配合 <code>seed.py</code>、<code>rough.py</code>（手工介质）与 <code>check.py</code> 质检。</p>
+                </div>
+              </div>
+              <div class="prompt-card" style="margin: 0;">
+                <div class="prompt-head">
+                  <span>推荐开场指令（点击复制）</span>
+                  <button class="prompt-copy" type="button" data-copy-target="prompt-mode-standalone">复制指令</button>
+                </div>
+                <pre class="prompt-body" id="prompt-mode-standalone">用 antialgorithm 给「[项目名和背景]」设计一个 400x600 的 SVG 视觉资产（[风格说明，如手工版画/老式票据]），跑 rough.py 和 check.py 检查通过后再给我看渲染图。</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3 -->
+          <h2 id="pipeline-workflow">3. 完整 6 阶段流程（Phase 0 → Phase 5）</h2>
+
+          <div class="phase-list">
+            <section class="phase-card phase-creative" id="phase-0">
+              <div class="phase-head">
+                <h3 class="phase-title"><span class="phase-num">Phase 0</span>创意破冰（Creative Mode 可选）</h3>
+                <span class="phase-owner">主导：antialgorithm + visuals.md</span>
+              </div>
+              <ul>
+                <li><strong>先查跨项目手法库</strong>：运行 <code>moves.py</code>，确认最近做过什么视觉招数，避免自己撞脸自己。</li>
+                <li><strong>命名默认并给出偏离理由</strong>：先说清“这个品类的默认外壳是什么（如顶栏+侧边栏+4张KPI卡+灰底单强调色）”，再用<strong>一句来自本项目的事实</strong>说明布局、材质与排版为何偏离它。</li>
+                <li><strong>需求很薄时摇随机种子</strong>：跑 <code>seed.py visual</code> 获取材质/配色/版式/字体起点；主题已定则用 <code>--keep "axis=value"</code> 锁死主题只摇外观。</li>
+                <li><strong>写非套话真实文案</strong>：按 <code>Text</code> 规则写标题、按钮和空状态，去掉三连排比、对仗口号和虚浮总结句。</li>
+              </ul>
+              <div class="phase-gate"><strong>阶段闸门：</strong>确认清晰的视觉隐喻、非模板页面结构、配色语义和真文案，且保证工作区控件可读可按。</div>
+            </section>
+
+            <section class="phase-card" id="phase-1-2">
+              <div class="phase-head">
+                <h3 class="phase-title"><span class="phase-num">Phase 1</span>共享设计契约（DESIGN.md）</h3>
+                <span class="phase-owner">主导：DESIGN.template.md + Stitch MCP</span>
+              </div>
+              <ul>
+                <li>从 <code>references/DESIGN.template.md</code> 起步。</li>
+                <li><strong>Part A（视觉系统）</strong>：Creative Mode 直接填入 Phase 0 结论；Utility Mode 用 <code>taste-design</code> / <code>design-md</code>（剥离其 Section 8 永动微动画）。</li>
+                <li><strong>Part B（交互与动效）</strong>：完整保留 Emil 规范（原语策略、频率门控、GPU 合成属性、无障碍）。</li>
+                <li>调用 <code>stitch::manage-design-system</code>（<code>create_design_system_from_design_md</code> / <code>upload_design_md</code>）同步令牌给 Stitch。</li>
+              </ul>
+              <div class="phase-gate"><strong>阶段闸门：</strong>项目根目录存在 <code>DESIGN.md</code>（含 Part A + Part B）并已同步 Stitch。</div>
+            </section>
+
+            <section class="phase-card">
+              <div class="phase-head">
+                <h3 class="phase-title"><span class="phase-num">Phase 2</span>高保真静态出图</h3>
+                <span class="phase-owner">主导：enhance-prompt + stitch::generate-design</span>
+              </div>
+              <ul>
+                <li>使用 <code>enhance-prompt</code> + <code>stitch::generate-design</code> 生成主屏和变体。</li>
+                <li>若来自 <strong>Phase 0</strong>，务必把非模板结构、材质色板语义与真文案显式传给 <code>enhance-prompt</code>，只让它整理 Stitch 语法，防止被拉回标准 SaaS 卡片模板。</li>
+                <li><strong>严禁</strong>在 Stitch 生图提示词里混入动效曲线或 JS 交互细节——此阶段只看构图、留白与信息层级。</li>
+              </ul>
+              <div class="phase-gate"><strong>阶段闸门：</strong>核心页面静态稿在 Stitch 中审定通过。</div>
+            </section>
+
+            <section class="phase-card" id="phase-3-4">
+              <div class="phase-head">
+                <h3 class="phase-title"><span class="phase-num">Phase 3</span>React 组件化 + 真实原语 + 定制 SVG</h3>
+                <span class="phase-owner">主导：stitch::react-components + pick-ui-library + emil-design-eng</span>
+              </div>
+              <ul>
+                <li>转换为模块化 React 组件、Hooks 与 <code>mockData.ts</code>。</li>
+                <li>立刻用无障碍原语（<strong>Radix / Base UI / Vaul / Sonner</strong>）替换所有静态假弹窗、假下拉、假抽屉与假 Toast。</li>
+                <li>清除所有 <code>href="#"</code>，接通真实路由、键盘导航、焦点环、<code>:active</code> 按压缩放（<code>scale(0.97)</code>）与弹出层 <code>transform-origin</code>。</li>
+                <li><strong>（按需）独立 SVG 资产</strong>：项目里的定制 Logo、品牌插画或手绘空状态，用 <code>antialgorithm</code> 单独编写 SVG，手工风格过 <code>rough.py</code>，嵌入前跑 <code>check.py</code> 体检。</li>
+              </ul>
+              <div class="phase-gate"><strong>阶段闸门：</strong>零静态占位交互与死链接，工程可干净编译运行。</div>
+            </section>
+
+            <section class="phase-card">
+              <div class="phase-head">
+                <h3 class="phase-title"><span class="phase-num">Phase 4</span>克制的动效与手势（按需激活）</h3>
+                <span class="phase-owner">主导：Emil Skills（100% 接管）</span>
+              </div>
+              <ul>
+                <li>单组件状态切换 → <code>animate</code>；多元素编排/列表重排 → <code>choreograph</code>；拖拽/抽屉手势 → <code>gestures</code>；Toast 通知 → <code>ask-sonner</code>；不确定是否该动 → <code>ask-emil</code>。</li>
+                <li>严守频率门控：每天触发 100+ 次的高频操作（命令面板、快捷键、Tab 切换）<strong>零动画</strong>；所有动效仅用 <code>transform</code> / <code>opacity</code> 并支持 <code>prefers-reduced-motion</code>。</li>
+              </ul>
+              <div class="phase-gate"><strong>阶段闸门：</strong>每个动画都能说清功能目的，无卡顿、无永动干扰。</div>
+            </section>
+
+            <section class="phase-card" id="phase-5">
+              <div class="phase-head">
+                <h3 class="phase-title"><span class="phase-num">Phase 5</span>质检、韧性压测与双记忆闭环</h3>
+                <span class="phase-owner">主导：review-animations + break-ui + learn-taste + moves.py</span>
+              </div>
+              <ul>
+                <li><strong>动效与性能审计</strong>：跑 <code>review-animations</code> + <code>animation-performance</code>，清查 <code>transition: all</code>、<code>scale(0)</code>、<code>ease-in</code> 入场与触发布局重排的属性。</li>
+                <li><strong>极端边界压测</strong>：跑 <code>break-ui</code>（超长文本、空态、超大数字、非拉丁字符）与 <code>fix-layout-shift</code>（消除 CLS）。</li>
+                <li><strong>同项目收敛（<code>learn-taste</code>）</strong>：把本轮你手动修改过的审美细节（连同 <em>why</em>）写进当前项目 <code>DESIGN.md</code> 的 Part C，保证同一产品的后续页面一致。</li>
+                <li><strong>跨项目发散（<code>moves.py add</code>）</strong>：若本轮走了 Creative Mode 且视觉方向定稿，把核心视觉手法记入全局去重库，让下个项目自动避开。</li>
+              </ul>
+              <div class="phase-gate"><strong>阶段闸门：</strong>通过全部质检且双记忆已落盘，可交付上线。</div>
+            </section>
+          </div>
+
+          <!-- Section 4 -->
+          <h2 id="conflict-rules">4. 5 条强制冲突裁决规则（避坑红线）</h2>
+
+          <div class="callout callout-danger">
+            <div class="callout-title">规则 1：单视觉驱动互斥，严禁同时叠三个视觉技能</div>
+            <p>
+              不要同时激活 <code>antialgorithm</code> + <code>taste-design</code> + <code>frontend-design</code>。
+              Creative Mode 下由 <code>antialgorithm</code> <strong>替代</strong> <code>taste-design</code> 产出 <code>DESIGN.md</code> Part A；Utility Mode 下则跳过 <code>antialgorithm</code> 的版式颠覆。
+            </p>
+          </div>
+
+          <div class="callout callout-warn">
+            <div class="callout-title">规则 2：反套路不能牺牲可用性底线（Usability Floor）</div>
+            <p>
+              按 AntiAlgorithm 自身 <code>visuals.md</code> 的界面铁律：风格只管底面、介质与大形，<strong>绝不破坏工作区</strong>。数据对齐坐标轴、12–14px 小字高对比度、按钮清晰可按、以及用户常驻项目规则永远优先。
+            </p>
+          </div>
+
+          <div class="callout callout-teal">
+            <div class="callout-title">规则 3：Phase 3 起 Emil 100% 接管交互与动效</div>
+            <p>
+              永远覆盖 <code>taste-design</code> Section 8 的永动微动画（Pulse/Float/Shimmer）和偏肉的默认弹簧（<code>stiffness: 100, damping: 20</code>），且绝不把动效工程细节写进 Phase 2 的 Stitch 生图提示词里。
+            </p>
+          </div>
+
+          <ul>
+            <li><strong>规则 4（SVG 工具边界）</strong>：<code>rough.py</code> 与 <code>check.py</code> <strong>只针对独立 <code>.svg</code> 资产</strong>（Logo、定制插画、手工空状态），不用于 HTML/Tailwind/JSX 应用代码；<code>rough.py</code> 的几何抖动仅限印刷/手绘/印章等手工风格，不要抖动常规 UI 图标。</li>
+            <li><strong>规则 5（渐进式加载）</strong>：按当前阶段只激活 1–3 个技能，绝不一口气加载全部 20+ 个技能污染上下文窗口。</li>
+          </ul>
+
+          <!-- Section 5 -->
+          <h2 id="cli-cheatsheet">5. AntiAlgorithm 4 个脚本速查手册</h2>
+          <p>
+            脚本安装目录：<code>/home/frank/.gemini/config/skills/antialgorithm/scripts/</code><br />
+            跨会话历史库：<code>~/.local/state/antialgorithm/history.jsonl</code>（默认保留最近 300 条，自动跨会话避重）。
+          </p>
+
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>bash · seed.py / moves.py / rough.py / check.py 常用命令</span>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <pre><code>AA=/home/frank/.gemini/config/skills/antialgorithm/scripts
+
+# 1. 摇随机创意种子（支持 visual / text / idea）
+python3 "$AA/seed.py" visual                      # 完整视觉种子（自动写入历史避重）
+python3 "$AA/seed.py" visual --no-log             # 试摇，不记录历史
+python3 "$AA/seed.py" visual --keep "setting=a bus depot" --only method   # 锁死已知轴，只重摇一个轴
+python3 "$AA/seed.py" text                        # 文案口吻 / 切入点 / 语域种子
+python3 "$AA/seed.py" idea                        # 点子动词 / 限制 / 尺度 / 压力种子
+
+# 2. 跨项目视觉手法去重记录（Phase 0 前查，Phase 5 后记）
+python3 "$AA/moves.py"                            # 查看最近 12 次用过的手法
+python3 "$AA/moves.py" add "ui: 24h full-width timeline, e-ink ground, mono time ticks"
+
+# 3. 手工介质 SVG 几何抖动（仅限印刷/手绘/印章/剪纸风格）
+python3 "$AA/rough.py" raw.svg hand.svg --amount 0.8
+
+# 4. SVG 视觉体检（渲染全尺寸 + 64px 缩略图，检查裁切/遮挡/对比度/小字）
+python3 "$AA/check.py" poster.svg                 # 海报 / Logo 默认阈值
+python3 "$AA/check.py" screen.svg --min-text 0.6  # 1440px 界面类 SVG 放宽小字阈值</code></pre>
+          </div>
+
+          <!-- Section 6 -->
+          <h2 id="prompt-recipes">6. 日常直接复制的 4 句高频指令</h2>
+
+          <div class="prompt-card">
+            <div class="prompt-head">
+              <span>① 新建有辨识度的网站 / 独立应用（Creative Mode）</span>
+              <button class="prompt-copy" type="button" data-copy-target="recipe-1">复制</button>
+            </div>
+            <pre class="prompt-body" id="recipe-1">/stitch-emil-ui 用 Creative Mode 做一个「[产品一句话介绍]」。先走 Phase 0 用 antialgorithm 查 moves.py、打破这类应用的默认壳子，给出视觉方向和真文案让我确认后，再生成 DESIGN.md 和 Stitch 页面。</pre>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-head">
+              <span>② 新建常规 B 端后台 / 高频工作台（Utility Mode）</span>
+              <button class="prompt-copy" type="button" data-copy-target="recipe-2">复制</button>
+            </div>
+            <pre class="prompt-body" id="recipe-2">/stitch-emil-ui 用 Utility Mode 做一个「[后台模块描述]」，保持高效率标准布局，重点做好 DESIGN.md、Radix 原语交互和 Emil 动效规范。</pre>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-head">
+              <span>③ 老页面太像 AI 模板，保留交互翻新视觉</span>
+              <button class="prompt-copy" type="button" data-copy-target="recipe-3">复制</button>
+            </div>
+            <pre class="prompt-body" id="recipe-3">这个页面太像通用 AI 模板了。先用 antialgorithm 指出它当前的默认套路并给出基于业务的重构方向，确认后再按 /stitch-emil-ui 更新设计和代码，但保留所有现有交互无障碍和 Emil 动效规范。</pre>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-head">
+              <span>④ 单独制作 SVG 海报 / Logo / 手工空状态插画</span>
+              <button class="prompt-copy" type="button" data-copy-target="recipe-4">复制</button>
+            </div>
+            <pre class="prompt-body" id="recipe-4">用 antialgorithm 给「[项目名和背景]」设计一个 400x600 的 SVG 空状态插画（手工版画风格），跑 rough.py 和 check.py 检查通过后再给我看渲染图。</pre>
+          </div>
+
+          <!-- Section 7 -->
+          <h2 id="install-verify">7. 本机安装路径与交付自检清单</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>组件</th>
+                  <th>本机路径 / 来源</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>AntiAlgorithm Skill</strong></td>
+                  <td><code>~/.gemini/config/skills/antialgorithm/</code></td>
+                  <td>克隆自 <a href="https://github.com/mankidev/antialgorithm" target="_blank" rel="noopener noreferrer">mankidev/antialgorithm</a>，已配齐 Python 3 + <code>numpy</code> + <code>Pillow</code> + <code>cairosvg</code></td>
+                </tr>
+                <tr>
+                  <td><strong>编排入口 Skill</strong></td>
+                  <td><code>~/.gemini/config/skills/stitch-emil-ui/SKILL.md</code></td>
+                  <td>已内置双模式路由、5 条冲突裁决、Phase 0–5 与双记忆闭环</td>
+                </tr>
+                <tr>
+                  <td><strong>契约模板</strong></td>
+                  <td><code>~/.gemini/config/skills/stitch-emil-ui/references/DESIGN.template.md</code></td>
+                  <td>Part A 支持记录被拒绝的默认外壳与偏离理由，Part C 区分项目内/跨项目记忆</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>每次交付前核对（可勾选）</h3>
+          <ul class="checklist">
+            <li>
+              <input id="ck-1" type="checkbox" />
+              <label for="ck-1"><code>DESIGN.md</code> 只采用单一视觉驱动（Creative <code>antialgorithm</code> 或 Utility <code>taste-design</code>），并与 Part B Emil 动效规范分离，无永动冲突。</label>
+            </li>
+            <li>
+              <input id="ck-2" type="checkbox" />
+              <label for="ck-2"><em>（Creative Mode）</em>视觉方向基于项目事实偏离品类默认壳子，同时数据对齐、按钮可按、小字可读。</label>
+            </li>
+            <li>
+              <input id="ck-3" type="checkbox" />
+              <label for="ck-3">所有 Stitch <code>href="#"</code> 占位链接和静态假浮层已替换为真实路由与无障碍原语（Radix / Base UI / Vaul / Sonner）。</label>
+            </li>
+            <li>
+              <input id="ck-4" type="checkbox" />
+              <label for="ck-4">每个动效通过 Emil 频率门控，仅用 GPU 合成属性，并适配 <code>prefers-reduced-motion</code> 与 <code>@media (hover: hover)</code>。</label>
+            </li>
+            <li>
+              <input id="ck-5" type="checkbox" />
+              <label for="ck-5">页面通过 <code>break-ui</code> 与 <code>fix-layout-shift</code> 边界压测；项目内修正记入 <code>learn-taste</code>，定稿的 Creative Mode 手法已写入 <code>moves.py</code>。</label>
+            </li>
+          </ul>
+
+          <footer class="footer-meta">
+            <span>Antigravity Field Manuals · AntiAlgorithm × Stitch × Emil</span>
+            <span><a href="../../index.html">← 返回指南首页</a></span>
+          </footer>
+        </article>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        // Mobile TOC drawer
+        const tocToggle = document.getElementById('tocToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (tocToggle && sidebar) {
+          tocToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+          sidebar.querySelectorAll('a').forEach((a) =>
+            a.addEventListener('click', () => sidebar.classList.remove('open'))
+          );
+        }
+
+        // Mode Router tabs (instant state switch per Emil frequency gate)
+        const tabs = Array.from(document.querySelectorAll('.router-tab'));
+        const panels = Array.from(document.querySelectorAll('.router-panel'));
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const mode = tab.dataset.mode;
+            tabs.forEach((t) => {
+              const active = t === tab;
+              t.classList.toggle('active', active);
+              t.setAttribute('aria-selected', String(active));
+            });
+            panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === mode));
+          });
+        });
+
+        // Copy helper
+        async function copyText(text, btn, defaultLabel) {
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = '已复制';
+            setTimeout(() => (btn.textContent = defaultLabel), 1500);
+          } catch {
+            btn.textContent = '复制失败';
+            setTimeout(() => (btn.textContent = defaultLabel), 1500);
+          }
+        }
+
+        document.querySelectorAll('.copy-btn').forEach((btn) => {
+          const orig = btn.textContent;
+          btn.addEventListener('click', () => {
+            const code = btn.closest('.code-wrap')?.querySelector('pre code')?.textContent || '';
+            copyText(code, btn, orig);
+          });
+        });
+
+        document.querySelectorAll('.prompt-copy').forEach((btn) => {
+          const orig = btn.textContent;
+          btn.addEventListener('click', () => {
+            const targetId = btn.dataset.copyTarget;
+            const el = targetId ? document.getElementById(targetId) : null;
+            if (el) copyText(el.textContent || '', btn, orig);
+          });
+        });
+
+        // TOC scroll-spy
+        const links = Array.from(document.querySelectorAll('.toc-link'));
+        const headings = links
+          .map((l) => document.getElementById(l.dataset.target || ''))
+          .filter(Boolean);
+        const onScroll = () => {
+          const y = window.scrollY + 115;
+          let current = headings[0]?.id;
+          for (const h of headings) {
+            if (h.offsetTop <= y) current = h.id;
+          }
+          for (const l of links) {
+            l.classList.toggle('active', l.dataset.target === current);
+          }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      })();
+    </script>
+  </body>
+</html>
