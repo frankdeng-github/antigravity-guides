@@ -1457,8 +1457,8 @@
                 </tr>
                 <tr>
                   <th scope="row">并行工作区默认路径</th>
-                  <td data-label="macOS 本机"><code>../.jj-workspaces/&lt;repo&gt;-ws-&lt;task&gt;</code>（或 <code>/swarm</code> <code>workspace:"share"</code>）</td>
-                  <td data-label="Fedora"><code>$TMPDIR/&lt;repo&gt;-ws-&lt;task&gt;</code>（<code>/mnt/data/frank/tmp</code>，遵守 tmpfs 规则）</td>
+                  <td data-label="macOS 本机"><code>../.jj-workspaces/&lt;repo&gt;-ws-&lt;task&gt;</code>（锁定方式 1：先 <code>jj-parallel-helper spawn</code>，<code>/swarm</code> 用 <code>workspace:"inherit"</code>）</td>
+                  <td data-label="Fedora"><code>$TMPDIR/&lt;repo&gt;-ws-&lt;task&gt;</code>（<code>/mnt/data/frank/tmp</code>，同锁定方式 1：<code>/swarm</code> 用 <code>workspace:"inherit"</code>）</td>
                 </tr>
                 <tr>
                   <th scope="row">权限白名单与推送防线</th>
@@ -1825,30 +1825,67 @@ devflow-init /path/to/&lt;repo&gt; --with-harness</code></pre>
               <div class="tabpanel" role="tabpanel" id="p1-panel-swarm" aria-labelledby="p1-tab-swarm" tabindex="0">
                 <div class="tabpanel-body">
                   <p>
-                    最省心的单窗口并行方式：协调者为每个 Worker 分配 <code>workspace: "share"</code> 独立工作副本，各 Worker 只看自己的 Brief、在各自副本里跑 <code>./scripts/verify.sh</code>；CLI 下按 <code>Alt + S</code> 随时查看实时 Swarm 看板。
+                    最省心的单窗口并行方式（<strong>双机已锁定方式 1</strong>）：协调者先用 <code>jj-parallel-helper spawn</code> 为每个模块建好原生 <code>jj workspace</code>（保留完整 <code>.jj/</code>），再以 <code>workspace: "inherit"</code> 派发 <code>/swarm</code> Worker 并在 <code>brief</code> 中指定各自工作区绝对路径（<strong>严禁对 <code>jj</code> 仓库使用 <code>workspace: "share"</code></strong>，否则纯 Git worktree 缺少 <code>.jj/</code> 会导致 <code>jj</code> 命令报错）；CLI 下按 <code>Alt + S</code> 随时查看实时 Swarm 看板。
                   </p>
+
+                  <div class="callout">
+                    <div class="callout-title">✨ 已配置全局 Skill &amp; 全局规则？直接用下面这个「精简版」即可！</div>
+                    你的 macOS 与 Fedora 已在全局 <code>~/.gemini/AGENTS.md</code>（方式 A）、<code>orchestrating-jj-swarm</code> Skill 与 <code>settings.json</code> / <code>devflow-push-guard</code>（方式 B）中焊死了「锁定方式 1、契约只读、必跑 <code>./scripts/verify.sh</code>、3 次熔断、本地书签与严禁 push」全部铁律。<strong>日常无需每次重复粘贴 5 条长规则</strong>，直接复制下方<strong>精简版</strong>即可；仅在尚未配置全局 Skill 的干净机器上，再展开底部的「完整显式版」。
+                  </div>
+
                   <div class="code-card prompt-card">
                     <div class="code-head">
-                      <span>💬 Step 4A · 启动 /swarm 总控口令（直接复制）</span>
+                      <span>💬 Step 4A · 精简版（推荐 · 已配全局 Skill 直接复制）</span>
                       <span class="copy-wrap">
-                        <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-4a" aria-label="复制 Swarm 启动口令">
+                        <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-4a-short" aria-label="复制精简版 Swarm 启动口令">
                           <span class="copy-icon" aria-hidden="true"></span>
                           <span>复制</span>
                         </button>
                         <span class="copy-tip" role="status"></span>
                       </span>
                     </div>
-                    <pre><code id="prompt-step-4a">/swarm 基于已锁定的基线 contract/&lt;slug&gt; 和 docs/CONTRACT_OWNERSHIP.md，请启动并行 Worker 分别实现以下模块（每个 Worker 使用 workspace: "share" 独立副本）：
+                    <pre><code id="prompt-step-4a-short"># 情况 1：Phase 0 已把领地表写入 docs/CONTRACT_OWNERSHIP.md（1 句话即可）
+/swarm 按 docs/CONTRACT_OWNERSHIP.md 和 orchestrating-jj-swarm 流程，基于基线 contract/&lt;slug&gt; 启动 Phase 1 并行 Worker，完成后等我进入 Phase 2 合并。
+
+# 情况 2：临时内联列出本次模块、独占目录与书签名（免贴 5 条通用铁律）
+/swarm 按全局三层闭环与 orchestrating-jj-swarm 流程，基于 contract/&lt;slug&gt; 启动并行 Worker，完成后等我进 Phase 2：
+- api（feat/api）：仅改 backend/api/orders/、backend/tests/orders/
+- ui（feat/ui）：仅改 frontend/src/features/orders/（启用 USE_MOCK）
+- worker（feat/worker）：仅改 backend/workers/export/、backend/tests/workers/</code></pre>
+                  </div>
+
+                  <div class="accordion" style="margin-block-start: 12px">
+                    <details>
+                      <summary>备选展开：未配置全局 Skill / 规则时的「完整显式版」口令（同样锁定方式 1）</summary>
+                      <div class="accordion-body">
+                        <p>
+                          仅在全新机器、尚未同步 <code>~/.gemini/AGENTS.md</code> 与 <code>orchestrating-jj-swarm</code> Skill 时使用，将全部纪律显式写入每个 Worker 的 <code>brief</code>：
+                        </p>
+                        <div class="code-card prompt-card">
+                          <div class="code-head">
+                            <span>💬 Step 4A（备选）· 完整显式版 /swarm 口令</span>
+                            <span class="copy-wrap">
+                              <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-4a" aria-label="复制完整显式版 Swarm 启动口令">
+                                <span class="copy-icon" aria-hidden="true"></span>
+                                <span>复制</span>
+                              </button>
+                              <span class="copy-tip" role="status"></span>
+                            </span>
+                          </div>
+                          <pre><code id="prompt-step-4a">/swarm 基于已锁定的基线 contract/&lt;slug&gt; 和 docs/CONTRACT_OWNERSHIP.md，请按方式 1 启动并行 Worker（先由主协调者执行 jj-parallel-helper spawn contract/&lt;slug&gt; &lt;role&gt; 创建原生 jj workspace，调用 swarm add 一律使用 workspace: "inherit" 并在 brief 指定各自 WORKSPACE_PATH，严禁使用 workspace: "share"）：
 - api：仅允许修改【backend/api/orders/、backend/tests/orders/】
 - ui：仅允许修改【frontend/src/features/orders/】，开发期启用 Phase 0 的 USE_MOCK 开关
 - worker：仅允许修改【backend/workers/export/、backend/tests/workers/】
 
 请把以下铁律原样写入每个 Worker 的 brief：
-1. Phase 0 契约文件与依赖锁文件严格只读；如发现契约缺口，严禁私改，立即停手并首行回报 CONTRACT_BLOCKED + 缺口说明；
+1. 严格在分配的 jj workspace 绝对路径内施工；Phase 0 契约文件与依赖锁文件严格只读，如发现契约缺口严禁私改，立即停手并首行回报 CONTRACT_BLOCKED + 缺口说明；
 2. 每次改动后必须执行 ./scripts/verify.sh 直到退出码 0（VERIFY_PASSED），严禁未验证直接报完成；
 3. 同一根因错误连续修复 3 次仍失败，立刻停止试错并回报 VERIFY_BLOCKED（附复现命令与 3 次尝试摘要）；
 4. 验证全绿后执行 jj describe -m "feat(&lt;scope&gt;): &lt;summary&gt;" 与 jj bookmark set feat/&lt;scope&gt; -r @；
 5. 严禁任何 Worker 执行 jj git push 或 git push。全部汇报后再等我进入 Phase 2 合并。</code></pre>
+                        </div>
+                      </div>
+                    </details>
                   </div>
                 </div>
               </div>
@@ -1856,7 +1893,7 @@ devflow-init /path/to/&lt;repo&gt; --with-harness</code></pre>
               <div class="tabpanel" role="tabpanel" id="p1-panel-jjws" aria-labelledby="p1-tab-jjws" hidden="until-found">
                 <div class="tabpanel-body">
                   <p>
-                    适合想同时开 3 个终端（例如一个 <code>agy</code> CLI、一个 Antigravity App 窗口、一个 Claude Code / Codex）各自狂飙的场景。先用 <code>jj-parallel-helper spawn</code> 秒级切出物理隔离目录：
+                    适合想同时开 3 个终端（例如一个 <code>agy</code> CLI、一个 Antigravity App 窗口、一个 Claude Code / Codex）各自狂飙的场景。先用 <code>jj-parallel-helper spawn</code> 秒级切出物理隔离目录（若目标 Agent 已通过 <code>devflow-sync-agents</code> 同步全局规则与 Skill，下方口令里的第 4、5 条也可省略，只喂 <code>TASK_SPEC</code> 与独占路径即可）：
                   </p>
                   <div class="code-card">
                     <div class="code-head">
@@ -2045,8 +2082,9 @@ jj bookmark set ai/&lt;slug&gt; -r @
 jj git push --remote forgejo -b ai/&lt;slug&gt;
 devflow-pr
 
-# 如需在 Mac 浏览器打开 Fedora Forgejo 点 Merge 验收：
-# ssh -N -L 13000:127.0.0.1:13000 fedora   # 然后访问 http://127.0.0.1:13000</code></pre>
+# 在 Mac / 手机浏览器直接打开 Fedora Forgejo 点 Merge 验收（EasyTier 内网直连已开启）：
+# http://10.144.144.2:13000
+# （如仅需本机回环备用通道，仍可用：ssh -N -L 13000:127.0.0.1:13000 fedora）</code></pre>
             </div>
 
             <div class="done-gate">
@@ -2180,10 +2218,22 @@ python3 -m json.tool ~/.gemini/config/hooks.json &gt;/dev/null &amp;&amp; echo "
             </details>
 
             <details>
-              <summary>在 macOS 上怎么打开 Fedora Forgejo 网页点 Merge？EasyTier 不通怎么办？</summary>
+              <summary>为什么 jj 仓库里 /swarm 必须锁定方式 1（workspace: "inherit"），不能用 workspace: "share"？</summary>
               <div class="accordion-body">
                 <p>
-                  Fedora 的 Forgejo 默认只监听本地回环以保证零端口暴露。在 Mac 终端运行 <code>ssh -N -L 13000:127.0.0.1:13000 fedora</code>，然后浏览器访问 <code>http://127.0.0.1:13000</code> 即可。
+                  Antigravity <code>/swarm</code> 的 <code>workspace: "share"</code> 创建的是纯 Git worktree，目录里<strong>没有 <code>.jj/</code></strong>；Worker 在里面执行 <code>jj describe</code> 或 <code>jj bookmark set</code> 会直接报错 <code>There is no jj repo in "."</code>。
+                </p>
+                <p>
+                  <strong>解法（双机已全局锁定）</strong>：主协调者先跑 <code>jj-parallel-helper spawn &lt;base&gt; &lt;role&gt;</code> 建好原生 <code>jj workspace</code>，再以 <code>workspace: "inherit"</code> 派发 Worker 并在 <code>brief</code> 中指定各自工作区绝对路径。已配好全局 Skill 后，直接用 Step 4A 的「精简版」口令就会自动遵守。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>在 macOS / 外网怎么打开 Fedora Forgejo 网页点 Merge？EasyTier 不通怎么办？</summary>
+              <div class="accordion-body">
+                <p>
+                  Fedora 已运行 <code>enable-easytier-access.sh</code> 并将 <code>ROOT_URL</code> 设为 EasyTier 地址：外网只要 Mac 或手机保持开启 EasyTier，浏览器直接访问 <code>http://10.144.144.2:13000</code> 即可审核 Diff 并点 Merge（无需再每次开 <code>ssh -L</code>；仅作为备用时仍可用 <code>ssh -N -L 13000:127.0.0.1:13000 fedora</code>）。
                 </p>
                 <p>
                   若 EasyTier <code>fedora</code>（<code>10.144.144.2</code>）暂时离线，可切换到备用 Tailscale 通道：克隆/推送改用 <code>git@forgejo-ts:frank/&lt;repo&gt;.git</code>，开 PR 运行 <code>devflow-pr --ssh-host fedora-ts</code>。
@@ -2247,9 +2297,9 @@ devflow-verify-init . --with-agents-snippet &amp;&amp; ./scripts/verify.sh --ful
 # 3) Phase 0.3 只落契约层与依赖，全绿锁基线
 /splitting-contracts   # 跑 ./scripts/verify.sh --full -&gt; jj bookmark set contract/&lt;slug&gt; -r @
 
-# 4) Phase 1 隔离并行施工（二选一，放手不管，只看 VERIFY_PASSED / BLOCKED）
-/swarm                 # 方式 1：单窗口 workspace:"share" 并行（CLI 按 Alt+S 看看板）
-jj-parallel-helper spawn contract/&lt;slug&gt; api &amp;&amp; jj-parallel-helper spawn contract/&lt;slug&gt; ui   # 方式 2：多终端混编
+# 4) Phase 1 隔离并行施工（锁定方式 1：原生 jj workspace + /swarm inherit；已配全局 Skill 直接用精简版）
+/swarm 按 docs/CONTRACT_OWNERSHIP.md 和 orchestrating-jj-swarm 流程，基于基线 contract/&lt;slug&gt; 启动 Phase 1 并行 Worker，完成后等我进入 Phase 2 合并。
+# （或多终端混编手动切工作区：jj-parallel-helper spawn contract/&lt;slug&gt; api &amp;&amp; jj-parallel-helper spawn contract/&lt;slug&gt; ui）
 
 # 5) Phase 2 一键合流 + 关 Mock 全量验收 + 清理 + 受控 PR
 jj-parallel-helper merge "feat(&lt;slug&gt;): integrate modules" feat/api feat/ui
@@ -2527,16 +2577,16 @@ devflow-pr                                   # 自动打开 Fedora Forgejo PR -&
             fedora: './scripts/verify.sh --full\njj squash -u\njj describe -m "feat(contract): lock <slug> schemas & strict types"\njj bookmark set contract/<slug> -r @'
           },
           'p1-spawn': {
-            title: 'Step 4 · Phase 1 隔离并行施工（/swarm 或 jj workspace）',
-            actor: '执行者：多 Agent 并行（推荐 Carbon / Orchestrator）',
+            title: 'Step 4 · Phase 1 隔离并行施工（锁定方式 1：jj workspace + /swarm inherit）',
+            actor: '执行者：主协调者先建 jj workspace → 多 Agent 并行（推荐 Carbon / Orchestrator）',
             actions: [
-              '单窗口优先用 /swarm（workspace:"share"）；多终端跨 Agent 混编用 jj-parallel-helper spawn。',
-              '每个 Worker 严格只在自己的独占目录施工，前端用 Phase 0 Mock 独立跑通 UI。',
+              '锁定方式 1：协调者先跑 jj-parallel-helper spawn 建原生 jj workspace，/swarm 一律传 workspace:"inherit" 并在 brief 指定各自绝对路径（禁 workspace:"share"）。',
+              '已配置全局 Skill 与三层策略时，直接发送 Step 4A 的 1 句话「精简版」口令，无需重复粘贴 5 条长规则。',
               'Phase 0 契约与依赖锁文件严格只读；发现缺口立刻停手报 CONTRACT_BLOCKED。'
             ],
-            prompt: '/swarm 基于 contract/<slug> 与 docs/CONTRACT_OWNERSHIP.md 启动 api/ui/worker 并行施工（workspace:"share"），写入互斥目录、verify.sh 3 次熔断、CONTRACT_BLOCKED 与禁 push 铁律。',
-            mac: 'jj-parallel-helper spawn contract/<slug> api\njj-parallel-helper spawn contract/<slug> ui\njj-parallel-helper spawn contract/<slug> worker',
-            fedora: '# 自动落盘至 $TMPDIR=/mnt/data/frank/tmp/<repo>-ws-<task>\njj-parallel-helper spawn contract/<slug> api\njj-parallel-helper spawn contract/<slug> ui'
+            prompt: '/swarm 按 docs/CONTRACT_OWNERSHIP.md 和 orchestrating-jj-swarm 流程，基于基线 contract/<slug> 启动 Phase 1 并行 Worker，完成后等我进入 Phase 2 合并。',
+            mac: '# 1. 建原生 jj workspace（自动落盘 ../.jj-workspaces/<repo>-ws-<task>）\njj-parallel-helper spawn contract/<slug> api\njj-parallel-helper spawn contract/<slug> ui\n# 2. /swarm 一律用 workspace: "inherit"，brief 指定各自 WORKSPACE_PATH',
+            fedora: '# 1. 建原生 jj workspace（自动落盘 $TMPDIR=/mnt/data/frank/tmp/<repo>-ws-<task>）\njj-parallel-helper spawn contract/<slug> api\njj-parallel-helper spawn contract/<slug> ui\n# 2. /swarm 一律用 workspace: "inherit"，brief 指定各自 WORKSPACE_PATH'
           },
           'p1-verify': {
             title: 'Step 4.2 · 路径感知自动自检（./scripts/verify.sh）',
