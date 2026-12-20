@@ -10,6 +10,8 @@
 | :--- | :--- | :--- | :--- |
 | **Google Stitch 实战指南** | [docs/stitch-guide.md](./docs/stitch-guide.md) | [docs/html/stitch-guide.html](./docs/html/stitch-guide.html) | 3 大插件 / 16 项 Skills / 18 个 MCP 工具全表、环境配置、简单落地页与复杂多页 SaaS 端到端实战、多工具组合配方、Anti-Slop 提示词与排障 |
 | **Remotion 实战指南** | [docs/remotion-guide.md](./docs/remotion-guide.md) | [docs/html/remotion-guide.html](./docs/html/remotion-guide.html) | Remotion 技能体系与 MCP、数据驱动宣传片实战、Stitch 多屏转 Walkthrough 视频、字幕/地图/交互/SaaS 进阶配方与帧确定性排障 |
+| **UI 三件套工作流指南** | — | [docs/html/stitch-emil-antialgorithm-guide.html](./docs/html/stitch-emil-antialgorithm-guide.html) | AntiAlgorithm × Stitch × Emil 去模板味 UI 流水线、Creative/Utility 路由、5 条冲突红线与高频指令 |
+| **多 Agent 加速开发实战指南** | — | [docs/html/multi-agent-velocity-guide.html](./docs/html/multi-agent-velocity-guide.html) | macOS × Fedora × `jj` 三层闭环全链路架构图、4 大 Skill 分工、7 步加速流与每步可复制 AI 对话模板、熔断救援与安全护栏 |
 
 ---
 

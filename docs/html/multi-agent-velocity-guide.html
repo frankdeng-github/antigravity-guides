@@ -1,0 +1,2638 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Antigravity 多 Agent 加速开发完整实战指南（macOS × Fedora × jj 三层闭环）</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f8f7f4;
+        --surface: #ffffff;
+        --tint: #f2f1ec;
+        --ink: #18181b;
+        --muted: #52525b;
+        --subtle: #71717a;
+        --border: #e4e4e7;
+        --accent: #0f766e;
+        --accent-hover: #115e59;
+        --accent-soft: #e6f4f1;
+        --amber: #b45309;
+        --amber-soft: #fef3c7;
+        --rose: #be123c;
+        --rose-soft: #ffe4e6;
+        --indigo: #4338ca;
+        --indigo-soft: #eef2ff;
+        --code-bg: #18181b;
+        --code-header: #27272a;
+        --code-text: #f4f4f5;
+        --sidebar-w: 280px;
+        --header-h: 58px;
+        --radius: 10px;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(var(--header-h) + 22px);
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Geist', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        line-height: 1.72;
+        font-size: 15.5px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Top Bar */
+      .topbar {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        block-size: var(--header-h);
+        background: rgba(248, 247, 244, 0.94);
+        backdrop-filter: blur(10px);
+        border-block-end: 1px solid var(--border);
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-inline: 24px;
+        gap: 16px;
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-inline-size: 0;
+      }
+
+      .toc-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 44px;
+        min-block-size: 34px;
+        padding: 4px 10px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--ink);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 28px;
+        block-size: 28px;
+        padding-inline: 6px;
+        border-radius: 7px;
+        background: var(--accent);
+        color: #fff;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .top-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .top-nav-link {
+        position: relative;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 7px;
+        white-space: nowrap;
+        transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      }
+
+      .top-nav-link:hover {
+        background: var(--tint);
+        color: var(--ink);
+      }
+
+      .top-nav-link[aria-current='page'] {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .top-nav-link[aria-current='page']::after {
+        content: '';
+        position: absolute;
+        inset-inline: 10px;
+        inset-block-end: 0;
+        border-block-end: 2.5px solid var(--accent);
+      }
+
+      /* Layout */
+      .layout {
+        display: grid;
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+        padding-block-start: var(--header-h);
+        min-block-size: 100dvh;
+      }
+
+      .sidebar {
+        position: sticky;
+        inset-block-start: var(--header-h);
+        block-size: calc(100dvh - var(--header-h));
+        overflow-y: auto;
+        border-inline-end: 1px solid var(--border);
+        background: var(--bg);
+        padding: 24px 16px 32px;
+      }
+
+      .sidebar-title {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--subtle);
+        padding: 0 10px 10px;
+      }
+
+      .toc-link {
+        display: block;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.45;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border-inline-start: 2px solid transparent;
+        margin-block-end: 2px;
+        transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+      }
+
+      .toc-link:hover {
+        background: var(--tint);
+        color: var(--ink);
+      }
+
+      .toc-link.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-inline-start-color: var(--accent);
+        font-weight: 600;
+      }
+
+      .toc-level-3 {
+        padding-inline-start: 22px;
+        font-size: 12.8px;
+      }
+
+      .main {
+        min-inline-size: 0;
+        padding: 40px 44px 80px;
+      }
+
+      .article {
+        max-inline-size: 920px;
+        margin-inline: auto;
+      }
+
+      /* Typography */
+      .eyebrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 10px;
+      }
+
+      h1 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: clamp(28px, 3.6vw, 40px);
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+        margin: 0 0 14px;
+      }
+
+      .lead {
+        font-size: 16.5px;
+        color: var(--muted);
+        margin: 0 0 28px;
+        max-inline-size: 760px;
+      }
+
+      h2 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 23px;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+        margin: 48px 0 14px;
+        padding-block-end: 10px;
+        border-block-end: 1px solid var(--border);
+      }
+
+      h3 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 18px;
+        line-height: 1.35;
+        margin: 28px 0 10px;
+      }
+
+      p {
+        margin: 0 0 14px;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 16px;
+        padding-inline-start: 22px;
+      }
+
+      li {
+        margin-block-end: 6px;
+      }
+
+      code {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.87em;
+        background: var(--tint);
+        color: var(--ink);
+        padding: 1.5px 5px;
+        border-radius: 5px;
+      }
+
+      pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+        font-size: 13px;
+      }
+
+      /* Summary KPI Strip */
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0 0 32px;
+      }
+
+      .kpi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+      }
+
+      .kpi-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--subtle);
+        margin-block-end: 4px;
+      }
+
+      .kpi-val {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-block-end: 2px;
+      }
+
+      .kpi-sub {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      /* Callouts */
+      .callout {
+        border: 1px solid var(--border);
+        border-inline-start: 3.5px solid var(--accent);
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        margin: 18px 0;
+        font-size: 14.5px;
+      }
+
+      .callout.amber {
+        border-inline-start-color: var(--amber);
+        background: #fffdf5;
+      }
+
+      .callout.rose {
+        border-inline-start-color: var(--rose);
+        background: #fff7f8;
+      }
+
+      .callout-title {
+        font-weight: 700;
+        margin-block-end: 6px;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* 3-Bottleneck Grid */
+      .pillar-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin: 18px 0 24px;
+      }
+
+      .pillar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+      }
+
+      .pill-tag {
+        display: inline-block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        margin-block-end: 8px;
+      }
+
+      .pill-tag.amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .pill-tag.rose {
+        background: var(--rose-soft);
+        color: var(--rose);
+      }
+
+      .pill-tag.indigo {
+        background: var(--indigo-soft);
+        color: var(--indigo);
+      }
+
+      .pillar h4 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 16px;
+        margin: 0 0 8px;
+      }
+
+      .pillar p {
+        font-size: 13.8px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      /* Interactive Topology Explorer */
+      .topology-shell {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin: 20px 0 28px;
+      }
+
+      .topology-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-block-end: 16px;
+      }
+
+      .topology-title {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .topology-hint {
+        font-size: 13px;
+        color: var(--subtle);
+      }
+
+      .topology-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .phase-band {
+        background: var(--bg);
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        margin-block-end: 12px;
+      }
+
+      .phase-band:last-child {
+        margin-block-end: 0;
+      }
+
+      .phase-band.guard-band {
+        border-style: solid;
+        border-color: #f3c6ce;
+        background: #fff9fa;
+      }
+
+      .band-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-block-end: 8px;
+      }
+
+      .band-meta {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--subtle);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 1px 7px;
+        border-radius: 999px;
+      }
+
+      .node-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+      }
+
+      .topo-node {
+        text-align: start;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 11px;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        inline-size: 100%;
+        transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out),
+          background-color 140ms var(--ease-out);
+      }
+
+      .topo-node:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .topo-node[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .topo-node .n-step {
+        display: block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--accent);
+        margin-block-end: 3px;
+      }
+
+      .topo-node .n-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-block-end: 3px;
+      }
+
+      .topo-node .n-desc {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.38;
+      }
+
+      .band-arrow {
+        text-align: center;
+        font-size: 11.5px;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--subtle);
+        margin: -4px 0 8px;
+        user-select: none;
+      }
+
+      .topo-detail {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        position: sticky;
+        inset-block-start: calc(var(--header-h) + 16px);
+      }
+
+      .topo-detail h3 {
+        margin: 0 0 4px;
+        font-size: 17px;
+      }
+
+      .topo-actor {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--accent);
+        margin-block-end: 12px;
+      }
+
+      .topo-sublabel {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--subtle);
+        margin: 14px 0 6px;
+      }
+
+      .topo-prompt-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-inline-start: 3px solid var(--indigo);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13.2px;
+        color: var(--ink);
+        white-space: pre-wrap;
+      }
+
+      /* Accessible Tabs (Modern Web Guidance) */
+      .tabs-box {
+        margin: 12px 0 18px;
+      }
+
+      .tablist {
+        display: flex;
+        overflow-x: auto;
+        gap: 4px;
+        border-block-end: 1px solid var(--border);
+        scrollbar-width: none;
+      }
+
+      .tablist::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        position: relative;
+        flex: none;
+        background: transparent;
+        border: 0;
+        color: var(--muted);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 8px 14px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .tab-btn:hover {
+        color: var(--ink);
+      }
+
+      .tab-btn[aria-selected='true'] {
+        color: var(--accent);
+      }
+
+      .tab-btn[aria-selected='true']::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        border-block-end: 2.5px solid var(--accent);
+      }
+
+      .tabpanel {
+        /* No padding/margin/border on [role=tabpanel] itself for hidden="until-found" cleanliness */
+      }
+
+      .tabpanel-body {
+        padding-block-start: 14px;
+      }
+
+      /* Step Cards (Core 7-Step Flow) */
+      .step-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px 24px;
+        margin: 22px 0;
+      }
+
+      .step-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-block-end: 10px;
+      }
+
+      .step-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .step-card h3 {
+        margin: 0 0 10px;
+        font-size: 19px;
+      }
+
+      .step-two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 12px 0 14px;
+      }
+
+      .mini-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 13.8px;
+      }
+
+      .mini-box-title {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--subtle);
+        margin-block-end: 6px;
+      }
+
+      .mini-box ul {
+        margin: 0;
+        padding-inline-start: 18px;
+      }
+
+      .done-gate {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 13.5px;
+        background: var(--accent-soft);
+        color: #134e4a;
+        border-radius: 8px;
+        padding: 9px 12px;
+        margin-block-start: 12px;
+      }
+
+      .done-gate strong {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        white-space: nowrap;
+      }
+
+      /* Code & Prompt Copyable Blocks (Modern Web Guidance copy-button) */
+      .code-card {
+        background: var(--code-bg);
+        color: var(--code-text);
+        border-radius: var(--radius);
+        overflow: hidden;
+        margin: 14px 0;
+        border: 1px solid #2e2e32;
+      }
+
+      .code-card.prompt-card {
+        background: #141c24;
+        border-color: #263544;
+      }
+
+      .code-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--code-header);
+        padding: 8px 14px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: #d4d4d8;
+      }
+
+      .code-card.prompt-card .code-head {
+        background: #1e2a36;
+        color: #99f6e4;
+      }
+
+      .code-card pre {
+        margin: 0;
+        padding: 14px 16px;
+        overflow-x: auto;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        line-height: 1.62;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .copy-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+      }
+
+      .copy-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-inline-size: 56px;
+        min-block-size: 28px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.08);
+        color: #f4f4f5;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        cursor: pointer;
+        transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+      }
+
+      .copy-button:hover {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 255, 255, 0.35);
+      }
+
+      .copy-button[data-copied] {
+        background: rgba(15, 118, 110, 0.45);
+        border-color: #2dd4bf;
+        color: #ccfbf1;
+      }
+
+      .copy-button[data-failed] {
+        background: rgba(190, 18, 60, 0.45);
+        border-color: #fb7185;
+        color: #ffe4e6;
+      }
+
+      .copy-icon::before {
+        content: '⧉';
+        font-size: 12px;
+      }
+
+      .copy-button[data-copied] .copy-icon::before {
+        content: '✓';
+      }
+
+      .copy-button[data-failed] .copy-icon::before {
+        content: '!';
+      }
+
+      .copy-tip {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: #5eead4;
+        opacity: 0;
+        transition: opacity 150ms var(--ease-out);
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      .copy-button[data-copied] + .copy-tip,
+      .copy-button[data-failed] + .copy-tip {
+        opacity: 1;
+      }
+
+      .copy-button[data-failed] + .copy-tip {
+        color: #fda4af;
+      }
+
+      /* Responsive Tables (Modern Web Guidance) */
+      .table-wrapper {
+        overflow: auto;
+        max-inline-size: 100%;
+        container-type: inline-size;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin: 16px 0 22px;
+      }
+
+      table {
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14px;
+      }
+
+      caption {
+        text-align: start;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--subtle);
+        padding: 10px 14px;
+        background: var(--tint);
+        border-block-end: 1px solid var(--border);
+      }
+
+      thead {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+      }
+
+      thead th {
+        background: var(--bg);
+        color: var(--ink);
+        font-weight: 600;
+        text-align: start;
+        padding: 10px 14px;
+        border-block-end: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      tbody th,
+      tbody td {
+        padding: 11px 14px;
+        border-block-end: 1px solid var(--border);
+        vertical-align: top;
+        text-align: start;
+      }
+
+      tbody tr:last-child th,
+      tbody tr:last-child td {
+        border-block-end: 0;
+      }
+
+      tbody th {
+        font-weight: 600;
+        background: var(--surface);
+      }
+
+      @container (width < 580px) {
+        table,
+        thead,
+        tbody,
+        tr,
+        th,
+        td {
+          display: block;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          border-block-end: 1px solid var(--border);
+          padding: 10px 12px;
+        }
+
+        tbody th {
+          padding: 4px 0 6px;
+          border: 0;
+          color: var(--accent);
+        }
+
+        tbody td {
+          padding: 4px 0;
+          border: 0;
+        }
+
+        tbody td[data-label]::before {
+          content: attr(data-label) '：';
+          font-weight: 600;
+          color: var(--muted);
+        }
+      }
+
+      /* Accordion (Modern Web Guidance details/summary) */
+      .accordion-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-block-end: 12px;
+      }
+
+      .toggle-all-btn {
+        min-inline-size: 88px;
+        min-block-size: 32px;
+        padding: 5px 12px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .toggle-all-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .toggle-all-btn[aria-expanded='true'] .label-expand,
+      .toggle-all-btn[aria-expanded='false'] .label-collapse {
+        display: none;
+      }
+
+      .accordion details {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-block-end: 10px;
+        overflow: hidden;
+      }
+
+      .accordion summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 16px;
+        font-weight: 600;
+        font-size: 14.8px;
+        cursor: pointer;
+      }
+
+      .accordion summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accordion summary::before {
+        content: '▸';
+        display: inline-block;
+        color: var(--accent);
+        font-size: 13px;
+        flex-shrink: 0;
+        rotate: 0deg;
+      }
+
+      .accordion details[open] > summary::before {
+        rotate: 90deg;
+      }
+
+      .accordion summary:hover {
+        background: var(--bg);
+      }
+
+      .accordion-body {
+        padding: 0 16px 15px 34px;
+        font-size: 14.2px;
+        color: var(--muted);
+      }
+
+      .accordion details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+      }
+
+      .accordion details:not([open])::details-content {
+        block-size: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .accordion summary::before {
+          transition: rotate 180ms var(--ease-out);
+        }
+
+        .accordion details::details-content {
+          transition: block-size 220ms var(--ease-out), content-visibility 220ms var(--ease-out),
+            display 220ms var(--ease-out);
+          transition-behavior: allow-discrete;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .copy-tip,
+        .topo-node,
+        .top-nav-link {
+          transition: none;
+        }
+      }
+
+      /* Footer */
+      .footer-meta {
+        margin-block-start: 56px;
+        padding-block-start: 20px;
+        border-block-start: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--subtle);
+      }
+
+      .footer-meta a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      /* Responsive Breakpoints */
+      @media (max-width: 1024px) {
+        .topology-grid {
+          grid-template-columns: 1fr;
+        }
+        .topo-detail {
+          position: static;
+        }
+        .kpi-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .pillar-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .toc-toggle {
+          display: inline-flex;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: fixed;
+          inset-block-start: var(--header-h);
+          inset-inline-start: 0;
+          inline-size: min(82dvw, 300px);
+          z-index: 35;
+          transform: translateX(-100%);
+          transition: transform 180ms var(--ease-out);
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .main {
+          padding: 28px 18px 64px;
+        }
+        .step-two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-group">
+        <button class="toc-toggle" id="tocToggle" type="button" aria-label="切换本页目录" aria-expanded="false">
+          目录
+        </button>
+        <a class="brand" href="../../index.html">
+          <span class="brand-badge">MA</span>
+          <span>Antigravity 实战指南</span>
+        </a>
+      </div>
+      <nav class="top-nav" aria-label="站内导航">
+        <a class="top-nav-link" href="../../index.html">指南首页</a>
+        <a class="top-nav-link" href="../../antigravity-speed-guide.html">提速指南</a>
+        <a class="top-nav-link" href="./stitch-guide.html">Stitch 指南</a>
+        <a class="top-nav-link" href="./remotion-guide.html">Remotion 指南</a>
+        <a class="top-nav-link" href="./stitch-emil-antialgorithm-guide.html">UI 三件套工作流</a>
+        <a class="top-nav-link" href="./multi-agent-velocity-guide.html" aria-current="page">多 Agent 加速流</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="本页目录">
+        <div class="sidebar-title">本页目录</div>
+        <nav id="tocNav">
+          <a class="toc-link" href="#overview" data-target="overview">1. 三层闭环与全链路架构图</a>
+          <a class="toc-link" href="#toolbox" data-target="toolbox">2. 双机底座与 4 大 Skill 分工</a>
+          <a class="toc-link" href="#routing" data-target="routing">3. 开工 10 秒选路线</a>
+          <a class="toc-link" href="#seven-steps" data-target="seven-steps">4. 完整 7 步加速流与 AI 对话模板</a>
+          <a class="toc-link toc-level-3" href="#step-0" data-target="step-0">Step 0：仓库接入与脚手架</a>
+          <a class="toc-link toc-level-3" href="#step-1" data-target="step-1">Step 1：/plan + /grill-me 对齐</a>
+          <a class="toc-link toc-level-3" href="#step-2" data-target="step-2">Step 2：/contract-split 互斥校验</a>
+          <a class="toc-link toc-level-3" href="#step-3" data-target="step-3">Step 3：Phase 0 落库与锁基线</a>
+          <a class="toc-link toc-level-3" href="#step-4" data-target="step-4">Step 4：Phase 1 隔离并行施工</a>
+          <a class="toc-link toc-level-3" href="#step-5" data-target="step-5">Step 5：BLOCKED 熔断救援剧本</a>
+          <a class="toc-link toc-level-3" href="#step-6" data-target="step-6">Step 6：Octopus Merge 与受控 PR</a>
+          <a class="toc-link" href="#ai-comm-rules" data-target="ai-comm-rules">5. 与 AI 沟通的 6 条提速铁律</a>
+          <a class="toc-link" href="#safety-guards" data-target="safety-guards">6. 四层安全护栏与自检命令</a>
+          <a class="toc-link" href="#troubleshooting" data-target="troubleshooting">7. 高频踩坑与排障 FAQ</a>
+          <a class="toc-link" href="#cheatsheet" data-target="cheatsheet">8. 一屏随身速查卡</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <article class="article">
+          <p class="eyebrow">05 / MULTI-AGENT VELOCITY · MACOS × FEDORA × JJ</p>
+          <h1>Antigravity 多 Agent 加速开发完整实战指南</h1>
+          <p class="lead">
+            把<strong>Phase 0 契约底座与确定性互斥校验</strong>（<code>/contract-split</code> +
+            <code>validate_ownership.py</code> + <code>/splitting-contracts</code>）、<strong>Phase 1 物理隔离与自动验证闭环</strong>（<code>jj workspace</code> /
+            <code>/swarm</code> + 路径感知 <code>./scripts/verify.sh</code> + 3 次熔断）、<strong>Phase 2 Octopus Merge 与门禁交付</strong>（<code>jj new b1 b2 b3</code> +
+            <code>devflow-push-guard</code> + 远程 <code>devflow-pr</code>）整合成一套可在 <strong>macOS 本机</strong>与
+            <strong>Fedora 开发机</strong>无缝运行的高速多 Agent 流水线，并附上每一步可直接复制的「和 AI 对话原话」。
+          </p>
+
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <div class="kpi-label">VCS 底座</div>
+              <div class="kpi-val">jj 0.48.0</div>
+              <div class="kpi-sub">双机同构建，Mac 经 ProxyJump 直连 Fedora Forgejo</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">核心闭环</div>
+              <div class="kpi-val">Phase 0 → 1 → 2</div>
+              <div class="kpi-sub">串行定契约 → 并行跑自检 → 一键 Octopus Merge</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">防空转机制</div>
+              <div class="kpi-val">3 次熔断</div>
+              <div class="kpi-sub">同错 3 次停手报 BLOCKED，契约缺口报 CONTRACT_BLOCKED</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">双端硬防线</div>
+              <div class="kpi-val">PreToolUse Hook</div>
+              <div class="kpi-sub">App Turbo + CLI Auto 双端拦截危险 push 与直推 main</div>
+            </div>
+          </div>
+
+          <!-- Section 1 -->
+          <h2 id="overview">1. 为什么多 Agent 容易越开越慢：三层闭环与交互式全景图</h2>
+          <p>
+            裸开多个 Agent 同时写代码往往不快反慢，根源只有三个：<strong>逻辑打架</strong>（接口字段漂移）、<strong>文件打架与人肉盯梢</strong>（同时改同一文件、反复修错空烧 Token、终端频繁弹审批），以及<strong>集成灾难</strong>（最后手动合分支冲突爆炸、子 Agent 误推主干）。你已经在 macOS 和 Fedora 双机落地了完整的三层闭环解法：
+          </p>
+
+          <div class="pillar-grid">
+            <div class="pillar">
+              <span class="pill-tag">Phase 0 · 串行</span>
+              <h4>上游定契约（防逻辑打架）</h4>
+              <p>人 + 主 Agent 先用 <code>/plan /grill-me</code> 聊透，再跑 <code>/contract-split</code> 经 <code>validate_ownership.py</code> 校验零重叠，一次性锁死 DB、Schema、strict TS（禁 <code>any</code>）、Mock 与依赖包。</p>
+            </div>
+            <div class="pillar">
+              <span class="pill-tag amber">Phase 1 · 并行</span>
+              <h4>中游隔离自检（防文件打架）</h4>
+              <p>各子 Agent 在独立 <code>jj workspace</code> 或 <code>/swarm</code> 副本中独占目录施工，改完必跑路径感知 <code>./scripts/verify.sh</code>，同错 3 次触发 <code>BLOCKED</code> 熔断，严禁 push。</p>
+            </div>
+            <div class="pillar">
+              <span class="pill-tag rose">Phase 2 · 串行</span>
+              <h4>下游一键合并（防集成灾难）</h4>
+              <p>用 <code>jj new b1 b2 b3</code> 一次完成 Octopus Merge，关掉前端 Mock 跑 <code>--full</code> 全量验收，清理临时工作区，经 <code>devflow-push-guard</code> 人工确认推 <code>ai/&lt;slug&gt;</code> 并 <code>devflow-pr</code> 提 PR。</p>
+            </div>
+          </div>
+
+          <section class="topology-shell" aria-labelledby="topoHeading">
+            <div class="topology-header">
+              <h3 class="topology-title" id="topoHeading">交互式全链路架构图（点击任意节点查看动作、AI 对话口令与双机命令）</h3>
+              <span class="topology-hint">支持 macOS（含远程 Forgejo）与 Fedora 本地命令即时切换</span>
+            </div>
+
+            <div class="topology-grid">
+              <div>
+                <div class="phase-band">
+                  <div class="band-head">
+                    <span>Prep · 仓库接入（一次性）</span>
+                    <span class="band-meta">人 / 主 Agent</span>
+                  </div>
+                  <div class="node-row">
+                    <button type="button" class="topo-node" data-node="prep" aria-pressed="false">
+                      <span class="n-step">Step 0</span>
+                      <div class="n-title">jj + verify.sh 初始化</div>
+                      <div class="n-desc">克隆 Forgejo 仓库或补齐 colocated jj 与 verify.sh</div>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="band-arrow">▼ 仓库就绪，进入 Phase 0（串行收口） ▼</div>
+
+                <div class="phase-band">
+                  <div class="band-head">
+                    <span>Phase 0 · 契约底座与领地锁死</span>
+                    <span class="band-meta">人 + 主 Agent · 串行</span>
+                  </div>
+                  <div class="node-row">
+                    <button type="button" class="topo-node" data-node="p0-plan" aria-pressed="true">
+                      <span class="n-step">Step 1</span>
+                      <div class="n-title">/plan + /grill-me</div>
+                      <div class="n-desc">逐题烤问需求边界，消灭模糊假设</div>
+                    </button>
+                    <button type="button" class="topo-node" data-node="p0-split" aria-pressed="false">
+                      <span class="n-step">Step 2</span>
+                      <div class="n-title">/contract-split</div>
+                      <div class="n-desc">validate_ownership.py 零冲突校验 + 4 段式方案</div>
+                    </button>
+                    <button type="button" class="topo-node" data-node="p0-lock" aria-pressed="false">
+                      <span class="n-step">Step 3</span>
+                      <div class="n-title">契约落库锁基线</div>
+                      <div class="n-desc">仅写契约/Mock/依赖，--full 全绿打基线书签</div>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="band-arrow">▼ 锁定基线（contract/&lt;slug&gt; 或 ai/&lt;epic&gt;-phase0），开启并行 ▼</div>
+
+                <div class="phase-band">
+                  <div class="band-head">
+                    <span>Phase 1 · 隔离并行施工与自动验真</span>
+                    <span class="band-meta">多 Agent · 并行</span>
+                  </div>
+                  <div class="node-row">
+                    <button type="button" class="topo-node" data-node="p1-spawn" aria-pressed="false">
+                      <span class="n-step">Step 4</span>
+                      <div class="n-title">/swarm 或 jj workspace</div>
+                      <div class="n-desc">独占领地施工，冻结契约只读</div>
+                    </button>
+                    <button type="button" class="topo-node" data-node="p1-verify" aria-pressed="false">
+                      <span class="n-step">Step 4.2</span>
+                      <div class="n-title">./scripts/verify.sh</div>
+                      <div class="n-desc">路径感知快检 + any 红线 + harness 联动</div>
+                    </button>
+                    <button type="button" class="topo-node" data-node="p1-breaker" aria-pressed="false">
+                      <span class="n-step">Step 5</span>
+                      <div class="n-title">3 次熔断 &amp; 本地书签</div>
+                      <div class="n-desc">全绿打本地书签；异常报 BLOCKED；严禁 push</div>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="band-arrow">▼ 全员绿灯，主 Agent 一次性合流 ▼</div>
+
+                <div class="phase-band">
+                  <div class="band-head">
+                    <span>Phase 2 · Octopus Merge 与受控 PR</span>
+                    <span class="band-meta">人 + 主 Agent · 串行</span>
+                  </div>
+                  <div class="node-row">
+                    <button type="button" class="topo-node" data-node="p2-merge" aria-pressed="false">
+                      <span class="n-step">Step 6.1</span>
+                      <div class="n-title">Octopus Merge 联调</div>
+                      <div class="n-desc">jj new b1 b2 b3 + 关 Mock + --full 全量验收</div>
+                    </button>
+                    <button type="button" class="topo-node" data-node="p2-pr" aria-pressed="false">
+                      <span class="n-step">Step 6.2</span>
+                      <div class="n-title">清理 &amp; devflow-pr</div>
+                      <div class="n-desc">清理工作区 → 人工确认推 forgejo → 提 PR 合并</div>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="phase-band guard-band">
+                  <div class="band-head">
+                    <span>横切防线 · 方式 B 权限白名单 + PreToolUse 硬拦截</span>
+                    <span class="band-meta">App + CLI 双端生效</span>
+                  </div>
+                  <div class="node-row">
+                    <button type="button" class="topo-node" data-node="guard" aria-pressed="false">
+                      <span class="n-step">Guard</span>
+                      <div class="n-title">settings.json + devflow-push-guard</div>
+                      <div class="n-desc">verify.sh/本地 jj 免打断；危险 push 硬 deny；合法 push 弹 ask</div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="topo-detail" id="topoDetail" aria-live="polite">
+                <h3 id="tdTitle">Step 1 · 需求对齐（/plan + /grill-me）</h3>
+                <div class="topo-actor" id="tdActor">执行者：人类 + 主 Agent（串行 · 推荐 Neon High/XHigh）</div>
+                <div class="topo-sublabel">核心动作</div>
+                <ul id="tdActions"></ul>
+                <div class="topo-sublabel">推荐给 AI 的触发口令</div>
+                <div class="topo-prompt-box" id="tdPrompt"></div>
+                <div class="topo-sublabel">对应终端 / 快捷命令</div>
+                <div class="tabs-box">
+                  <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="切换主机环境命令">
+                    <button
+                      type="button"
+                      class="tab-btn"
+                      role="tab"
+                      id="topo-tab-mac"
+                      aria-selected="true"
+                      focusgroupstart
+                      data-topo-host="mac"
+                    >
+                      macOS 本机（含远程 Forgejo）
+                    </button>
+                    <button
+                      type="button"
+                      class="tab-btn"
+                      role="tab"
+                      id="topo-tab-fedora"
+                      aria-selected="false"
+                      data-topo-host="fedora"
+                    >
+                      Fedora（dev-platform）
+                    </button>
+                  </div>
+                  <div class="tabpanel" role="tabpanel" id="topo-panel-mac" aria-labelledby="topo-tab-mac" tabindex="0">
+                    <div class="tabpanel-body">
+                      <div class="code-card">
+                        <div class="code-head">
+                          <span>macOS 命令</span>
+                          <span class="copy-wrap">
+                            <button type="button" class="copy-button" command="--copy" commandfor="tdCmdMac" aria-label="复制 macOS 命令">
+                              <span class="copy-icon" aria-hidden="true"></span>
+                              <span>复制</span>
+                            </button>
+                            <span class="copy-tip" role="status"></span>
+                          </span>
+                        </div>
+                        <pre><code id="tdCmdMac"></code></pre>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tabpanel" role="tabpanel" id="topo-panel-fedora" aria-labelledby="topo-tab-fedora" hidden="until-found">
+                    <div class="tabpanel-body">
+                      <div class="code-card">
+                        <div class="code-head">
+                          <span>Fedora 命令</span>
+                          <span class="copy-wrap">
+                            <button type="button" class="copy-button" command="--copy" commandfor="tdCmdFedora" aria-label="复制 Fedora 命令">
+                              <span class="copy-icon" aria-hidden="true"></span>
+                              <span>复制</span>
+                            </button>
+                            <span class="copy-tip" role="status"></span>
+                          </span>
+                        </div>
+                        <pre><code id="tdCmdFedora"></code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- Section 2 -->
+          <h2 id="toolbox">2. 双机已落地底座与 4 大 Skill 分工（告别工具打架）</h2>
+          <p>
+            你当前在 <strong>macOS</strong> 与 <strong>Fedora（<code>10.144.144.2</code>）</strong> 两台机器上已经配齐了对称的底层工具链，并且 Mac 已通过 SSH <code>ProxyJump fedora</code> 直连 Fedora Forgejo（同名 <code>forgejo-local</code>，Token 不落本机）。
+          </p>
+
+          <div tabindex="0" role="region" aria-labelledby="cap-env-matrix" class="table-wrapper">
+            <table>
+              <caption id="cap-env-matrix">双机基础设施对照表（已验证全部就绪）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">能力层</th>
+                  <th scope="col">macOS 本机（Antigravity App + CLI）</th>
+                  <th scope="col">Fedora（agy CLI 1.6.1 + dev-platform）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>jj</code> 与 Git 底座</th>
+                  <td data-label="macOS 本机"><code>jj 0.48.0</code>（<code>~/.local/bin/jj</code>），显式绑定 <code>/usr/bin/git</code>（2.50.1），默认 colocated</td>
+                  <td data-label="Fedora"><code>jj 0.48.0</code>（<code>/home/frank/.local/bin/jj</code>），同构建版本</td>
+                </tr>
+                <tr>
+                  <th scope="row">远程 Forgejo 互联</th>
+                  <td data-label="macOS 本机"><code>~/.ssh/config</code> 配 <code>forgejo-local</code>（<code>ProxyJump fedora</code>）与 <code>forgejo-ts</code> 备用；远程 <code>devflow-pr</code> 零落盘 Token</td>
+                  <td data-label="Fedora">本地 <code>127.0.0.1:12222</code>（SSH）与 <code>13000</code>（HTTP），<code>devflow-pr</code> / <code>devflow-merge</code> / <code>devflow-init</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">权威平台与脚手架</th>
+                  <td data-label="macOS 本机"><code>~/.dev-platform/</code>：<code>devflow-verify-init</code>、<code>jj-parallel-helper</code>、<code>devflow-sync-agents</code>、<code>devflow-push-guard</code></td>
+                  <td data-label="Fedora"><code>/mnt/data/dev-platform/</code>：同套脚本 + <code>devflow-init --with-harness</code> + <code>harness-verify</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">并行工作区默认路径</th>
+                  <td data-label="macOS 本机"><code>../.jj-workspaces/&lt;repo&gt;-ws-&lt;task&gt;</code>（或 <code>/swarm</code> <code>workspace:"share"</code>）</td>
+                  <td data-label="Fedora"><code>$TMPDIR/&lt;repo&gt;-ws-&lt;task&gt;</code>（<code>/mnt/data/frank/tmp</code>，遵守 tmpfs 规则）</td>
+                </tr>
+                <tr>
+                  <th scope="row">权限白名单与推送防线</th>
+                  <td data-label="macOS 本机"><code>~/.gemini/antigravity-cli/settings.json</code> + <code>~/.gemini/config/hooks.json</code>（<code>devflow-push-guard --mode mac</code>）</td>
+                  <td data-label="Fedora"><code>~/.gemini/antigravity-cli/settings.json</code> + <code>~/.gemini/config/hooks.json</code>（<code>--mode fedora</code>，额外封禁未授权 <code>origin</code>）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>4 个核心 Skill 怎么配合，才不会重复或混淆？</h3>
+          <p>
+            两次升级后，你拥有 4 个互补的 Skill。记住它们各自的「唯一主责」，按顺序接力即可：
+          </p>
+
+          <div tabindex="0" role="region" aria-labelledby="cap-skill-roles" class="table-wrapper">
+            <table>
+              <caption id="cap-skill-roles">4 大核心 Skill 职责边界与触发时机</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Skill / 斜杠命令</th>
+                  <th scope="col">归属阶段</th>
+                  <th scope="col">唯一主责（何时叫它）</th>
+                  <th scope="col">标志性产物 / 脚本</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>/contract-split</code></th>
+                  <td data-label="归属阶段">Phase 0.2 拆解规划</td>
+                  <td data-label="唯一主责">把 <code>/plan + /grill-me</code> 对齐的需求拆成 4 段式契约与并行方案，并<strong>强制跑数学校验</strong>证明零文件重叠</td>
+                  <td data-label="标志性产物"><code>validate_ownership.py</code>（PASS 门禁）+ 4 段式 Artifact + <code>TASK_SPEC</code> / <code>/swarm</code> Brief</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>/splitting-contracts</code></th>
+                  <td data-label="归属阶段">Phase 0.3 契约落库</td>
+                  <td data-label="唯一主责">把 Phase 0 契约代码、严格 TS 类型、Mock 数据与 <code>docs/CONTRACT_OWNERSHIP.md</code> 真正落盘并锁基线</td>
+                  <td data-label="标志性产物"><code>docs/CONTRACT_OWNERSHIP.md</code> + <code>./scripts/verify.sh --full</code> 绿灯 + 基线书签</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>/orchestrating-jj-swarm</code></th>
+                  <td data-label="归属阶段">Phase 1 &amp; Phase 2 执行</td>
+                  <td data-label="唯一主责">创建/管理隔离 <code>jj workspace</code>、盯 <code>verify.sh</code> 3 次熔断闭环、执行 Octopus Merge 与清理工作区</td>
+                  <td data-label="标志性产物"><code>jj-parallel-helper</code>（<code>spawn</code> / <code>merge</code> / <code>cleanup</code>）+ <code>subagent-brief-template.md</code></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>jj-forgejo-flow</code></th>
+                  <td data-label="归属阶段">日常 &amp; 交付收口</td>
+                  <td data-label="唯一主责">单点开发、<code>jj undo</code> 回滚、<code>jj squash -u</code>、克隆远程 Fedora Forgejo 仓库、推 <code>ai/&lt;slug&gt;</code> 与 <code>devflow-pr</code></td>
+                  <td data-label="标志性产物"><code>forgejo-local</code> / <code>forgejo-ts</code> 速查 + <code>devflow-pr</code>（含 Fedora <code>/goal</code> 自动合入规则）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Section 3 -->
+          <h2 id="routing">3. 开工 10 秒选路线：不是所有需求都要开多 Agent</h2>
+          <p>
+            真正的提速是<strong>按任务复杂度精准选路</strong>：小改动硬拆并行只会多花契约时间，大需求硬串行则会把上下文拖垮。开工前花 10 秒对照下表：
+          </p>
+
+          <div tabindex="0" role="region" aria-labelledby="cap-routes" class="table-wrapper">
+            <table>
+              <caption id="cap-routes">开工 10 秒路由决策表</caption>
+              <thead>
+                <tr>
+                  <th scope="col">路线</th>
+                  <th scope="col">适用特征</th>
+                  <th scope="col">推荐编排与模型档位</th>
+                  <th scope="col">核心路径</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">路线 A · 轻量单点流</th>
+                  <td data-label="适用特征">1~3 个文件、单一技术栈、30 分钟内可完结的修复或小功能</td>
+                  <td data-label="推荐编排">单 Agent · Carbon / Neon Medium</td>
+                  <td data-label="核心路径"><code>jj new main</code> → 改代码 → <code>./scripts/verify.sh</code> → <code>jj squash -u</code> → <code>ai/&lt;slug&gt;</code> → <code>devflow-pr</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">路线 B · 三层多 Agent 加速流（主力）</th>
+                  <td data-label="适用特征">跨前后端 / API / Worker / 数据库、可切出 2~5 个无文件交集模块的新功能或重构</td>
+                  <td data-label="推荐编排">Phase 0 用 <strong>Neon High/XHigh</strong>；Phase 1 用 <strong>/swarm</strong> 或多会话并行（Carbon / Orchestrator）</td>
+                  <td data-label="核心路径">Prep → <code>/plan /grill-me</code> → <code>/contract-split</code> → 锁 Phase 0 → 并行施工+<code>verify.sh</code> → Octopus Merge → <code>devflow-pr</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">路线 C · 夜间 <code>/goal</code> 无人值守流（Fedora）</th>
+                  <td data-label="适用特征">Phase 0 已人工拍板、CI/Harness 完善、希望夜间自动跑通并合并入主干的研发任务</td>
+                  <td data-label="推荐编排">Fedora <code>agy</code> CLI + <code>/goal</code>（受隔离 CI 门禁约束）</td>
+                  <td data-label="核心路径"><code>jj squash -u</code> → <code>harness-verify</code> → 推 <code>forgejo</code> → <code>devflow-pr</code> → <code>devflow-merge --goal-mode</code>（生产 CVM 仍禁自动发布）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Section 4 -->
+          <h2 id="seven-steps">4. 完整 7 步加速流程 + 每一步应该如何和 AI 交流</h2>
+          <p>
+            下面按真实开发时间线给出每一步的<strong>人机分工、可直接复制的对话原话、沟通心法与退出门禁</strong>。只要严格按「每步卡死退出门禁再进下一步」，就能把返工率压到接近零。
+          </p>
+
+          <!-- STEP 0 -->
+          <section class="step-card" id="step-0">
+            <div class="step-top">
+              <div class="step-badges">
+                <span class="pill-tag">Step 0 · Prep</span>
+                <span class="pill-tag indigo">一次性 · 约 1 分钟</span>
+              </div>
+              <span class="band-meta">单 Agent · 任意模型</span>
+            </div>
+            <h3>仓库接入：确保 colocated <code>jj</code> + <code>scripts/verify.sh</code> + <code>forgejo</code> 就绪</h3>
+            <div class="step-two-col">
+              <div class="mini-box">
+                <div class="mini-box-title">你要做什么</div>
+                <ul>
+                  <li>在 macOS 从 Fedora Forgejo 克隆目标项目，或在已有仓库根目录打开 Antigravity。</li>
+                  <li>确认仓库已有 <code>.jj/</code>、可执行的 <code>scripts/verify.sh</code> 与 <code>forgejo</code> remote。</li>
+                </ul>
+              </div>
+              <div class="mini-box">
+                <div class="mini-box-title">AI 会做什么</div>
+                <ul>
+                  <li>检查 <code>jj status</code>、<code>jj git remote list</code> 与 <code>scripts/verify.sh</code>。</li>
+                  <li>缺少验证脚本时自动跑 <code>devflow-verify-init . --with-agents-snippet</code> 补齐，绝不提前改业务代码。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="code-card prompt-card">
+              <div class="code-head">
+                <span>💬 Step 0 · 和 AI 交流原话（直接复制）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-0" aria-label="复制 Step 0 对话模板">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="prompt-step-0">请先做仓库开工体检，暂时不要写任何业务代码：
+1. 检查当前仓库是否已启用 colocated jj、是否连上 forgejo remote（执行 jj git remote list），以及是否存在可执行的 ./scripts/verify.sh；
+2. 如果缺少 ./scripts/verify.sh，请运行 devflow-verify-init . --with-agents-snippet 初始化；
+3. 跑一次 ./scripts/verify.sh --full 确认当前基线是绿的，然后汇报仓库技术栈和目录结构。</code></pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>⌨️ 人工快速克隆/接入命令（可选）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="cmd-step-0" aria-label="复制 Step 0 终端命令">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="cmd-step-0"># macOS 从 Fedora Forgejo 克隆（走 ProxyJump fedora，与 Fedora remote 完全一致）
+jj git clone --remote forgejo git@forgejo-local:frank/&lt;repo&gt;.git
+cd &lt;repo&gt; &amp;&amp; devflow-verify-init . --with-agents-snippet
+
+# Fedora 新项目一键接入（含 Forgejo 保护分支 + harness + verify.sh）
+devflow-init /path/to/&lt;repo&gt; --with-harness</code></pre>
+            </div>
+
+            <div class="done-gate">
+              <strong>EXIT GATE</strong>
+              <span><code>jj status</code> 干净 + <code>./scripts/verify.sh --full</code> 返回 <code>VERIFY_PASSED</code>。</span>
+            </div>
+          </section>
+
+          <!-- STEP 1 -->
+          <section class="step-card" id="step-1">
+            <div class="step-top">
+              <div class="step-badges">
+                <span class="pill-tag">Step 1 · Phase 0.1</span>
+                <span class="pill-tag indigo">串行 · 3–8 分钟</span>
+              </div>
+              <span class="band-meta">人 + 主 Agent · Neon High / XHigh</span>
+            </div>
+            <h3>需求对齐与深度烤问：用 <code>/plan /grill-me</code> 把决策全前置</h3>
+            <p>
+              多 Agent 最大的返工成本来自「做到一半才发现需求没想清」。在 CLI 里直接按 <code>F5</code>/<code>F6</code> 语音口述需求，再用 <code>/plan /grill-me</code> 让 AI 像资深架构师一样逐题逼问你拍板。
+            </p>
+            <div class="step-two-col">
+              <div class="mini-box">
+                <div class="mini-box-title">交流心法（怎么说最准）</div>
+                <ul>
+                  <li><strong>讲清 4 要素</strong>：目标场景、涉及模块（如 DB / API / 前端 / Worker）、明确不做范围（Non-goals）、硬约束（性能/鉴权/兼容）。</li>
+                  <li><strong>显式要求「逐题追问、先不写代码」</strong>：让 AI 先勘察代码库再提问，回答选项时顺带补一句边界条件。</li>
+                </ul>
+              </div>
+              <div class="mini-box">
+                <div class="mini-box-title">本步绝不做的事</div>
+                <ul>
+                  <li>不要在需求还没定稿时就让 AI 顺手改代码。</li>
+                  <li>不要跳着回答「你看着办」——核心字段、状态流转、权限边界必须由你拍板。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="code-card prompt-card">
+              <div class="code-head">
+                <span>💬 Step 1 · 和 AI 交流原话（直接复制）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-1" aria-label="复制 Step 1 对话模板">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="prompt-step-1">/plan /grill-me 我要在这个项目里新增【一句话描述核心功能，例如：订单导出与异步通知中心】。
+
+背景与目标：
+- 核心用户流程：【例如：用户在控制台筛选订单 -> 点击导出 -> 后端异步生成 CSV -> 完成后前端轮询/通知下载】
+- 涉及模块：【例如：数据库迁移、后端 API、异步 Worker、前端页面】
+- 明确不做（Non-goals）：【例如：本期不做定时订阅导出、不改现有鉴权体系】
+
+请你先阅读现有代码库，凡是代码里能查到的细节直接查代码，不要问我；
+对于真正需要我拍板的架构、数据结构、接口契约和边界异常，请每次只问 1 个问题（附推荐选项），直到我们完全对齐后再产出实施计划。现在不要修改任何代码。</code></pre>
+            </div>
+
+            <div class="done-gate">
+              <strong>EXIT GATE</strong>
+              <span><code>/grill-me</code> 全部决策收口，主 Agent 产出清晰方案且核心接口/边界零歧义。</span>
+            </div>
+          </section>
+
+          <!-- STEP 2 -->
+          <section class="step-card" id="step-2">
+            <div class="step-top">
+              <div class="step-badges">
+                <span class="pill-tag">Step 2 · Phase 0.2</span>
+                <span class="pill-tag indigo">串行 · 2–5 分钟</span>
+              </div>
+              <span class="band-meta">人 + 主 Agent · /contract-split</span>
+            </div>
+            <h3>契约拆解与确定性互斥校验：一键运行 <code>/contract-split</code></h3>
+            <p>
+              需求聊透后，在<strong>同一个对话</strong>里直接敲 <code>/contract-split</code>。AI 会自动探测当前仓库模式（<code>jj-forgejo</code> / <code>jj-local</code> / <code>git-worktree</code>）、调用 <code>validate_ownership.py</code> 进行<strong>数学级零重叠校验</strong>（拦截父子目录嵌套、Glob 冲突、锁文件越权与契约只读越权），并输出标准 4 段式 Artifact。
+            </p>
+            <div class="step-two-col">
+              <div class="mini-box">
+                <div class="mini-box-title">你重点审阅哪 3 件事</div>
+                <ul>
+                  <li><strong>契约完整性</strong>：API 请求/响应字段、错误码、DB 索引是否覆盖所有边界，前端类型是否<strong>零 <code>any</code></strong>。</li>
+                  <li><strong>冻结清单</strong>：需要新增的 npm/uv/cargo 依赖、全局路由入口空壳是否都已提前放进 Phase 0。</li>
+                  <li><strong>互斥校验结果</strong>：确认 <code>validate_ownership.py</code> 返回退出码 <code>0 (PASS)</code>，且拆出的模块数在 2~4 个最合适。</li>
+                </ul>
+              </div>
+              <div class="mini-box">
+                <div class="mini-box-title">何时追改拆解方案</div>
+                <ul>
+                  <li>如果两个模块都要改同一个公用 util 或全局路由，立刻让 AI 把该公共文件提炼进 Phase 0 空壳，或重新划分文件边界。</li>
+                  <li>确认每个并行模块都有<strong>不依赖其他模块就能跑通的独立验收命令</strong>。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="code-card prompt-card">
+              <div class="code-head">
+                <span>💬 Step 2 · 和 AI 交流原话（直接复制）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-2" aria-label="复制 Step 2 对话模板">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="prompt-step-2">/contract-split 基于刚才已经对齐的方案，请拆解为“Phase 0 契约底座 + 2~4 个文件所有权绝对互斥的并行模块”：
+1. 必须先执行 Step 0 预检并运行 validate_ownership.py 拿到 PASS（退出码 0），绝不留任何目录嵌套或锁文件冲突；
+2. 把所有共享 DB 迁移、后端 Schema、前端严格 TS 类型（严禁 any）、Mock 开关/样本数据、新增依赖与公共路由占位全部收进 Phase 0；
+3. 为每个并行子任务同时生成完整 TASK_SPEC 和可直接喂给 /swarm 的精简 Worker Brief；
+4. 先输出 Artifact 给我审阅，未获我确认前先不要落盘提交。</code></pre>
+            </div>
+
+            <div class="done-gate">
+              <strong>EXIT GATE</strong>
+              <span><code>validate_ownership.py</code> 返回 <code>PASS</code>，你审阅并批准 4 段式契约拆解 Artifact。</span>
+            </div>
+          </section>
+
+          <!-- STEP 3 -->
+          <section class="step-card" id="step-3">
+            <div class="step-top">
+              <div class="step-badges">
+                <span class="pill-tag">Step 3 · Phase 0.3</span>
+                <span class="pill-tag indigo">串行 · 2–5 分钟</span>
+              </div>
+              <span class="band-meta">人 + 主 Agent · /splitting-contracts</span>
+            </div>
+            <h3>Phase 0 契约底座落地、全量验证与基线锁定</h3>
+            <p>
+              这一步的核心纪律是<strong>「只写契约与占位，绝不提前写业务逻辑」</strong>。让主 Agent 一次性把契约层写完、安装好依赖、保存 <code>docs/CONTRACT_OWNERSHIP.md</code>、跑通 <code>./scripts/verify.sh --full</code> 并打好基线书签（如 <code>contract/&lt;slug&gt;</code> 或 <code>ai/&lt;epic&gt;-phase0</code>）。
+            </p>
+
+            <div class="code-card prompt-card">
+              <div class="code-head">
+                <span>💬 Step 3 · 和 AI 交流原话（直接复制）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-3" aria-label="复制 Step 3 对话模板">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="prompt-step-3">Phase 0 拆解方案我已确认，请按 /splitting-contracts 纪律开始落地 Phase 0（严格串行）：
+1. 只实现 Phase 0 契约层（DB 迁移、后端 Schema、前端严格 TS 类型与 Mock 开关、依赖安装、路由空壳占位）并将领地表落盘到 docs/CONTRACT_OWNERSHIP.md；
+2. 严禁在本步提前编写 Phase 1 的具体业务实现；
+3. 运行 ./scripts/verify.sh --full 直到退出码为 0（VERIFY_PASSED）；
+4. 执行 jj squash -u（如有试错）、jj describe -m "feat(contract): lock &lt;slug&gt; schemas, types, and mocks"，并打基线书签 jj bookmark set contract/&lt;slug&gt; -r @；
+5. 严禁 push，完成后回报文件清单、校验结果与基线 revision ID，等我指令再开并行。</code></pre>
+            </div>
+
+            <div class="done-gate">
+              <strong>EXIT GATE</strong>
+              <span><code>./scripts/verify.sh --full</code> 全绿 + <code>docs/CONTRACT_OWNERSHIP.md</code> 已落盘 + 本地基线书签 <code>contract/&lt;slug&gt;</code>（或已合入 <code>main</code>）就绪。</span>
+            </div>
+          </section>
+
+          <!-- STEP 4 -->
+          <section class="step-card" id="step-4">
+            <div class="step-top">
+              <div class="step-badges">
+                <span class="pill-tag amber">Step 4 · Phase 1</span>
+                <span class="pill-tag indigo">并行 · 5–20 分钟</span>
+              </div>
+              <span class="band-meta">多 Agent 并行 · Carbon / Orchestrator</span>
+            </div>
+            <h3>多 Agent 隔离并行施工：两种起飞姿势（任选其一）</h3>
+            <p>
+              Phase 0 锁定后，真正的多倍加速开始！你可以在<strong>单窗口原生 <code>/swarm</code></strong> 与<strong>多终端 <code>jj-parallel-helper</code> 混编</strong>之间自由选择：
+            </p>
+
+            <div class="tabs-box">
+              <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="选择 Phase 1 并行启动方式">
+                <button
+                  type="button"
+                  class="tab-btn"
+                  role="tab"
+                  id="p1-tab-swarm"
+                  aria-selected="true"
+                  focusgroupstart
+                  data-group="p1mode"
+                  data-panel="p1-panel-swarm"
+                >
+                  姿势 A · Antigravity 原生 /swarm（推荐首选）
+                </button>
+                <button
+                  type="button"
+                  class="tab-btn"
+                  role="tab"
+                  id="p1-tab-jjws"
+                  aria-selected="false"
+                  data-group="p1mode"
+                  data-panel="p1-panel-jjws"
+                >
+                  姿势 B · jj-parallel-helper 多工作区（跨 App/CLI/Claude/Codex 混编）
+                </button>
+              </div>
+
+              <div class="tabpanel" role="tabpanel" id="p1-panel-swarm" aria-labelledby="p1-tab-swarm" tabindex="0">
+                <div class="tabpanel-body">
+                  <p>
+                    最省心的单窗口并行方式：协调者为每个 Worker 分配 <code>workspace: "share"</code> 独立工作副本，各 Worker 只看自己的 Brief、在各自副本里跑 <code>./scripts/verify.sh</code>；CLI 下按 <code>Alt + S</code> 随时查看实时 Swarm 看板。
+                  </p>
+                  <div class="code-card prompt-card">
+                    <div class="code-head">
+                      <span>💬 Step 4A · 启动 /swarm 总控口令（直接复制）</span>
+                      <span class="copy-wrap">
+                        <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-4a" aria-label="复制 Swarm 启动口令">
+                          <span class="copy-icon" aria-hidden="true"></span>
+                          <span>复制</span>
+                        </button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                    <pre><code id="prompt-step-4a">/swarm 基于已锁定的基线 contract/&lt;slug&gt; 和 docs/CONTRACT_OWNERSHIP.md，请启动并行 Worker 分别实现以下模块（每个 Worker 使用 workspace: "share" 独立副本）：
+- api：仅允许修改【backend/api/orders/、backend/tests/orders/】
+- ui：仅允许修改【frontend/src/features/orders/】，开发期启用 Phase 0 的 USE_MOCK 开关
+- worker：仅允许修改【backend/workers/export/、backend/tests/workers/】
+
+请把以下铁律原样写入每个 Worker 的 brief：
+1. Phase 0 契约文件与依赖锁文件严格只读；如发现契约缺口，严禁私改，立即停手并首行回报 CONTRACT_BLOCKED + 缺口说明；
+2. 每次改动后必须执行 ./scripts/verify.sh 直到退出码 0（VERIFY_PASSED），严禁未验证直接报完成；
+3. 同一根因错误连续修复 3 次仍失败，立刻停止试错并回报 VERIFY_BLOCKED（附复现命令与 3 次尝试摘要）；
+4. 验证全绿后执行 jj describe -m "feat(&lt;scope&gt;): &lt;summary&gt;" 与 jj bookmark set feat/&lt;scope&gt; -r @；
+5. 严禁任何 Worker 执行 jj git push 或 git push。全部汇报后再等我进入 Phase 2 合并。</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tabpanel" role="tabpanel" id="p1-panel-jjws" aria-labelledby="p1-tab-jjws" hidden="until-found">
+                <div class="tabpanel-body">
+                  <p>
+                    适合想同时开 3 个终端（例如一个 <code>agy</code> CLI、一个 Antigravity App 窗口、一个 Claude Code / Codex）各自狂飙的场景。先用 <code>jj-parallel-helper spawn</code> 秒级切出物理隔离目录：
+                  </p>
+                  <div class="code-card">
+                    <div class="code-head">
+                      <span>⌨️ 终端批量切出隔离工作区</span>
+                      <span class="copy-wrap">
+                        <button type="button" class="copy-button" command="--copy" commandfor="cmd-step-4b" aria-label="复制工作区创建命令">
+                          <span class="copy-icon" aria-hidden="true"></span>
+                          <span>复制</span>
+                        </button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                    <pre><code id="cmd-step-4b"># Mac 自动落入 ../.jj-workspaces/&lt;repo&gt;-ws-&lt;task&gt;
+# Fedora 自动落入 $TMPDIR/&lt;repo&gt;-ws-&lt;task&gt;
+jj-parallel-helper spawn contract/&lt;slug&gt; api
+jj-parallel-helper spawn contract/&lt;slug&gt; ui
+jj-parallel-helper spawn contract/&lt;slug&gt; worker
+jj-parallel-helper status</code></pre>
+                  </div>
+                  <div class="code-card prompt-card">
+                    <div class="code-head">
+                      <span>💬 Step 4B · 发给单个独立工作区 Agent 的标准口令（直接复制）</span>
+                      <span class="copy-wrap">
+                        <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-4b" aria-label="复制单工作区子任务口令">
+                          <span class="copy-icon" aria-hidden="true"></span>
+                          <span>复制</span>
+                        </button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                    <pre><code id="prompt-step-4b">你现在负责 Phase 1 并行子任务【&lt;task-id，例如 api&gt;】，当前工作目录已是独立 jj workspace。请严格按以下契约执行：
+
+1. 任务目标与验收标准：
+   【粘贴 Step 2 生成的对应 TASK_SPEC】
+2. 允许修改的独占路径（白名单）：【仅限本模块目录】
+3. 只读契约与红线（严禁修改）：docs/CONTRACT_OWNERSHIP.md 中列出的所有 Phase 0 契约、package.json / pyproject.toml / uv.lock 及其他模块目录。
+4. 自动验证与熔断闭环：
+   - 改完后必须运行 ./scripts/verify.sh 直到退出码为 0（VERIFY_PASSED）；
+   - 同一根因连修 3 次失败 → 立即停手输出 VERIFY_BLOCKED（贴最小复现与 3 次尝试）；
+   - 发现 Phase 0 契约缺失/矛盾 → 严禁私改契约，立即停手输出 CONTRACT_BLOCKED 与建议 diff。
+5. 交付动作（严禁 push）：
+   验证全绿后仅执行：
+   jj squash -u（如有多次试错）
+   jj describe -m "feat(&lt;scope&gt;): &lt;concise summary&gt;"
+   jj bookmark set feat/&lt;scope&gt; -r @
+   严禁执行 jj git push 或 git push。</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout">
+              <div class="callout-title">💡 Phase 1 黄金心法：放手不管，只看红绿灯</div>
+              在 <code>settings.json</code> 白名单和 <code>devflow-push-guard</code> 硬防线加持下，子 Agent 跑 <code>./scripts/verify.sh</code> 和本地 <code>jj</code> 命令全程零弹窗打断，也绝对无法误推远端。你在 Phase 1 只需要做别的思考或喝杯咖啡，等全部 Worker 报回 <code>VERIFY_PASSED</code> 或 <code>BLOCKED</code> 再介入。
+            </div>
+
+            <div class="done-gate">
+              <strong>EXIT GATE</strong>
+              <span>所有并行 Worker 均返回 <code>VERIFY_PASSED</code> 且已在各自工作区打好本地书签（无任何 push）。</span>
+            </div>
+          </section>
+
+          <!-- STEP 5 -->
+          <section class="step-card" id="step-5">
+            <div class="step-top">
+              <div class="step-badges">
+                <span class="pill-tag rose">Step 5 · 熔断救援</span>
+                <span class="pill-tag indigo">按需触发 · 1–3 分钟</span>
+              </div>
+              <span class="band-meta">人 + 主 Agent · Neon High</span>
+            </div>
+            <h3>异常处理：遇到 <code>CONTRACT_BLOCKED</code> / <code>VERIFY_BLOCKED</code> / 改乱了怎么对话？</h3>
+            <p>
+              熔断机制的本质是「把失控空烧变成可控短沟通」。遇到异常时，直接复制下面对应的救援话术，30 秒拉回正轨：
+            </p>
+
+            <div class="code-card prompt-card">
+              <div class="code-head">
+                <span>💬 剧本 A · 子 Agent 报 CONTRACT_BLOCKED（需要修订 Phase 0 契约）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-5a" aria-label="复制契约修订救援口令">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="prompt-step-5a">【发给主工作区的主 Agent】
+子任务【&lt;task-id&gt;】触发 CONTRACT_BLOCKED，报告契约缺口如下：
+【粘贴子 Agent 报告的缺口说明】
+
+请你：
+1. 评估该变更是否确实属于共享契约；若成立，仅更新 Phase 0 契约文件与对应 Mock，跑通 ./scripts/verify.sh --full；
+2. 更新基线书签 contract/&lt;slug&gt;；
+3. 给出各并行 workspace 执行 jj rebase -d contract/&lt;slug&gt; 同步新契约的精确命令（不要改动各子任务的业务实现）。</code></pre>
+            </div>
+
+            <div class="code-card prompt-card">
+              <div class="code-head">
+                <span>💬 剧本 B · 子 Agent 报 VERIFY_BLOCKED（同错连续失败 3 次）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-5b" aria-label="复制三振熔断救援口令">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="prompt-step-5b">先暂停继续试改。请用 10 行以内回答我三个问题：
+1. 失败的精确命令与 VERIFY_FAILED 阶段是什么？
+2. 你前 3 次尝试分别改了什么、为什么每次都没有消除根因？
+3. 给出 2 个不同根因假设和对应的 1 条最小只读验证命令。等我选定方向后再动手修。</code></pre>
+            </div>
+
+            <div class="code-card prompt-card">
+              <div class="code-head">
+                <span>💬 剧本 C · 某个 Agent 改偏/改乱了（利用 jj 时光机 1 秒回滚）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-5c" aria-label="复制 jj 回滚口令">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="prompt-step-5c">这次改动方向偏了，请不要在脏状态上硬修：
+1. 执行 jj op log -n 8 列出最近操作；
+2. 用 jj undo（或 jj op restore &lt;op-id&gt;）直接回退到开始本次实验前的干净状态；
+3. 确认 jj status 干净后，按我下面的新约束重新实现：【写入新约束】。</code></pre>
+            </div>
+          </section>
+
+          <!-- STEP 6 -->
+          <section class="step-card" id="step-6">
+            <div class="step-top">
+              <div class="step-badges">
+                <span class="pill-tag">Step 6 · Phase 2</span>
+                <span class="pill-tag indigo">串行 · 3–8 分钟</span>
+              </div>
+              <span class="band-meta">人 + 主 Agent · /orchestrating-jj-swarm</span>
+            </div>
+            <h3>Octopus Merge、关 Mock 全量联调、清理工作区与受控 PR 交付</h3>
+            <p>
+              所有并行子任务都绿灯后，回到<strong>主仓库目录</strong>执行 Phase 2 收口。因为 Phase 0 锁死了契约且 Phase 1 文件领地绝对互斥，<code>jj new feat/api feat/ui feat/worker</code> 几乎总是<strong>零冲突一秒合流</strong>。
+            </p>
+
+            <div class="code-card prompt-card">
+              <div class="code-head">
+                <span>💬 Step 6 · Phase 2 合流验收与提 PR 口令（直接复制）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="prompt-step-6" aria-label="复制 Phase 2 合流口令">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="prompt-step-6">所有 Phase 1 子任务均已 VERIFY_PASSED。请按 /orchestrating-jj-swarm 流程在主仓库执行 Phase 2 收口：
+1. 执行 Octopus Merge：jj-parallel-helper merge "feat(&lt;slug&gt;): integrate api, ui, and worker" feat/api feat/ui feat/worker，并用 jj status 确认零冲突；
+2. 关闭前端 USE_MOCK 开关，挂载延迟到集成阶段的全局路由/入口（如有）；
+3. 运行 ./scripts/verify.sh --full 直到全栈验证通过，并告诉我如何本地端到端验收；
+4. 清理临时工作区（jj-parallel-helper cleanup api / ui / worker）；
+5. 整理提交并打交付书签 jj bookmark set ai/&lt;slug&gt; -r @，向我展示变更摘要（jj diff --stat），待我确认推送弹窗后再执行 jj git push --remote forgejo -b ai/&lt;slug&gt; 与 devflow-pr。严禁自行合并 PR。</code></pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span>⌨️ 双机一致的 Phase 2 交付命令（macOS 与 Fedora 通用）</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-button" command="--copy" commandfor="cmd-step-6" aria-label="复制 Phase 2 交付命令">
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="cmd-step-6"># 1. 一键合流 + 全量验收
+jj-parallel-helper merge "feat(&lt;slug&gt;): integrate parallel modules" feat/api feat/ui feat/worker
+./scripts/verify.sh --full
+
+# 2. 清理所有临时并行工作区
+jj-parallel-helper cleanup api &amp;&amp; jj-parallel-helper cleanup ui &amp;&amp; jj-parallel-helper cleanup worker
+
+# 3. 推送 ai/&lt;slug&gt; 到 Fedora Forgejo 并开 PR（触发 devflow-push-guard 弹窗，由你点确认）
+jj bookmark set ai/&lt;slug&gt; -r @
+jj git push --remote forgejo -b ai/&lt;slug&gt;
+devflow-pr
+
+# 如需在 Mac 浏览器打开 Fedora Forgejo 点 Merge 验收：
+# ssh -N -L 13000:127.0.0.1:13000 fedora   # 然后访问 http://127.0.0.1:13000</code></pre>
+            </div>
+
+            <div class="done-gate">
+              <strong>EXIT GATE</strong>
+              <span><code>./scripts/verify.sh --full</code> 全绿 + 临时工作区已清理 + Forgejo PR 已打开（由你人工点 Merge 验收并自动同步 GitHub）。</span>
+            </div>
+          </section>
+
+          <!-- Section 5 -->
+          <h2 id="ai-comm-rules">5. 与 AI 沟通的 6 条「防降智 / 提速」黄金法则</h2>
+          <p>
+            同样的工具链，对话方式不同会导致速度和质量差 3~5 倍。对照下表，把模糊聊天升级成高密度工程指令：
+          </p>
+
+          <div tabindex="0" role="region" aria-labelledby="cap-comm-rules" class="table-wrapper">
+            <table>
+              <caption id="cap-comm-rules">低效问法 vs 高效工程指令对照表</caption>
+              <thead>
+                <tr>
+                  <th scope="col">维度</th>
+                  <th scope="col">低效问法 ❌（容易返工/空烧）</th>
+                  <th scope="col">高效工程指令 ✅（快、准、稳）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">1. 需求入口</th>
+                  <td data-label="低效问法">“帮我加个导出中心，前后端一起做了吧”</td>
+                  <td data-label="高效指令">先敲 <code>/plan /grill-me</code>，明说「能查代码自己查，需拍板的逐题问我，先不写代码」</td>
+                </tr>
+                <tr>
+                  <th scope="row">2. 阶段边界</th>
+                  <td data-label="低效问法">“好，你开始写吧”（AI 顺手把契约和业务全揉进一个大改）</td>
+                  <td data-label="高效指令">显式锁门禁：「本步<strong>只落 Phase 0 契约与依赖</strong>，严禁提前写业务，<code>--full</code> 绿灯后停下等我」</td>
+                </tr>
+                <tr>
+                  <th scope="row">3. 验收标准</th>
+                  <td data-label="低效问法">“改完了吗？仔细检查一下有没有 bug”</td>
+                  <td data-label="高效指令">用机器结果替代嘴上确认：「必须跑 <code>./scripts/verify.sh</code> 看到 <code>VERIFY_PASSED</code> 才算完成」</td>
+                </tr>
+                <tr>
+                  <th scope="row">4. 报错沟通</th>
+                  <td data-label="低效问法">“还是报错，你再修修”（容易陷入改 A 坏 B 的死循环）</td>
+                  <td data-label="高效指令">强制 3 次熔断：「同错连修 3 次失败立刻停手报 <code>VERIFY_BLOCKED</code>，给我 2 个根因假设和最小验证命令」</td>
+                </tr>
+                <tr>
+                  <th scope="row">5. 上下文卫生</th>
+                  <td data-label="低效问法">在一个已经聊了 80 轮的长对话里直接开 Phase 1 编码</td>
+                  <td data-label="高效指令">Phase 0 定稿后用 <code>/compact</code> 瘦身，或新开干净 Worker 会话——<strong>只喂 <code>TASK_SPEC</code> + 契约路径</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row">6. 模型与档位</th>
+                  <td data-label="低效问法">所有小改和批量任务全开最高思考档位慢慢等</td>
+                  <td data-label="高效指令"><strong>Phase 0 架构/排障</strong>用 Neon High/XHigh；<strong>Phase 1 并行实现</strong>用 Carbon / Orchestrator；简单格式批处理用 Hydrogen</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Section 6 -->
+          <h2 id="safety-guards">6. 四层安全护栏与 10 秒健康自检</h2>
+          <p>
+            你之所以敢在 Phase 1 放心开 <code>agentMode: "auto"</code> 与 App <code>Turbo</code> 放手并行，是因为四层防线已经从软件习惯到硬拦截全部闭合：
+          </p>
+          <ul>
+            <li><strong>第 1 层 · 全局策略纪律（软规范）</strong>：双机 <code>~/.gemini/AGENTS.md</code>（经 <code>devflow-sync-agents</code> 同步至 Claude Code / Codex / Fedora 全量 7 个 Agent）声明三层闭环、3 次熔断与禁推规则。</li>
+            <li><strong>第 2 层 · CLI 权限白名单（免打断）</strong>：双机 <code>~/.gemini/antigravity-cli/settings.json</code> 放行 <code>./scripts/verify.sh</code>、<code>harness-verify</code> 与全部本地 <code>jj</code> 命令；优先级恒为 <code>Deny &gt; Ask &gt; Allow</code>。</li>
+            <li><strong>第 3 层 · 跨端 <code>PreToolUse</code> 硬防线（兜底拦截）</strong>：双机 <code>~/.gemini/config/hooks.json</code> 挂载词法级解析脚本 <code>devflow-push-guard</code>，无论在 App（<code>Turbo</code>/<code>EAGER</code>）还是 CLI，直推 <code>main</code>/<code>master</code>、<code>--force</code>/<code>-f</code>、<code>--all</code> 及 Fedora 未授权 <code>origin</code> 均被<strong>硬 <code>deny</code></strong>，其余合法推送强制弹 <code>ask</code>。</li>
+            <li><strong>第 4 层 · 确定性代码门禁（防漂移）</strong>：拆解前 <code>validate_ownership.py</code> 校验零文件交集；编码期 <code>scripts/verify.sh</code> 自动拦截 <code>jj</code> 冲突标记与 TypeScript <code>any</code> 红线，并联动 Fedora <code>harness-verify</code> 刷新 HMAC 验签。</li>
+          </ul>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span>🩺 双机 10 秒全链路自检命令</span>
+              <span class="copy-wrap">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-health" aria-label="复制健康自检命令">
+                  <span class="copy-icon" aria-hidden="true"></span>
+                  <span>复制</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+            <pre><code id="cmd-health"># macOS 本机一键检查（jj 版本 + 远程 Forgejo SSH &amp; API + 校验脚本 + 推送防线）
+jj --version &amp;&amp; devflow-pr --check
+python3 ~/.gemini/config/skills/contract-split/scripts/validate_ownership.py --help | head -n 5
+python3 -m json.tool ~/.gemini/config/hooks.json &gt;/dev/null &amp;&amp; echo "hooks.json OK"
+
+# 在 agy CLI 交互界面中验证：
+# /skills reload    -> /skills list（应见 contract-split / splitting-contracts / orchestrating-jj-swarm / jj-forgejo-flow）
+# /hooks            -> 确认 devflow-push-guard 已启用
+# /permissions      -> 确认 Global 范围的 allow / ask / deny 规则生效</code></pre>
+          </div>
+
+          <!-- Section 7 -->
+          <h2 id="troubleshooting">7. 实测踩坑与排障 FAQ</h2>
+
+          <section class="accordion" id="faq-accordion" aria-labelledby="troubleshooting">
+            <div class="accordion-head">
+              <span class="topology-hint">以下均来自双机真实压测排坑沉淀，按需展开查阅</span>
+              <button
+                type="button"
+                class="toggle-all-btn"
+                commandfor="faq-accordion"
+                command="--toggle-all"
+                aria-expanded="false"
+              >
+                <span class="label-expand">全部展开</span>
+                <span class="label-collapse">全部收起</span>
+              </button>
+            </div>
+
+            <details>
+              <summary>macOS 上运行 jj workspace add 后，执行普通 git 命令报 unknown repository extension: relativeworktrees？</summary>
+              <div class="accordion-body">
+                <p>
+                  这是因为系统 <code>/usr/local/bin/git</code> 是旧版 2.33.0，而 <code>jj 0.48.0</code> 经 <code>~/.config/jj/config.toml</code> 的 <code>executable-path = "/usr/bin/git"</code> 调用的是 Apple Git 2.50.1，创建 worktree 时会启用现代扩展 <code>relativeworktrees</code>。
+                </p>
+                <p>
+                  <strong>解法</strong>：在 <code>jj</code> 仓库内优先使用 <code>jj status</code> / <code>jj diff</code> / <code>jj git remote list</code>；确实需要调用原生 Git 时显式使用 <code>/usr/bin/git</code>（<code>devflow-pr</code> 与 <code>/contract-split</code> 已自动适配，完全不受影响）。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>为什么压平提交必须写 jj squash -u，不能直接跑 jj squash？</summary>
+              <div class="accordion-body">
+                <p>
+                  裸跑 <code>jj squash</code> 在父子提交都有描述时会唤起交互式编辑器（<code>vim</code>/<code>nano</code>），在 Agent 非交互终端里会导致进程一直挂起直到超时。加上 <code>-u</code>（<code>--use-destination-message</code>）即可非交互瞬时完成压平。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>在 macOS 上怎么打开 Fedora Forgejo 网页点 Merge？EasyTier 不通怎么办？</summary>
+              <div class="accordion-body">
+                <p>
+                  Fedora 的 Forgejo 默认只监听本地回环以保证零端口暴露。在 Mac 终端运行 <code>ssh -N -L 13000:127.0.0.1:13000 fedora</code>，然后浏览器访问 <code>http://127.0.0.1:13000</code> 即可。
+                </p>
+                <p>
+                  若 EasyTier <code>fedora</code>（<code>10.144.144.2</code>）暂时离线，可切换到备用 Tailscale 通道：克隆/推送改用 <code>git@forgejo-ts:frank/&lt;repo&gt;.git</code>，开 PR 运行 <code>devflow-pr --ssh-host fedora-ts</code>。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>./scripts/verify.sh 拦截了第三方库类型不得不写 any 的极少数场景怎么放行？</summary>
+              <div class="accordion-body">
+                <p>
+                  默认严格禁止在改动过的 <code>.ts</code>/<code>.tsx</code> 中出现 <code>: any</code>、<code>as any</code> 或 <code>&lt;any&gt;</code>（<code>*.d.ts</code> 与注释已自动排除）。优先用 <code>unknown</code> + 类型守卫或显式接口替代；确属上游 SDK 类型缺陷无法回避时，可单次以 <code>VERIFY_ALLOW_ANY=1 ./scripts/verify.sh</code> 显式豁免并在注释说明原因。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>新安装的 Skill 在 Antigravity App 或 CLI 里敲 / 没弹出补全？</summary>
+              <div class="accordion-body">
+                <p>
+                  <strong>Antigravity App / IDE</strong>：新开一个对话（现有会话不热加载新增全局 Skill），在侧边栏 <strong>Customizations</strong> 中确认可见。
+                  <strong>Antigravity CLI（<code>agy</code>）</strong>：在当前交互窗口直接输入 <code>/skills reload</code>，再用 <code>/skills list</code> 核验即可。
+                </p>
+              </div>
+            </details>
+
+            <details>
+              <summary>为什么合并完 Fedora Forgejo PR 后，GitHub Pages 没有立刻更新？</summary>
+              <div class="accordion-body">
+                <p>
+                  检查两处：① 仓库中是否存在 <code>.forgejo/workflows/sync-main-to-github.yml</code> 且 Forgejo 仓库变量已设置 <code>UPSTREAM_GITHUB_REPO</code>；② Forgejo 账户或仓库的 <strong>Settings → Actions → Secrets</strong> 中是否已配置具备目标 GitHub 仓库写权限的 <code>UPSTREAM_GITHUB_TOKEN</code>（或 <code>JJ</code>）。同步成功后 GitHub Pages 通常在 30~90 秒内自动发布。
+                </p>
+              </div>
+            </details>
+          </section>
+
+          <!-- Section 8 -->
+          <h2 id="cheatsheet">8. 一屏随身速查卡（日常直接照抄）</h2>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span>⚡ Antigravity 多 Agent 三层闭环 · 全程 6 步口令速查</span>
+              <span class="copy-wrap">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-cheatsheet" aria-label="复制全流程速查卡">
+                  <span class="copy-icon" aria-hidden="true"></span>
+                  <span>复制</span>
+                </button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+            <pre><code id="cmd-cheatsheet"># 0) 首次接入仓库
+jj git clone --remote forgejo git@forgejo-local:frank/&lt;repo&gt;.git   # Mac 远程克隆 Fedora Forgejo
+devflow-verify-init . --with-agents-snippet &amp;&amp; ./scripts/verify.sh --full
+
+# 1) Phase 0.1 需求收口（Neon High/XHigh，CLI 可按 F5/F6 语音）
+/plan /grill-me &lt;讲清目标、模块、不做范围；要求先查代码、逐题追问、先不写代码&gt;
+
+# 2) Phase 0.2 契约拆解 + 数学互斥校验（必须过 validate_ownership.py）
+/contract-split
+
+# 3) Phase 0.3 只落契约层与依赖，全绿锁基线
+/splitting-contracts   # 跑 ./scripts/verify.sh --full -&gt; jj bookmark set contract/&lt;slug&gt; -r @
+
+# 4) Phase 1 隔离并行施工（二选一，放手不管，只看 VERIFY_PASSED / BLOCKED）
+/swarm                 # 方式 1：单窗口 workspace:"share" 并行（CLI 按 Alt+S 看看板）
+jj-parallel-helper spawn contract/&lt;slug&gt; api &amp;&amp; jj-parallel-helper spawn contract/&lt;slug&gt; ui   # 方式 2：多终端混编
+
+# 5) Phase 2 一键合流 + 关 Mock 全量验收 + 清理 + 受控 PR
+jj-parallel-helper merge "feat(&lt;slug&gt;): integrate modules" feat/api feat/ui
+./scripts/verify.sh --full
+jj-parallel-helper cleanup api &amp;&amp; jj-parallel-helper cleanup ui
+jj bookmark set ai/&lt;slug&gt; -r @
+jj git push --remote forgejo -b ai/&lt;slug&gt;   # 触发 devflow-push-guard 弹窗 -&gt; 你确认放行
+devflow-pr                                   # 自动打开 Fedora Forgejo PR -&gt; 你点 Merge 验收并同步 GitHub</code></pre>
+          </div>
+
+          <footer class="footer-meta">
+            <span>Antigravity Field Manuals · Multi-Agent Velocity (macOS × Fedora × jj)</span>
+            <span><a href="../../index.html">← 返回指南首页</a></span>
+          </footer>
+        </article>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        /* 1. Mobile TOC Drawer */
+        const tocToggle = document.getElementById('tocToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (tocToggle && sidebar) {
+          tocToggle.addEventListener('click', () => {
+            const open = sidebar.classList.toggle('open');
+            tocToggle.setAttribute('aria-expanded', String(open));
+          });
+          sidebar.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => {
+              sidebar.classList.remove('open');
+              tocToggle.setAttribute('aria-expanded', 'false');
+            });
+          });
+        }
+
+        /* 2. Active TOC Scroll Spy */
+        const tocLinks = Array.from(document.querySelectorAll('#tocNav .toc-link'));
+        const sections = tocLinks
+          .map((link) => document.getElementById(link.dataset.target))
+          .filter(Boolean);
+
+        if ('IntersectionObserver' in window && sections.length) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  const id = entry.target.id;
+                  tocLinks.forEach((l) => l.classList.toggle('active', l.dataset.target === id));
+                }
+              }
+            },
+            { rootMargin: '-18% 0px -70% 0px', threshold: 0 }
+          );
+          sections.forEach((sec) => io.observe(sec));
+        }
+
+        /* 3. Copy Button (Modern Web Guidance: Invoker Commands + CommandEvent fallback + VoiceOver live region) */
+        const copyTimers = new WeakMap();
+        let lastAnnounced = '';
+
+        function legacyCopy(text) {
+          const prevFocus = document.activeElement;
+          const field = Object.assign(document.createElement('textarea'), { value: text });
+          field.setAttribute('readonly', '');
+          field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+          document.body.append(field);
+          field.select();
+          try {
+            return document.execCommand('copy');
+          } finally {
+            field.remove();
+            if (prevFocus && typeof prevFocus.focus === 'function') {
+              prevFocus.focus({ preventScroll: true });
+            }
+          }
+        }
+
+        function reportCopy(button, ok) {
+          const tip = button.nextElementSibling;
+          clearTimeout(copyTimers.get(button));
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          let msg = ok ? '已复制' : '复制失败';
+          if (msg === lastAnnounced) msg += '\u00A0';
+          lastAnnounced = msg;
+
+          if (tip) tip.textContent = '';
+          void button.offsetWidth;
+          button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+          if (tip) requestAnimationFrame(() => (tip.textContent = msg));
+
+          copyTimers.set(
+            button,
+            setTimeout(() => {
+              button.removeAttribute('data-copied');
+              button.removeAttribute('data-failed');
+              if (tip) tip.textContent = '';
+            }, 2000)
+          );
+        }
+
+        async function runCopy(button, target) {
+          const text = target.matches('input, textarea')
+            ? target.value
+            : (target.innerText || target.textContent || '').trim();
+          if (!text) return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+            } else if (!legacyCopy(text)) {
+              throw new Error('fallback copy failed');
+            }
+            reportCopy(button, true);
+          } catch {
+            if (legacyCopy(text)) {
+              reportCopy(button, true);
+            } else {
+              reportCopy(button, false);
+            }
+          }
+        }
+
+        /* Accordion Toggle-All shared handler */
+        function runToggleAll(button, container) {
+          const expand = button.getAttribute('aria-expanded') !== 'true';
+          container.querySelectorAll(':scope > details').forEach((d) => {
+            d.open = expand;
+          });
+          button.setAttribute('aria-expanded', String(expand));
+        }
+
+        if ('CommandEvent' in window) {
+          document.addEventListener(
+            'command',
+            (event) => {
+              if (event.command === '--copy') {
+                runCopy(event.source, event.target);
+              } else if (event.command === '--toggle-all') {
+                runToggleAll(event.source, event.target);
+              }
+            },
+            true
+          );
+        } else {
+          document.addEventListener('click', (event) => {
+            if (event.defaultPrevented) return;
+            const btn = event.target.closest('button[command]');
+            if (!btn) return;
+            const cmd = btn.getAttribute('command');
+            const target = document.getElementById(btn.getAttribute('commandfor') || '');
+            if (!target) return;
+            if (cmd === '--copy') runCopy(btn, target);
+            if (cmd === '--toggle-all') runToggleAll(btn, target);
+          });
+        }
+
+        document.addEventListener(
+          'toggle',
+          (event) => {
+            if (!event.target.matches('.accordion > details')) return;
+            const acc = event.target.parentElement;
+            const btn = acc.querySelector(':scope .toggle-all-btn');
+            if (!btn) return;
+            const items = Array.from(acc.querySelectorAll(':scope > details'));
+            btn.setAttribute('aria-expanded', String(items.every((d) => d.open)));
+          },
+          true
+        );
+
+        /* 4. Accessible Tablists (selection follows focus + keyboard fallback + beforematch) */
+        function activateTab(tab, focusTab = false) {
+          const list = tab.closest('[role="tablist"]');
+          if (!list) return;
+          const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+          const wrapper = list.parentElement;
+          const panels = Array.from(wrapper.querySelectorAll(':scope > [role="tabpanel"]'));
+
+          tabs.forEach((t, idx) => {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', String(selected));
+            t.toggleAttribute('focusgroupstart', selected);
+            t.tabIndex = selected ? 0 : -1;
+            const panel = panels[idx];
+            if (panel) {
+              if (selected) {
+                panel.hidden = false;
+                panel.tabIndex = 0;
+              } else {
+                panel.hidden = 'until-found';
+                panel.removeAttribute('tabindex');
+              }
+            }
+          });
+          if (focusTab) tab.focus();
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+
+        document.querySelectorAll('[role="tablist"]').forEach((list) => {
+          const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+          tabs.forEach((t) => {
+            t.tabIndex = t.getAttribute('aria-selected') === 'true' ? 0 : -1;
+            t.addEventListener('click', () => activateTab(t));
+            t.addEventListener('keydown', (e) => {
+              const i = tabs.indexOf(t);
+              let next = -1;
+              if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+              else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+              else if (e.key === 'Home') next = 0;
+              else if (e.key === 'End') next = tabs.length - 1;
+              if (next !== -1) {
+                e.preventDefault();
+                activateTab(tabs[next], true);
+              }
+            });
+          });
+        });
+
+        document.addEventListener('beforematch', (event) => {
+          const panel = event.target.closest('[role="tabpanel"]');
+          if (!panel) return;
+          const tabId = panel.getAttribute('aria-labelledby');
+          const tab = tabId ? document.getElementById(tabId) : null;
+          if (tab) activateTab(tab);
+        });
+
+        /* 5. Interactive 3-Layer Topology Data */
+        const TOPO_NODES = {
+          prep: {
+            title: 'Step 0 · 仓库体检与脚手架接入',
+            actor: '执行者：人 / 主 Agent（仅首次接入）',
+            actions: [
+              '在 macOS 用 forgejo-local（ProxyJump fedora）克隆或确认已有 colocated jj 仓库。',
+              '运行 devflow-verify-init 生成路径感知 ./scripts/verify.sh 与项目 AGENTS.md 片段。',
+              '先跑通一次 ./scripts/verify.sh --full，确保改造前基线全绿。'
+            ],
+            prompt: '请先做仓库开工体检，不写业务代码：检查 jj、forgejo remote 和 ./scripts/verify.sh，缺脚本则用 devflow-verify-init 初始化，并跑一次 --full 确认基线全绿。',
+            mac: 'jj git clone --remote forgejo git@forgejo-local:frank/<repo>.git\ncd <repo> && devflow-verify-init . --with-agents-snippet\n./scripts/verify.sh --full',
+            fedora: 'devflow-init /path/to/<repo> --with-harness\ncd /path/to/<repo> && ./scripts/verify.sh --full'
+          },
+          'p0-plan': {
+            title: 'Step 1 · 需求对齐与逐题烤问（/plan + /grill-me）',
+            actor: '执行者：人类 + 主 Agent（串行 · 推荐 Neon High/XHigh）',
+            actions: [
+              '说明目标、涉及模块与明确不做范围（Non-goals），可配合 CLI 语音（F5/F6）快速口述。',
+              '让 AI 先自查代码库，仅对需要你拍板的架构与接口边界逐题发问。',
+              '把全部“需要人动脑”的决策一次性收口，此时严禁修改业务代码。'
+            ],
+            prompt: '/plan /grill-me 我要新增【目标功能】；涉及【模块】，不做【Non-goals】。请先查代码，需我拍板的架构与契约边界每次问 1 题（附推荐项），对齐前不要写代码。',
+            mac: '/plan /grill-me <描述功能目标、涉及模块与 Non-goals>',
+            fedora: 'agy  # CLI 中按 F5/F6 语音口述\n/plan /grill-me <描述功能目标、涉及模块与 Non-goals>'
+          },
+          'p0-split': {
+            title: 'Step 2 · 契约拆解与确定性互斥校验（/contract-split）',
+            actor: '执行者：人类 + 主 Agent（串行）',
+            actions: [
+              '自动探测当前仓库模式（jj-forgejo / jj-local / git-worktree）与验证命令优先级。',
+              '调用 validate_ownership.py 确定性校验任务间文件/目录/Glob 零重叠，拦截契约与锁文件越权。',
+              '产出 4 段式 Artifact：Phase 0 清单、并行模块矩阵、TASK_SPEC / Swarm Brief 与集成清单。'
+            ],
+            prompt: '/contract-split 基于已对齐方案拆解为 Phase 0 + 互斥并行模块，必须过 validate_ownership.py 拿到 PASS，同时生成 TASK_SPEC 与 /swarm Brief 给我审阅。',
+            mac: 'python3 ~/.gemini/config/skills/contract-split/scripts/validate_ownership.py --help',
+            fedora: 'python3 ~/.gemini/config/skills/contract-split/scripts/validate_ownership.py --help'
+          },
+          'p0-lock': {
+            title: 'Step 3 · Phase 0 契约落库与基线锁定（/splitting-contracts）',
+            actor: '执行者：人类 + 主 Agent（串行）',
+            actions: [
+              '仅落盘共享 DB 迁移、后端 Schema、前端严格 TS（禁 any）、Mock 开关、新增依赖与路由空壳。',
+              '生成 docs/CONTRACT_OWNERSHIP.md 永久记录独占目录领地与只读契约路径。',
+              '跑通 ./scripts/verify.sh --full 后打基线书签 contract/<slug>（或合入 main）。'
+            ],
+            prompt: '按 /splitting-contracts 只落地 Phase 0 契约层和 docs/CONTRACT_OWNERSHIP.md，严禁提前写业务逻辑；./scripts/verify.sh --full 全绿后打 contract/<slug> 书签停下等我。',
+            mac: './scripts/verify.sh --full\njj squash -u\njj describe -m "feat(contract): lock <slug> schemas & strict types"\njj bookmark set contract/<slug> -r @',
+            fedora: './scripts/verify.sh --full\njj squash -u\njj describe -m "feat(contract): lock <slug> schemas & strict types"\njj bookmark set contract/<slug> -r @'
+          },
+          'p1-spawn': {
+            title: 'Step 4 · Phase 1 隔离并行施工（/swarm 或 jj workspace）',
+            actor: '执行者：多 Agent 并行（推荐 Carbon / Orchestrator）',
+            actions: [
+              '单窗口优先用 /swarm（workspace:"share"）；多终端跨 Agent 混编用 jj-parallel-helper spawn。',
+              '每个 Worker 严格只在自己的独占目录施工，前端用 Phase 0 Mock 独立跑通 UI。',
+              'Phase 0 契约与依赖锁文件严格只读；发现缺口立刻停手报 CONTRACT_BLOCKED。'
+            ],
+            prompt: '/swarm 基于 contract/<slug> 与 docs/CONTRACT_OWNERSHIP.md 启动 api/ui/worker 并行施工（workspace:"share"），写入互斥目录、verify.sh 3 次熔断、CONTRACT_BLOCKED 与禁 push 铁律。',
+            mac: 'jj-parallel-helper spawn contract/<slug> api\njj-parallel-helper spawn contract/<slug> ui\njj-parallel-helper spawn contract/<slug> worker',
+            fedora: '# 自动落盘至 $TMPDIR=/mnt/data/frank/tmp/<repo>-ws-<task>\njj-parallel-helper spawn contract/<slug> api\njj-parallel-helper spawn contract/<slug> ui'
+          },
+          'p1-verify': {
+            title: 'Step 4.2 · 路径感知自动自检（./scripts/verify.sh）',
+            actor: '执行者：各 Phase 1 Worker 自动循环调用（CLI 白名单免弹窗）',
+            actions: [
+              '[1/4] 检测 jj 冲突标记 + 拦截改动 .ts/.tsx 中新增的 any / as any 契约红线。',
+              '[2/4] Fedora 检测到 .harness.json 时自动联动 harness-verify 刷新 HMAC 验签。',
+              '[3/4] 基于 jj diff --name-only 仅跑改动端栈（前端/Python/Rust）检查，速度快且互不干扰。'
+            ],
+            prompt: '每次修改代码后必须运行 ./scripts/verify.sh；若返回非 0 退出码请自主阅读报错修复并重跑，直到看到 VERIFY_PASSED。',
+            mac: './scripts/verify.sh        # 路径感知快检\n./scripts/verify.sh --full # 全栈验收',
+            fedora: './scripts/verify.sh        # 自动联动 harness-verify + 路径快检\n./scripts/verify.sh --full # 全栈验收'
+          },
+          'p1-breaker': {
+            title: 'Step 5 · 3 次熔断、CONTRACT_BLOCKED 与本地书签',
+            actor: '执行者：各 Phase 1 Worker（遇阻切回人工/主 Agent）',
+            actions: [
+              'VERIFY_PASSED（Exit 0）：jj squash -u -> jj describe -> jj bookmark set feat/<scope> -r @，严禁 push。',
+              '同错连续修复 3 次失败：立刻停手报 VERIFY_BLOCKED，输出最小复现与 3 次尝试，杜绝烧 Token。',
+              '契约缺口：严禁私改契约，立刻报 CONTRACT_BLOCKED 由主 Agent 修订 Phase 0 后 rebase 同步。'
+            ],
+            prompt: '触发 VERIFY_BLOCKED 时暂停试改：10 行内说明失败阶段、前 3 次尝试为何未消根因，并给 2 个假设与 1 条最小只读验证命令等我拍板。',
+            mac: 'jj squash -u\njj describe -m "feat(<scope>): <summary>"\njj bookmark set feat/<scope> -r @   # 严禁 push',
+            fedora: 'jj squash -u\njj describe -m "feat(<scope>): <summary>"\njj bookmark set feat/<scope> -r @   # 严禁 push'
+          },
+          'p2-merge': {
+            title: 'Step 6.1 · Phase 2 Octopus Merge 与全量联调',
+            actor: '执行者：人类 + 主 Agent（串行）',
+            actions: [
+              '主仓库执行 jj new feat/api feat/ui feat/worker 一次性合并全部绿灯分支。',
+              '关闭前端 USE_MOCK 开关，挂载延迟的全局路由入口，跑真实全栈联调。',
+              '运行 ./scripts/verify.sh --full 直到全绿；遇异常可随时 jj undo 一键回滚。'
+            ],
+            prompt: '所有子任务均已 VERIFY_PASSED，请执行 Octopus Merge 合并 feat/api、feat/ui、feat/worker，关闭 Mock 开关并跑通 ./scripts/verify.sh --full。',
+            mac: 'jj-parallel-helper merge "feat(<slug>): integrate modules" feat/api feat/ui feat/worker\n./scripts/verify.sh --full',
+            fedora: 'jj-parallel-helper merge "feat(<slug>): integrate modules" feat/api feat/ui feat/worker\n./scripts/verify.sh --full'
+          },
+          'p2-pr': {
+            title: 'Step 6.2 · 清理工作区、确认推送并提 Forgejo PR',
+            actor: '执行者：人类确认 + 主 Agent',
+            actions: [
+              '运行 jj-parallel-helper cleanup 遗忘并安全清理所有临时并行工作区目录。',
+              '打交付书签 ai/<slug>，经 devflow-push-guard 弹窗由你确认后推至 forgejo。',
+              '运行 devflow-pr 自动打开 Forgejo PR，你在 Web UI 点 Merge 完成验收并触发自动同步 GitHub。'
+            ],
+            prompt: '请清理临时工作区并打 ai/<slug> 书签，列出 jj diff --stat 后推送到 forgejo 并运行 devflow-pr 提 PR（严禁自行合并）。',
+            mac: 'jj-parallel-helper cleanup api && jj-parallel-helper cleanup ui\njj bookmark set ai/<slug> -r @\njj git push --remote forgejo -b ai/<slug>\ndevflow-pr',
+            fedora: 'jj-parallel-helper cleanup api && jj-parallel-helper cleanup ui\njj bookmark set ai/<slug> -r @\njj git push --remote forgejo -b ai/<slug>\ndevflow-pr'
+          },
+          guard: {
+            title: '横切防线 · 方式 B 白名单 + PreToolUse 硬拦截',
+            actor: '位置：settings.json（CLI）+ hooks.json -> devflow-push-guard（App + CLI）',
+            actions: [
+              'CLI 设 agentMode: auto，放行 ./scripts/verify.sh、harness-verify 与全部本地 jj 操作，实现无人值守闭环。',
+              'App 保持 Turbo/EAGER 流畅体验不降级，底层 PreToolUse 词法解析 Shell 统一接管所有推送命令。',
+              '直推 main/master、强推 --force/-f、--all 与 Fedora 未授权 origin 直接硬 deny；合法分支推送弹 ask。'
+            ],
+            prompt: '无需每次手动提醒：hooks.json 与 settings.json 在所有会话自动生效；只需在 agy 中用 /hooks 和 /permissions 抽检即可。',
+            mac: 'devflow-pr --check\npython3 -m json.tool ~/.gemini/config/hooks.json >/dev/null && echo OK',
+            fedora: 'devflow-doctor\npython3 -m json.tool ~/.gemini/config/hooks.json >/dev/null && echo OK'
+          }
+        };
+
+        const tdTitle = document.getElementById('tdTitle');
+        const tdActor = document.getElementById('tdActor');
+        const tdActions = document.getElementById('tdActions');
+        const tdPrompt = document.getElementById('tdPrompt');
+        const tdCmdMac = document.getElementById('tdCmdMac');
+        const tdCmdFedora = document.getElementById('tdCmdFedora');
+        const topoNodes = Array.from(document.querySelectorAll('.topo-node'));
+
+        function selectTopoNode(key) {
+          const item = TOPO_NODES[key];
+          if (!item) return;
+          tdTitle.textContent = item.title;
+          tdActor.textContent = item.actor;
+          tdActions.textContent = '';
+          item.actions.forEach((txt) => {
+            const li = document.createElement('li');
+            li.textContent = txt;
+            tdActions.append(li);
+          });
+          tdPrompt.textContent = item.prompt;
+          tdCmdMac.textContent = item.mac;
+          tdCmdFedora.textContent = item.fedora;
+          topoNodes.forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.node === key));
+          });
+        }
+
+        topoNodes.forEach((btn) => {
+          btn.addEventListener('click', () => selectTopoNode(btn.dataset.node));
+        });
+
+        selectTopoNode('p0-plan');
+      })();
+    </script>
+  </body>
+</html>
