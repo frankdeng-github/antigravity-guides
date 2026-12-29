@@ -1,0 +1,1995 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        document.querySelector('meta[name="color-scheme"]').content =
+          localStorage.getItem('color-scheme') ?? 'light dark';
+      } catch {}
+    </script>
+    <title>Antigravity 编程全流程 Skill 实战编排手册</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f8f7f4, #111315);
+        --surface: light-dark(#ffffff, #181b1f);
+        --tint: light-dark(#f2f1ec, #1f242a);
+        --ink: light-dark(#18181b, #f3f4f6);
+        --muted: light-dark(#52525b, #a1a1aa);
+        --subtle: light-dark(#71717a, #71717a);
+        --border: light-dark(#e4e4e7, #2b3038);
+        --accent: light-dark(#0f766e, #2dd4bf);
+        --accent-hover: light-dark(#115e59, #5eead4);
+        --accent-soft: light-dark(#e6f4f1, #132c2a);
+        --amber: light-dark(#b45309, #fbbf24);
+        --amber-soft: light-dark(#fef3c7, #2d220a);
+        --code-bg: #181b1f;
+        --code-header: #22262c;
+        --code-border: #2e343d;
+        --code-text: #f4f4f5;
+        --sidebar-w: 252px;
+        --header-h: 58px;
+        --radius: 10px;
+      }
+
+      :root:has(> head > meta[name='color-scheme'][content='dark']) {
+        color-scheme: dark;
+      }
+      :root:has(> head > meta[name='color-scheme'][content='light']) {
+        color-scheme: light;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(var(--header-h) + 20px);
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Geist', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        line-height: 1.65;
+        font-size: 15px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Topbar */
+      .topbar {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        height: var(--header-h);
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        gap: 12px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: border-color 0.15s ease;
+      }
+      .back-link:hover {
+        border-color: var(--accent);
+      }
+
+      .brand-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .brand-badge {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 5px;
+        background: var(--accent);
+        color: light-dark(#ffffff, #0b1413);
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .stat-pill {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--tint);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-block-size: 34px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .theme-toggle:hover {
+        border-color: var(--accent);
+      }
+      .theme-toggle .label-light {
+        display: none;
+      }
+      .theme-toggle .label-dark {
+        display: inline;
+      }
+      @media (prefers-color-scheme: dark) {
+        .theme-toggle .label-light {
+          display: inline;
+        }
+        .theme-toggle .label-dark {
+          display: none;
+        }
+      }
+      :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle .label-light {
+        display: inline;
+      }
+      :root:has(> head > meta[name='color-scheme'][content='dark']) .theme-toggle .label-dark {
+        display: none;
+      }
+      :root:has(> head > meta[name='color-scheme'][content='light']) .theme-toggle .label-light {
+        display: none;
+      }
+      :root:has(> head > meta[name='color-scheme'][content='light']) .theme-toggle .label-dark {
+        display: inline;
+      }
+
+      /* Layout */
+      .layout {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: calc(var(--header-h) + 28px) 20px 80px;
+        display: grid;
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: calc(var(--header-h) + 20px);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 12px;
+        max-height: calc(100vh - var(--header-h) - 40px);
+        overflow-y: auto;
+      }
+
+      .toc-title {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        padding: 0 10px 8px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 8px;
+      }
+
+      .toc-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 7px;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      .toc-link:hover {
+        background: var(--tint);
+        color: var(--ink);
+      }
+      .toc-link.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .toc-count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        opacity: 0.8;
+      }
+
+      .main {
+        min-width: 0;
+        max-width: 980px;
+      }
+
+      /* Hero & Workbench */
+      .hero {
+        margin-bottom: 24px;
+      }
+      .hero h1 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: clamp(26px, 3.6vw, 38px);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        margin: 0 0 10px;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 740px;
+      }
+
+      .workbench {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 30px;
+      }
+
+      .wb-inputs {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .input-group {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .wb-input {
+        width: 100%;
+        min-block-size: 40px;
+        padding: 8px 36px 8px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--tint);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 14px;
+      }
+      .wb-input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .clear-btn {
+        position: absolute;
+        inset-inline-end: 6px;
+        min-inline-size: 26px;
+        min-block-size: 26px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 14px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .clear-btn.visible {
+        display: inline-flex;
+      }
+      .clear-btn:hover {
+        background: var(--border);
+        color: var(--ink);
+      }
+
+      .scenarios-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .scenarios-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-inline-end: 4px;
+      }
+
+      .scenario-pill {
+        min-block-size: 32px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--tint);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+      .scenario-pill:hover {
+        border-color: var(--accent);
+      }
+      .scenario-pill[aria-pressed='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: light-dark(#ffffff, #0b1413);
+        font-weight: 600;
+      }
+
+      .scenario-preview {
+        margin-top: 14px;
+        padding: 14px;
+        border-radius: 9px;
+        background: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+        display: none;
+      }
+      .scenario-preview.visible {
+        display: block;
+      }
+      .scenario-preview-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .scenario-preview-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--accent);
+      }
+      .scenario-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .reset-btn {
+        min-block-size: 30px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      /* Stage Sections */
+      .stage-section {
+        margin-bottom: 38px;
+      }
+      .stage-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 16px;
+      }
+      .stage-header h2 {
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 21px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .stage-num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .stage-desc {
+        font-size: 13.5px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .subgroup-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+        margin: 18px 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .subgroup-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .skill-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .skill-card.is-highlighted {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+      .skill-card.is-hidden {
+        display: none;
+      }
+
+      .card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .skill-slug {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        word-break: break-word;
+      }
+      .skill-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: var(--tint);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .skill-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--accent);
+        margin-top: 2px;
+      }
+      .skill-when {
+        font-size: 13.5px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      /* Prompt & Copy Box (follows copy-button guidance) */
+      .prompt-box {
+        margin-top: auto;
+        background: var(--code-bg);
+        border: 1px solid var(--code-border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .prompt-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        background: var(--code-header);
+        border-bottom: 1px solid var(--code-border);
+      }
+      .prompt-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: #a1a1aa;
+      }
+      .copy-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .copy-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-inline-size: 28px;
+        min-block-size: 28px;
+        padding: 3px 10px;
+        border-radius: 6px;
+        border: 1px solid #3f3f46;
+        background: #27272a;
+        color: #f4f4f5;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .copy-button:hover {
+        border-color: #2dd4bf;
+      }
+      .copy-button[data-copied] {
+        border-color: #2dd4bf;
+        color: #2dd4bf;
+      }
+      .copy-button[data-failed] {
+        border-color: #fb7185;
+        color: #fb7185;
+      }
+      .copy-tip {
+        font-size: 11.5px;
+        font-weight: 500;
+        color: #2dd4bf;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        white-space: nowrap;
+      }
+      .copy-button[data-copied] + .copy-tip {
+        opacity: 1;
+      }
+      .copy-button[data-failed] + .copy-tip {
+        opacity: 1;
+        color: #fb7185;
+      }
+      .prompt-text {
+        margin: 0;
+        padding: 10px 12px;
+        font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--code-text);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      /* Cloudflare Accordion (follows accordion + search-hidden-content guidance) */
+      .cf-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .toggle-all-btn {
+        min-block-size: 30px;
+        padding: 4px 12px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      .toggle-all-btn:hover {
+        border-color: var(--accent);
+      }
+
+      .cf-accordion {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .cf-group {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0 14px;
+      }
+      .cf-group > summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 2px;
+        font-weight: 600;
+        font-size: 14.5px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .cf-group > summary::-webkit-details-marker {
+        display: none;
+      }
+      .cf-group > summary::before {
+        content: '▸';
+        display: inline-block;
+        color: var(--accent);
+        transition: transform 0.18s ease;
+      }
+      .cf-group[open] > summary::before {
+        transform: rotate(90deg);
+      }
+      .cf-group-count {
+        margin-inline-start: auto;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .cf-group-body {
+        padding-bottom: 14px;
+      }
+      details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+      }
+      details:not([open])::details-content {
+        block-size: 0;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        details::details-content {
+          transition: block-size 0.25s ease, content-visibility 0.25s ease;
+          transition-behavior: allow-discrete;
+        }
+      }
+
+      /* Slash Commands & CLI Grids */
+      .cmd-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .empty-state {
+        display: none;
+        padding: 28px;
+        text-align: center;
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+      .empty-state.visible {
+        display: block;
+      }
+
+      footer {
+        margin-top: 48px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 640px) {
+        .stat-pill {
+          display: none;
+        }
+        .brand-title span:last-child {
+          font-size: 13.5px;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          display: none;
+        }
+        .wb-inputs {
+          grid-template-columns: 1fr;
+        }
+        .cards-grid,
+        .cmd-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="../../index.html">← 返回合集</a>
+        <div class="brand-title">
+          <span class="brand-badge">06</span>
+          <span>Antigravity 编程全流程 Skill 编排手册</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="stat-pill" id="visible-count">88 Skills · 9 命令 · 4 CLI</span>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换亮暗主题">
+          <span class="label-dark">🌙 暗色</span>
+          <span class="label-light">☀️ 亮色</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="阶段目录">
+        <div class="toc-title">WORKFLOW STAGES</div>
+        <nav id="toc-nav">
+          <a class="toc-link" href="#stage-01" data-target="stage-01"><span>01 需求对齐与调研</span><span class="toc-count">11</span></a>
+          <a class="toc-link" href="#stage-02" data-target="stage-02"><span>02 摸底建图与初始化</span><span class="toc-count">4</span></a>
+          <a class="toc-link" href="#stage-03" data-target="stage-03"><span>03 契约与 jj 并行</span><span class="toc-count">6</span></a>
+          <a class="toc-link" href="#stage-04" data-target="stage-04"><span>04 编码实现与跨端</span><span class="toc-count">7</span></a>
+          <a class="toc-link" href="#stage-05" data-target="stage-05"><span>05 UI 工艺与动效</span><span class="toc-count">16</span></a>
+          <a class="toc-link" href="#stage-06" data-target="stage-06"><span>06 调试审查与安全</span><span class="toc-count">14</span></a>
+          <a class="toc-link" href="#stage-07" data-target="stage-07"><span>07 体检与技能沉淀</span><span class="toc-count">6</span></a>
+          <a class="toc-link" href="#cloudflare-zone" data-target="cloudflare-zone"><span>Cloudflare 云原生</span><span class="toc-count">24</span></a>
+          <a class="toc-link" href="#slash-commands" data-target="slash-commands"><span>内置斜杠命令</span><span class="toc-count">9</span></a>
+          <a class="toc-link" href="#companion-cli" data-target="companion-cli"><span>配套 CLI 与规范</span><span class="toc-count">4</span></a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <section class="hero">
+          <h1>Antigravity 编程全流程 Skill 实战编排手册</h1>
+          <p>
+            按真实软件工程 7 阶段主线编排全部 64 个核心编程 Skill，外加 24 个 Cloudflare 专项折叠区、9 个斜杠命令与 4 个配套 CLI。填入可选任务名即可自动替换所有占位符，直接复制进 Antigravity 对话框。
+          </p>
+        </section>
+
+        <section class="workbench" aria-label="交互检索与场景串联工作台">
+          <div class="wb-inputs">
+            <div class="input-group">
+              <input
+                type="search"
+                id="search-input"
+                class="wb-input"
+                placeholder="搜索 Skill 名称、用途、阶段或关键词（如 ponytail、workers）…"
+                aria-label="搜索 Skill"
+              />
+              <button type="button" id="clear-search" class="clear-btn" aria-label="清空搜索">✕</button>
+            </div>
+            <div class="input-group">
+              <input
+                type="text"
+                id="context-input"
+                class="wb-input"
+                placeholder="可选：填入当前任务/模块名，自动替换所有 Prompt 占位符"
+                aria-label="当前任务或模块名"
+              />
+              <button type="button" id="clear-context" class="clear-btn" aria-label="清空任务名">✕</button>
+            </div>
+          </div>
+
+          <div class="scenarios-row" id="scenarios-row">
+            <span class="scenarios-label">高频场景串联：</span>
+          </div>
+
+          <div class="scenario-preview" id="scenario-preview">
+            <div class="scenario-preview-head">
+              <span class="scenario-preview-title" id="scenario-title"></span>
+              <div class="scenario-actions">
+                <button type="button" class="reset-btn" id="reset-scenario">清除高亮</button>
+              </div>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-bar">
+                <span class="prompt-label">CHAINED PROMPT · 一键串联整套流程</span>
+                <span class="copy-wrap">
+                  <button
+                    type="button"
+                    class="copy-button"
+                    command="--copy"
+                    commandfor="scenario-prompt-text"
+                    aria-label="复制场景串联指令"
+                  >
+                    复制串联指令
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre class="prompt-text" id="scenario-prompt-text"></pre>
+            </div>
+          </div>
+        </section>
+
+        <div class="empty-state" id="empty-state">
+          未找到匹配的 Skill，试试清空搜索词或换个关键词。
+        </div>
+
+        <div id="stages-container"></div>
+
+        <section class="stage-section" id="cloudflare-zone">
+          <div class="stage-header">
+            <h2><span class="stage-num">CF</span>Cloudflare 云原生专项区（24）</h2>
+            <div class="cf-controls">
+              <button
+                type="button"
+                class="toggle-all-btn"
+                id="cf-toggle-all"
+                aria-expanded="false"
+              >
+                展开全部
+              </button>
+            </div>
+          </div>
+          <p class="stage-desc" style="margin-bottom: 14px">
+            仅在涉及 Cloudflare Workers、Durable Objects、D1/R2、Zero Trust 或 Turnstile 时按需展开；搜索时命中项会自动展开。
+          </p>
+          <div class="cf-accordion" id="cf-accordion"></div>
+        </section>
+
+        <section class="stage-section" id="slash-commands">
+          <div class="stage-header">
+            <h2><span class="stage-num">CMD</span>内置斜杠命令速查（9）</h2>
+            <p class="stage-desc">直接在 Antigravity 输入框键入即可触发</p>
+          </div>
+          <div class="cmd-grid" id="slash-grid"></div>
+        </section>
+
+        <section class="stage-section" id="companion-cli">
+          <div class="stage-header">
+            <h2><span class="stage-num">CLI</span>配套全局 CLI 与设计规范库（4）</h2>
+            <p class="stage-desc">零常驻 MCP 占用，终端按需调用</p>
+          </div>
+          <div class="cards-grid" id="cli-grid"></div>
+        </section>
+
+        <footer>
+          Antigravity Guides · Coding Skills Playbook · Built with Modern Web Guidance
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      const STAGES = [
+        {
+          id: 'stage-01',
+          num: '01',
+          title: '需求对齐、调研与规格设计',
+          desc: '写代码前先消歧义、查一手文档、锁定边界与状态流转',
+          groups: [
+            {
+              sub: null,
+              items: [
+                {
+                  id: 'in-your-own-words',
+                  title: '复述对齐意图',
+                  tag: '对齐',
+                  when: '非平凡或多文件改动开工前，先让 AI 用自己的话复述边界与不变量。',
+                  prompt: '使用 in-your-own-words，在改代码前用你自己的话复述「{ctx}」的需求目标、约束边界、核心不变量和潜在盲区，确认无误后再动手。'
+                },
+                {
+                  id: 'grilling',
+                  title: '设计树反问逼问',
+                  tag: '对齐',
+                  when: '需求有多种实现路径或隐含假设时，分轮逼问直到全部拍板。',
+                  prompt: '使用 grilling 对「{ctx}」做设计树反问，逐轮列出当前未决的关键决策并给出推荐选项，等我拍板后再推进。'
+                },
+                {
+                  id: 'grill-with-docs',
+                  title: '带文档落盘的反问',
+                  tag: '对齐+文档',
+                  when: '需要边对齐边沉淀 ADR 架构决策记录与术语表时。',
+                  prompt: '使用 grill-with-docs 梳理「{ctx}」的设计决策，并在对齐过程中同步产出 ADR 决策记录和核心术语表。'
+                },
+                {
+                  id: 'spec-driven-development',
+                  title: '规格驱动开发（SDD）',
+                  tag: '规格',
+                  when: '新项目或大需求尚无 PRD / 规格文档，需要拆解可独立测试的能力模块。',
+                  prompt: '使用 spec-driven-development 为「{ctx}」编写完整规格文档，明确目标、非目标、能力模块拆解与可验收标准。'
+                },
+                {
+                  id: 'domain-modeling',
+                  title: '领域建模与术语表',
+                  tag: '建模',
+                  when: '梳理业务实体命名、编写或更新 GLOSSARY.md / ADR 时。',
+                  prompt: '使用 domain-modeling 梳理「{ctx}」的领域模型、核心实体边界与统一术语，更新或生成 GLOSSARY.md。'
+                },
+                {
+                  id: 'state-chart',
+                  title: '状态机可视化对齐',
+                  tag: '状态图',
+                  when: '涉及复杂审批流、异步生命周期或 UI 多状态流转时。',
+                  prompt: '使用 state-chart 为「{ctx}」绘制简洁的 Mermaid stateDiagram-v2 状态机，标出所有合法转换与异常分支。'
+                },
+                {
+                  id: 'research',
+                  title: '一手信源深度调研',
+                  tag: '调研',
+                  when: '需要针对技术选型、API 规范或官方最佳实践做可信调研并落盘 Markdown。',
+                  prompt: '使用 research 针对「{ctx}」查阅官方一手文档与权威信源，整理关键事实、选型对比与结论摘要。'
+                },
+                {
+                  id: 'domain-tutor',
+                  title: '陌生领域/代码库私教',
+                  tag: '学习',
+                  when: '快速切入陌生技术领域或陌生代码库，需要结构化拆解与练习。',
+                  prompt: '使用 domain-tutor 带我系统掌握「{ctx}」，先画知识地图并按二八原则聚焦核心 20% 概念。'
+                },
+                {
+                  id: 'github-analyzer',
+                  title: '开源项目检索与评测',
+                  tag: '选型',
+                  when: '输入想法或 GitHub 链接，自动对比开源项目技术栈、优缺点与评分。',
+                  prompt: '使用 github-analyzer 检索并分析与「{ctx}」相关的开源项目，对比技术栈、优缺点与适用性。'
+                },
+                {
+                  id: 'context7-mcp',
+                  title: '实时框架/库文档查询',
+                  tag: '文档',
+                  when: '使用 React、Next.js、Prisma 等库时，查最新准确 API 避免记忆幻觉。',
+                  prompt: '使用 context7-mcp 查询「{ctx}」所涉第三方库的最新官方 API 用法与示例代码。'
+                },
+                {
+                  id: 'brave-search',
+                  title: '轻量网页检索',
+                  tag: '搜索',
+                  when: '需要快速查报错信息、文档片段或事实核对（无需开浏览器）。',
+                  prompt: '使用 brave-search 检索「{ctx}」相关的最新技术文档与排障线索。'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'stage-02',
+          num: '02',
+          title: '代码摸底、架构理解与仓库初始化',
+          desc: '改老代码或启动新项目前，先建结构图谱与 AI 协作上下文',
+          groups: [
+            {
+              sub: null,
+              items: [
+                {
+                  id: 'graphify',
+                  title: '本地 AST 代码知识图谱',
+                  tag: '图谱',
+                  when: '刚进陌生或大型代码库，先生成本地离线 AST 知识图谱再定位文件。',
+                  prompt: '使用 graphify 为「{ctx}」所在代码库生成或查询知识图谱，列出核心枢纽节点、模块社区与关键调用路径。'
+                },
+                {
+                  id: 'archify',
+                  title: '交互式架构图与依赖诊断',
+                  tag: '可视化',
+                  when: '需要把系统架构、数据流或时序做成一页交互 HTML，或排查循环依赖。',
+                  prompt: '使用 archify 分析「{ctx}」的架构与依赖关系，生成交互式 HTML 架构图并标出潜在耦合或循环依赖。'
+                },
+                {
+                  id: 'repo-context-init',
+                  title: '仓库 AI 上下文初始化',
+                  tag: '初始化',
+                  when: '新接手或长期维护的仓库缺少 PRODUCT.md / DESIGN.md / SECURITY.md 时。',
+                  prompt: '使用 repo-context-init 为当前仓库初始化或校准 PRODUCT.md、DESIGN.md、SECURITY.md 与端到端验证脚本。'
+                },
+                {
+                  id: 'ai-build-workflow',
+                  title: '跨前后端全栈交付流',
+                  tag: '全栈流',
+                  when: '新建应用或跨模块开发需要从仓库检查推进到增量实现与部署交接。',
+                  prompt: '使用 ai-build-workflow 规划并推进「{ctx}」的跨模块增量实现、联调验证与可续接交接。'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'stage-03',
+          num: '03',
+          title: '契约锁定、版本流与多 Agent 并行',
+          desc: '先冻结接口契约与目录领地，再开 jj 工作区并行或编排子 Agent',
+          groups: [
+            {
+              sub: null,
+              items: [
+                {
+                  id: 'splitting-contracts',
+                  title: 'Phase 0 契约底座锁定',
+                  tag: '契约',
+                  when: '并行开发前，先冻结 DB 表、API Schema、严格 TS 类型与目录所有权。',
+                  prompt: '使用 splitting-contracts 为「{ctx}」执行 Phase 0 契约锁定，冻结共享类型、API 规范与目录领地表，严禁 any。'
+                },
+                {
+                  id: 'contract-split',
+                  title: '零冲突并行任务拆解',
+                  tag: '拆解',
+                  when: '需求已对齐，准备拆成文件所有权互斥的多 Agent 并行子任务书时。',
+                  prompt: '使用 contract-split 将「{ctx}」拆解为文件所有权互斥的多 Agent 并行任务矩阵与独立子任务书。'
+                },
+                {
+                  id: 'orchestrating-jj-swarm',
+                  title: 'jj 并行工作区与章鱼合并',
+                  tag: '并行',
+                  when: '需要多工作区并行开发、跑 verify.sh 三次熔断自愈及最终 Octopus Merge。',
+                  prompt: '使用 orchestrating-jj-swarm 编排「{ctx}」的隔离 jj 工作区并行开发、自动验证闭环与最终合并。'
+                },
+                {
+                  id: 'jj-forgejo-flow',
+                  title: 'jj + Forgejo 标准提 PR 流',
+                  tag: '版本流',
+                  when: '日常新开特性、jj undo 回滚、非交互压平提交并推送特性书签提 PR。',
+                  prompt: '使用 jj-forgejo-flow 整理「{ctx}」的提交记录，推送特性书签 ai/<task-slug> 到本地 Forgejo 并创建 PR。'
+                },
+                {
+                  id: 'codeagent',
+                  title: '多后端 CodeAgent 调度',
+                  tag: '多模型',
+                  when: '需要通过 codeagent-wrapper 调用异构后端执行并行或隔离代码任务。',
+                  prompt: '使用 codeagent 调度对应后端执行「{ctx}」的独立子任务并汇总结构化结果。'
+                },
+                {
+                  id: 'run-workflow',
+                  title: 'Python 批量工作流编排',
+                  tag: '批处理',
+                  when: '需要对大量文件、模块或审查视角做扇出/管道式多 Agent 编排时。',
+                  prompt: '使用 run-workflow 编写工作流脚本，对「{ctx}」按模块扇出并行处理并聚合结果。'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'stage-04',
+          num: '04',
+          title: '编码实现、防过度设计与跨端开发',
+          desc: '用最小改动解决真实问题，优先复用平台原生能力',
+          groups: [
+            {
+              sub: null,
+              items: [
+                {
+                  id: 'ponytail',
+                  title: '极简实用主义编码模式',
+                  tag: '主力',
+                  when: '日常写功能、修 Bug 或重构时，强迫走 6 层决策梯，防 AI 过度抽象。',
+                  prompt: '使用 ponytail 模式实现「{ctx}」：先检查能否复用现有代码或标准库/原生能力，只做能完整解决问题的最小改动。'
+                },
+                {
+                  id: 'modern-web-guidance',
+                  title: '现代 Web 原生最佳实践',
+                  tag: 'Web必用',
+                  when: '写 HTML/CSS/客户端 JS（弹窗、表格、暗色模式、表单、无障碍）前必查。',
+                  prompt: '先调用 modern-web-guidance 检索「{ctx}」涉及的现代 Web 原生最佳实践，再按其指南与回退策略实现。'
+                },
+                {
+                  id: 'vercel-composition-patterns',
+                  title: 'React 可扩展组合模式',
+                  tag: 'React',
+                  when: '重构布尔 props 泛滥的组件，或设计复合组件/Context Provider 时。',
+                  prompt: '使用 vercel-composition-patterns 重构「{ctx}」的 React 组件结构，消除冗余布尔 props，改用清晰的组合模式。'
+                },
+                {
+                  id: 'chrome-extensions',
+                  title: 'Chrome 扩展 MV3 开发',
+                  tag: '扩展',
+                  when: '开发、调试或上架 Manifest V3 浏览器扩展、Service Worker、Side Panel。',
+                  prompt: '使用 chrome-extensions 规范设计并实现「{ctx}」的 Manifest V3 扩展功能与权限声明。'
+                },
+                {
+                  id: 'mcp-app-development',
+                  title: 'MCP 交互式应用开发',
+                  tag: 'MCP UI',
+                  when: '给 MCP 工具加交互式侧边栏或全页 UI，打包插件或排查渲染问题。',
+                  prompt: '使用 mcp-app-development 为「{ctx}」构建并调试可渲染交互界面的 MCP App。'
+                },
+                {
+                  id: 'generative_ui',
+                  title: '对话内交互式 HTML 微件',
+                  tag: '微件',
+                  when: '需要在对话或产物中展示交互图表、教学演示或可视化控件时。',
+                  prompt: '使用 generative_ui 为「{ctx}」构建一个自包含的交互式可视化微件。'
+                },
+                {
+                  id: 'rust-migration-check',
+                  title: 'Rust 迁移收益实测评估',
+                  tag: '性能迁移',
+                  when: '实测 Python 等项目端到端瓶颈，找出值得迁到 Rust 的模块或验证提速。',
+                  prompt: '使用 rust-migration-check 对「{ctx}」做端到端性能摸底，评估 Rust 迁移候选模块与业务等价性。'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'stage-05',
+          num: '05',
+          title: '前端视觉、组件工艺与动效打磨',
+          desc: '去 AI 模板味、打磨交互微细节、物理手势与边界压力测试',
+          groups: [
+            {
+              sub: '视觉方向与组件选型（8）',
+              items: [
+                {
+                  id: 'antialgorithm',
+                  title: '反 AI 庸俗创意发散',
+                  tag: '去平庸',
+                  when: '开放式视觉风格、配色、版式或命名决策前，拒绝第一反应平庸方案。',
+                  prompt: '使用 antialgorithm 为「{ctx}」打破常规默认方案，提出更有辨识度的视觉与交互方向。'
+                },
+                {
+                  id: 'frontend-design',
+                  title: '高辨识度前端视觉设计',
+                  tag: '视觉',
+                  when: '新建或重塑前端界面，确立排版、色彩与非模板化美学方向。',
+                  prompt: '使用 frontend-design 为「{ctx}」制定有明确设计观点的视觉方案并落地实现。'
+                },
+                {
+                  id: 'stitch-emil-ui',
+                  title: 'Stitch + Emil 端到端 UI 流',
+                  tag: '全流程',
+                  when: '结合 Google Stitch 与 Emil 工艺从视觉探索一路做到生产级打磨。',
+                  prompt: '使用 stitch-emil-ui 走完「{ctx}」的视觉探索、DESIGN.md 规范生成与交互工艺打磨。'
+                },
+                {
+                  id: 'unslop',
+                  title: '去除 AI 模板味精修',
+                  tag: '去AI味',
+                  when: '清理紫渐变、发光阴影、Emoji 标签、乱排版等典型 AI 生成痕迹。',
+                  prompt: '使用 unslop 逐层清理「{ctx}」的 AI 模板味（间距、配色、图标、文案、排版与动效）。'
+                },
+                {
+                  id: 'emil-design-eng',
+                  title: 'Emil 交互细节工艺',
+                  tag: '工艺',
+                  when: '打磨按压/悬停态、Popover 弹出原点、Tooltip 延迟、拖拽等微细节。',
+                  prompt: '使用 emil-design-eng 审查并打磨「{ctx}」的交互反馈、弹出方向与微观手感。'
+                },
+                {
+                  id: 'pick-ui-library',
+                  title: '前端组件库精准选型',
+                  tag: '选型',
+                  when: '在 Toast、Drawer、命令面板、图表、虚拟列表、拖拽等库间做选型时。',
+                  prompt: '使用 pick-ui-library 为「{ctx}」从精选清单中推荐最合适的前端原语或组件库。'
+                },
+                {
+                  id: 'ask-emil',
+                  title: 'UI 工艺技能路由',
+                  tag: '路由',
+                  when: '不确定该用哪个 UI/动效 Skill 时，用来快速匹配最合适的工作流。',
+                  prompt: '使用 ask-emil 帮我判断「{ctx}」当前最适合调用哪几个 UI 与动效 Skill。'
+                },
+                {
+                  id: 'ask-sonner',
+                  title: 'Sonner Toast 专项指南',
+                  tag: 'Toast',
+                  when: '集成或排查 Sonner 提示框（不显示、重复、Tailwind 失效、暗色适配）。',
+                  prompt: '使用 ask-sonner 配置或排查「{ctx}」中的 Sonner Toast 样式、层级与状态更新问题。'
+                }
+              ]
+            },
+            {
+              sub: '动效曲线、编排与手势（6）',
+              items: [
+                {
+                  id: 'animate',
+                  title: 'Web 动效从零设计',
+                  tag: '动效',
+                  when: '决定是否需要动画、选什么工具/属性/曲线与时长，以及打断与退出。',
+                  prompt: '使用 animate 为「{ctx}」设计并实现克制自然的 Web 过渡动效，明确曲线与可打断性。'
+                },
+                {
+                  id: 'animate-expo',
+                  title: 'React Native / Expo 动效',
+                  tag: '移动端',
+                  when: '在 Expo 中用 Reanimated / Gesture Handler 做手势、Sheet 与触感反馈。',
+                  prompt: '使用 animate-expo 为「{ctx}」实现流畅的原生线程动画与手势交接。'
+                },
+                {
+                  id: 'choreograph',
+                  title: '多元素协同编排',
+                  tag: '编排',
+                  when: '处理列表交错入场、英雄区进入、容器内视图切换与多步联动。',
+                  prompt: '使用 choreograph 编排「{ctx}」的多元素运动顺序与时间重叠，避免各自乱动。'
+                },
+                {
+                  id: 'gestures',
+                  title: '跟手拖拽与滑动手势',
+                  tag: '手势',
+                  when: '构建抽屉、底部 Sheet、滑动关闭或下拉刷新，要求 1:1 跟手且可中途接住。',
+                  prompt: '使用 gestures 实现「{ctx}」的 1:1 跟手拖拽与可打断回弹手势。'
+                },
+                {
+                  id: 'animation-performance',
+                  title: '动效帧率与合成层优化',
+                  tag: '帧率',
+                  when: '动画掉帧卡顿、排查主线程阻塞或筛选仅走合成层的 CSS 属性时。',
+                  prompt: '使用 animation-performance 诊断并优化「{ctx}」的动画掉帧，收敛到合成层属性。'
+                },
+                {
+                  id: 'review-animations',
+                  title: '动效工艺严格评审',
+                  tag: '评审',
+                  when: '按高标准审视现有动画代码，挑出机械感、过度动画或曲线问题。',
+                  prompt: '使用 review-animations 严格评审「{ctx}」的动效实现，列出所有体验扣分项与改法。'
+                }
+              ]
+            },
+            {
+              sub: '边界压测与布局稳定（2）',
+              items: [
+                {
+                  id: 'break-ui',
+                  title: '极端数据 UI 压测',
+                  tag: '压测',
+                  when: '用超长用户名、超长邮箱、空列表、Emoji、非拉丁字符等极端数据把 UI 测崩。',
+                  prompt: '使用 break-ui 用最恶劣边界数据压测「{ctx}」，列出所有撑破或错位问题并修复。'
+                },
+                {
+                  id: 'fix-layout-shift',
+                  title: '布局抖动（CLS）排查修复',
+                  tag: '稳定性',
+                  when: '字体、图片或异步数据到达时页面跳动、按钮在点击前突然位移。',
+                  prompt: '使用 fix-layout-shift 排查并根治「{ctx}」在慢网速与交互过程中的布局抖动。'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'stage-06',
+          num: '06',
+          title: '调试排障、安全审计与代码审查',
+          desc: '破除打补丁死循环，做真实浏览器验证、交叉审查与安全加固',
+          groups: [
+            {
+              sub: '根因排查与浏览器调试（9）',
+              items: [
+                {
+                  id: 'attack-the-premise',
+                  title: '挑战前提破除死循环',
+                  tag: '根因',
+                  when: '连续两次修复验证都失败时，立刻停下打补丁，从第一性原理推翻假设。',
+                  prompt: '使用 attack-the-premise 暂停当前修补，挑战「{ctx}」的初始假设，从根因重新定位问题。'
+                },
+                {
+                  id: 'chrome-devtools',
+                  title: 'DevTools 自动化调试',
+                  tag: 'DevTools',
+                  when: '需要通过 Chrome DevTools MCP 抓网络请求、控制台错误与性能面板。',
+                  prompt: '使用 chrome-devtools 连接页面调试「{ctx}」，检查网络请求、Console 报错与运行时状态。'
+                },
+                {
+                  id: 'inspect-in-devtools',
+                  title: 'DevTools 交互式定位',
+                  tag: '定位',
+                  when: '检查当前 DevTools 选中元素、展示特定面板或处理 DevTools 批注线程。',
+                  prompt: '使用 inspect-in-devtools 检查「{ctx}」对应的 DOM 元素与面板状态。'
+                },
+                {
+                  id: 'a11y-debugging',
+                  title: '无障碍（a11y）审计',
+                  tag: '无障碍',
+                  when: '测试语义化 HTML、ARIA 标签、焦点态、键盘导航、点击热区与对比度。',
+                  prompt: '使用 a11y-debugging 审计「{ctx}」的键盘可达性、ARIA 语义与色彩对比度。'
+                },
+                {
+                  id: 'cookie-debugging',
+                  title: 'Cookie 与鉴权态排障',
+                  tag: '鉴权',
+                  when: '排查 401/403、登录死循环、SameSite/Partitioned 警告或过期问题。',
+                  prompt: '使用 cookie-debugging 排查「{ctx}」的 Cookie、Set-Cookie 头与会话鉴权异常。'
+                },
+                {
+                  id: 'debug-optimize-lcp',
+                  title: 'LCP 首屏加载优化',
+                  tag: '性能',
+                  when: '页面主内容渲染过慢、排查 Core Web Vitals 中最大内容绘制瓶颈。',
+                  prompt: '使用 debug-optimize-lcp 诊断并优化「{ctx}」的 LCP 首屏渲染耗时。'
+                },
+                {
+                  id: 'memory-leak-debugging',
+                  title: 'JS/Node 内存泄漏诊断',
+                  tag: '内存',
+                  when: '排查内存持续飙升、OOM 崩溃或对比分析堆快照（Heap Snapshot）。',
+                  prompt: '使用 memory-leak-debugging 采集并对比「{ctx}」的堆快照，定位内存泄漏源。'
+                },
+                {
+                  id: 'troubleshooting',
+                  title: 'DevTools MCP 连接排障',
+                  tag: '排障',
+                  when: '当 list_pages、navigate_page 失败或 DevTools MCP 初始化异常时。',
+                  prompt: '使用 troubleshooting 排查当前 Chrome DevTools MCP 的连接与目标页异常。'
+                },
+                {
+                  id: 'agent-browser',
+                  title: 'CLI 无头浏览器自动化',
+                  tag: '自动化',
+                  when: '需要用 agent-browser CLI 跑端到端页面操作、填表、截图与流程验证。',
+                  prompt: '使用 agent-browser 自动化打开并验证「{ctx}」的完整页面交互流程。'
+                }
+              ]
+            },
+            {
+              sub: '变更审查与 PR 影响面（3）',
+              items: [
+                {
+                  id: 'ponytail-review',
+                  title: '变更级深度代码审查',
+                  tag: '主力审查',
+                  when: '改完代码或提 PR 前，顺着上下文查逻辑漏洞、安全、负载表现与冗余代码。',
+                  prompt: '使用 ponytail-review 审查「{ctx}」的当前改动，连同关联上下文一起查漏洞、性能与多余代码。'
+                },
+                {
+                  id: 'cross-review',
+                  title: '异构模型对抗审查',
+                  tag: '对抗审查',
+                  when: '调用异构模型对当前 diff 与验证证据做挑刺式对抗评审。',
+                  prompt: '使用 cross-review 对「{ctx}」的当前改动和验证证据执行异构模型对抗审查。'
+                },
+                {
+                  id: 'archify-pr',
+                  title: 'PR 架构影响面图解',
+                  tag: 'PR图解',
+                  when: '需要一眼看清分支改动、Schema/状态变更对上下游模块的影响范围。',
+                  prompt: '使用 archify-pr 为「{ctx}」的当前分支改动生成本地架构与影响面图解。'
+                }
+              ]
+            },
+            {
+              sub: '安全审计与合规加固（2）',
+              items: [
+                {
+                  id: 'security-audit',
+                  title: '单仓库深度安全审计',
+                  tag: '安全',
+                  when: '针对具体代码库、API 或 CLI 做漏洞挖掘、鉴权边界与渗透测试级审计。',
+                  prompt: '使用 security-audit 对「{ctx}」执行深度安全审计，重点检查输入校验、鉴权边界与敏感数据流。'
+                },
+                {
+                  id: 'sec-guard',
+                  title: '密钥/SAST/CVE 合规扫描',
+                  tag: '合规',
+                  when: '执行多仓密钥泄露、静态安全扫描与服务器/Nginx 加固合规检查。',
+                  prompt: '使用 sec-guard 对「{ctx}」执行密钥泄露、SAST 与依赖 CVE 合规检查。'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'stage-07',
+          num: '07',
+          title: '体检重构、技术债治理与技能沉淀',
+          desc: '定期去肥增瘦、清点捷径债务，把踩坑经验固化成可复用 Skill',
+          groups: [
+            {
+              sub: null,
+              items: [
+                {
+                  id: 'ponytail-audit',
+                  title: '全仓库只读体检报告',
+                  tag: '体检',
+                  when: '老项目重构前摸底，按严重度列出 Bug、隐患、慢路径与可删除的臃肿代码。',
+                  prompt: '使用 ponytail-audit 对当前仓库做一次只读体检，按严重度排出隐患与可删除/合并的冗余代码。'
+                },
+                {
+                  id: 'ponytail-debt',
+                  title: 'shortcut 技术债台账',
+                  tag: '还债',
+                  when: '盘点代码里刻意留下的 shortcut: 注释，整理成待清理技术债台账。',
+                  prompt: '使用 ponytail-debt 扫描并汇总仓库中所有 shortcut: 技术债注释。'
+                },
+                {
+                  id: 'repo-hygiene',
+                  title: '仓库卫生与文档校准',
+                  tag: '维护',
+                  when: '清理死代码、修不稳定测试根因、校准文档与代码漂移及 CI/包体积调优。',
+                  prompt: '使用 repo-hygiene 对「{ctx}」执行死代码清理、文档同步校准与验证基线维护。'
+                },
+                {
+                  id: 'learn-taste',
+                  title: '设计品味规则沉淀',
+                  tag: '品味',
+                  when: '把本次会话中纠正过的设计偏好沉淀进 DESIGN.md 或 lint 规则。',
+                  prompt: '使用 learn-taste 将本次关于「{ctx}」的设计修正原因沉淀为持久规则。'
+                },
+                {
+                  id: 'skill-creator',
+                  title: '新建/优化/评测 Skill',
+                  tag: '造轮子',
+                  when: '高频重复工作流值得封装成新 Skill，或优化已有 Skill 的触发率与质量。',
+                  prompt: '使用 skill-creator 为「{ctx}」设计并创建/优化一个结构清晰的 SKILL.md。'
+                },
+                {
+                  id: 'skill-checker',
+                  title: 'Skill 质量与安全体检',
+                  tag: '质检',
+                  when: '检查 Skill 目录结构完整性、有效性及是否存在安全隐患。',
+                  prompt: '使用 skill-checker 检查「{ctx}」对应 Skill 的结构完整性、有效性与安全性。'
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      const CLOUDFLARE_GROUPS = [
+        {
+          title: '选型、CLI 与起步',
+          items: [
+            { id: 'cloudflare', title: 'Cloudflare 产品选型与排障路由', tag: '选型', when: '不确定选哪个 Cloudflare 产品，或站点出现 52x / 1xxx / 403 错误时。', prompt: '使用 cloudflare Skill 为「{ctx}」做产品架构选型（或定位 52x/1xxx/403 报错根因）。' },
+            { id: 'cf-cli', title: '官方 cf CLI 操作', tag: 'CLI', when: '通过终端 cf CLI 管理 DNS、D1、KV、R2 或新项目构建部署。', prompt: '使用 cf-cli Skill 指导我通过 cf CLI 完成「{ctx}」的构建与资源操作。' },
+            { id: 'wrangler', title: 'Wrangler CLI 管理', tag: 'CLI', when: '已有 wrangler.jsonc/toml 的项目做本地预览、部署与资源绑定。', prompt: '使用 wrangler Skill 处理「{ctx}」的 Wrangler 本地预览、绑定与部署配置。' },
+            { id: 'cloudflare-app-bootstrap', title: 'Workers 应用本地跑通', tag: '起步', when: '已有 Workers 项目，需要接通绑定、Secrets 与初始数据并本地验通。', prompt: '使用 cloudflare-app-bootstrap 帮我把「{ctx}」的 Workers 绑定与本地请求跑通。' },
+            { id: 'frameworks-on-cloudflare', title: 'Web 框架部署到 Workers', tag: '框架', when: 'Astro、SvelteKit、Hono、React/Vue SPA 等框架迁移或部署到 Workers。', prompt: '使用 frameworks-on-cloudflare 将「{ctx}」的 Web 框架项目适配并部署到 Workers。' },
+            { id: 'nextjs-on-cloudflare', title: 'Next.js 上 Cloudflare (vinext)', tag: 'Next.js', when: '在 Cloudflare Workers 上新建或迁移 Next.js 应用（vinext / OpenNext）。', prompt: '使用 nextjs-on-cloudflare 规划并配置「{ctx}」的 Next.js Workers 部署方案。' }
+          ]
+        },
+        {
+          title: 'Workers 运行时与性能',
+          items: [
+            { id: 'workers-best-practices', title: 'Workers 生产最佳实践', tag: '规范', when: '编写、审查或配置生产级 Cloudflare Workers 代码时。', prompt: '使用 workers-best-practices 审查并优化「{ctx}」的 Workers 生产配置与代码。' },
+            { id: 'workers-development', title: 'Workers 本地调试与可观测性', tag: '调试', when: '本地 dev 读写绑定数据、查 trace/log 或线上可观测性排障。', prompt: '使用 workers-development 调试「{ctx}」的 Workers 本地绑定数据与请求链路。' },
+            { id: 'workers-profiling', title: 'Workers CPU/内存剖析', tag: '性能', when: '分析已部署 Workers / Durable Objects 的 CPU 耗时与内存分配热点。', prompt: '使用 workers-profiling 剖析并优化「{ctx}」的 Workers CPU 与内存瓶颈。' },
+            { id: 'web-perf', title: '站点性能与 Lighthouse 优化', tag: 'CWV', when: '诊断并优化网站加载速度、交互性能与 Lighthouse 评分。', prompt: '使用 web-perf 审计并优化「{ctx}」的 Core Web Vitals 与加载性能。' }
+          ]
+        },
+        {
+          title: 'AI Agent、状态与沙箱',
+          items: [
+            { id: 'agents-sdk', title: 'Cloudflare Agents SDK', tag: 'Agent', when: '使用 Cloudflare agents 包构建、调试或审查有状态 AI Agent。', prompt: '使用 agents-sdk 构建或审查「{ctx}」的 Cloudflare Agent 应用。' },
+            { id: 'durable-objects', title: 'Durable Objects 持久状态', tag: '状态', when: '编写或排查强一致持久状态、WebSocket 协调与单实例锁。', prompt: '使用 durable-objects 设计并审查「{ctx}」的 Durable Objects 状态与并发逻辑。' },
+            { id: 'artifacts', title: 'Cloudflare Artifacts 版本存储', tag: 'Git存储', when: '在 Worker 中通过 env.ARTIFACTS 操作 Git 兼容版本化存储。', prompt: '使用 artifacts Skill 实现「{ctx}」的 env.ARTIFACTS 版本化仓库操作。' },
+            { id: 'sandbox-stable', title: 'Sandbox 稳定版开发', tag: '沙箱', when: '维护基于稳定版 @cloudflare/sandbox 的代码沙箱应用。', prompt: '使用 sandbox-stable 维护「{ctx}」的 Cloudflare Sandbox 稳定版逻辑。' },
+            { id: 'sandbox-next', title: 'Sandbox 1.0 Preview 开发', tag: '沙箱', when: '基于 @cloudflare/sandbox@next (SDK 1.0 preview) 构建应用。', prompt: '使用 sandbox-next 基于 SDK 1.0 preview 构建「{ctx}」的沙箱能力。' },
+            { id: 'sandbox-migrate-to-next', title: 'Sandbox 迁移至 1.0 Preview', tag: '迁移', when: '将稳定版 @cloudflare/sandbox 应用平滑迁移到 @next。', prompt: '使用 sandbox-migrate-to-next 将「{ctx}」从稳定版 Sandbox 迁移到 @next。' }
+          ]
+        },
+        {
+          title: '数据、开关、日志与邮件',
+          items: [
+            { id: 'basin', title: 'Basin 流式数仓与 SQL', tag: '数据', when: '配置 Basin Pipelines 写入 R2 Iceberg 表或用 Basin SQL 查询。', prompt: '使用 basin Skill 配置或排查「{ctx}」的 R2 Iceberg 数据流与 SQL 查询。' },
+            { id: 'flagship', title: 'Flagship 特性开关', tag: '灰度', when: '接入 Flagship 绑定、灰度比例发布、A/B 分流与 Kill Switch。', prompt: '使用 flagship Skill 为「{ctx}」接入特性开关与灰度发布规则。' },
+            { id: 'k2', title: 'K2 / K2 Streams 持久日志', tag: '日志', when: '搭建或排查 Cloudflare K2 日志流生产、保留策略与订阅消费。', prompt: '使用 k2 Skill 配置「{ctx}」的 K2 Streams 日志接入与消费。' },
+            { id: 'cloudflare-email-service', title: 'Cloudflare 邮件收发与路由', tag: '邮件', when: '实现或排查 Email Sending / Email Routing 与投递配置。', prompt: '使用 cloudflare-email-service 配置并排查「{ctx}」的邮件路由与发送。' }
+          ]
+        },
+        {
+          title: '安全、零信任与风控',
+          items: [
+            { id: 'turnstile-spin', title: 'Turnstile 人机验证集成', tag: '风控', when: '前后端接入或修复 Cloudflare Turnstile 验证与服务端 Siteverify。', prompt: '使用 turnstile-spin 为「{ctx}」前后端接入 Turnstile 验证与服务端校验。' },
+            { id: 'cloudflare-one', title: 'Cloudflare One 零信任', tag: 'Zero Trust', when: '配置 Zero Trust / SASE 策略，或让脚本/Agent 访问受 Access 保护的资源。', prompt: '使用 cloudflare-one 设计或排查「{ctx}」的 Zero Trust 访问策略。' },
+            { id: 'cloudflare-one-migrations', title: 'VPN / SASE 迁移至 CF One', tag: '迁移', when: '评估并规划从传统 VPN/SWG/SASE 迁移到 Cloudflare One。', prompt: '使用 cloudflare-one-migrations 规划「{ctx}」向 Cloudflare One 的策略映射与迁移。' },
+            { id: 'gateway-workers', title: 'Gateway HTTP 策略中间件', tag: '网关', when: '编写或审查由 Gateway HTTP Forward 动作触发的 Workers 中间件。', prompt: '使用 gateway-workers 编写并审查「{ctx}」的 GatewayMiddleware 入口逻辑。' }
+          ]
+        }
+      ];
+
+      const SLASH_COMMANDS = [
+        { cmd: '/plan', desc: '先充分调研并产出结构化计划，确认后再改代码', prompt: '/plan {ctx}' },
+        { cmd: '/grill-me', desc: '深度反问访谈对齐需求，逐枝解决设计决策', prompt: '/grill-me {ctx}' },
+        { cmd: '/goal', desc: '长任务自主推进模式，直到目标彻底验收通过', prompt: '/goal {ctx}' },
+        { cmd: '/boost', desc: '复杂编码/研究开启深度思考与多视角严格验证', prompt: '/boost {ctx}' },
+        { cmd: '/teamwork', desc: '大型项目启动多 Agent 协同分工完成', prompt: '/teamwork {ctx}' },
+        { cmd: '/compact', desc: '对话变长时压缩总结历史上下文以释放窗口', prompt: '/compact' },
+        { cmd: '/learn', desc: '将本次纠偏或复杂环境配置沉淀为持久规则', prompt: '/learn {ctx}' },
+        { cmd: '/browser', desc: '涉及网页浏览、交互操作或调试页面时调用', prompt: '/browser {ctx}' },
+        { cmd: '/schedule', desc: '创建定时巡检或一次性后台延时提醒任务', prompt: '/schedule {ctx}' }
+      ];
+
+      const COMPANION_CLIS = [
+        {
+          id: 'rtk',
+          title: 'RTK · 终端输出省 Token 代理',
+          tag: '已挂钩',
+          when: '已通过 Antigravity PreToolUse 自动过滤终端噪音；用以下命令查省下的 Token 与遗漏项。',
+          prompt: 'rtk gain && rtk discover'
+        },
+        {
+          id: 'markitdown',
+          title: 'MarkItDown · 万能文档转 Markdown',
+          tag: '纯 CLI',
+          when: '把 PDF / Office / HTML / ZIP 快速转成干净 Markdown 喂给 Agent。',
+          prompt: 'markitdown <input-file> > output.md'
+        },
+        {
+          id: 'firecrawl',
+          title: 'Firecrawl CLI · JS 网页转 Markdown',
+          tag: '纯 CLI',
+          when: '一键抓取动态渲染网页正文为干净 Markdown（需先 firecrawl login 绑定免费 Key）。',
+          prompt: 'firecrawl scrape <target-url> --only-main-content'
+        },
+        {
+          id: 'awesome-design-md',
+          title: 'awesome-design-md · 134 份品牌设计规范',
+          tag: '搭配 Stitch',
+          when: '复刻 Apple / Stripe / Linear 等大厂视觉规范时，配合 Stitch MCP 上传使用。',
+          prompt: '读取 <design-md-dir>/<brand>/DESIGN.md，并结合 Stitch MCP（create_design_system_from_design_md）为「{ctx}」生成一致的界面。'
+        }
+      ];
+
+      const SCENARIOS = [
+        {
+          id: 'new-feature',
+          label: '从零做新功能',
+          skills: ['in-your-own-words', 'grilling', 'spec-driven-development', 'ponytail', 'ponytail-review'],
+          prompt: '/plan /grill-me 针对「{ctx}」先用 in-your-own-words 复述边界并用 grilling 逐轮对齐决策；对齐后用 spec-driven-development 输出规格，再按 ponytail 最小改动原则实现，完成后用 ponytail-review 自检。'
+        },
+        {
+          id: 'onboard-legacy',
+          label: '接手陌生老项目',
+          skills: ['graphify', 'archify', 'domain-tutor', 'repo-context-init'],
+          prompt: '针对「{ctx}」先用 graphify 生成或查询本地知识图谱，再用 archify 画出一页核心架构与依赖图；随后用 domain-tutor 梳理核心 20% 概念，必要时用 repo-context-init 补齐项目上下文文档。'
+        },
+        {
+          id: 'tough-bug',
+          label: '死磕顽固 Bug',
+          skills: ['attack-the-premise', 'chrome-devtools', 'memory-leak-debugging', 'ponytail-review'],
+          prompt: '针对「{ctx}」暂停打补丁，先用 attack-the-premise 推翻旧假设定位根因；若涉及页面或内存问题结合 chrome-devtools / memory-leak-debugging 取证，修完后用 ponytail-review 回归审查。'
+        },
+        {
+          id: 'parallel-swarm',
+          label: '多 Agent 并行开发',
+          skills: ['splitting-contracts', 'contract-split', 'orchestrating-jj-swarm', 'jj-forgejo-flow', 'archify-pr'],
+          prompt: '针对「{ctx}」先用 splitting-contracts 与 contract-split 冻结契约和互斥目录领地；再用 orchestrating-jj-swarm 开隔离工作区并行实现与验证；最后用 archify-pr 出影响面图并用 jj-forgejo-flow 提 PR。'
+        },
+        {
+          id: 'ui-polish',
+          label: '前端去 AI 味与精修',
+          skills: ['antialgorithm', 'stitch-emil-ui', 'frontend-design', 'modern-web-guidance', 'unslop', 'emil-design-eng', 'break-ui', 'fix-layout-shift'],
+          prompt: '针对「{ctx}」先用 antialgorithm 与 frontend-design / stitch-emil-ui 定视觉方向，调用 modern-web-guidance 核对原生能力，再用 unslop + emil-design-eng 去 AI 味与打磨交互，最后用 break-ui 与 fix-layout-shift 做极端数据与抖动验收。'
+        },
+        {
+          id: 'pre-pr',
+          label: '提 PR 前全面自检',
+          skills: ['ponytail-review', 'cross-review', 'security-audit', 'archify-pr', 'jj-forgejo-flow'],
+          prompt: '针对「{ctx}」依次执行 ponytail-review 变更审查、cross-review 异构对抗挑刺、security-audit 安全边界核查，并用 archify-pr 生成影响面图，最后按 jj-forgejo-flow 规范推送特性书签并提 PR。'
+        }
+      ];
+
+      // --- Render Helpers ---
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderPromptCard(item, extraClass = '', idPrefix = 'skill') {
+        const safeId = `${idPrefix}-${item.id}`;
+        const searchBlob = `${item.id} ${item.title} ${item.tag} ${item.when} ${item.prompt}`.toLowerCase();
+        return `
+          <article class="skill-card ${extraClass}" data-skill-id="${item.id}" data-search="${escapeHtml(searchBlob)}">
+            <div class="card-top">
+              <div>
+                <div class="skill-slug">${escapeHtml(item.id)}</div>
+                <div class="skill-title">${escapeHtml(item.title)}</div>
+              </div>
+              <span class="skill-tag">${escapeHtml(item.tag)}</span>
+            </div>
+            <p class="skill-when">${escapeHtml(item.when)}</p>
+            <div class="prompt-box">
+              <div class="prompt-bar">
+                <span class="prompt-label">PROMPT</span>
+                <span class="copy-wrap">
+                  <button
+                    type="button"
+                    class="copy-button"
+                    command="--copy"
+                    commandfor="${safeId}"
+                    aria-label="复制 ${escapeHtml(item.id)} 提示词"
+                  >
+                    复制
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre class="prompt-text" id="${safeId}" data-template="${escapeHtml(item.prompt)}">${escapeHtml(item.prompt)}</pre>
+            </div>
+          </article>
+        `;
+      }
+
+      // Render 7 Core Stages
+      const stagesContainer = document.getElementById('stages-container');
+      stagesContainer.innerHTML = STAGES.map((st) => {
+        const groupsHtml = st.groups
+          .map((g) => {
+            const subHtml = g.sub ? `<div class="subgroup-title">${escapeHtml(g.sub)}</div>` : '';
+            const cardsHtml = g.items.map((it) => renderPromptCard(it, 'core-card')).join('');
+            return `${subHtml}<div class="cards-grid">${cardsHtml}</div>`;
+          })
+          .join('');
+        return `
+          <section class="stage-section" id="${st.id}">
+            <div class="stage-header">
+              <h2><span class="stage-num">${st.num}</span>${escapeHtml(st.title)}</h2>
+              <p class="stage-desc">${escapeHtml(st.desc)}</p>
+            </div>
+            ${groupsHtml}
+          </section>
+        `;
+      }).join('');
+
+      // Render Cloudflare Accordion
+      const cfAccordion = document.getElementById('cf-accordion');
+      cfAccordion.innerHTML = CLOUDFLARE_GROUPS.map(
+        (grp, idx) => `
+          <details class="cf-group" data-cf-idx="${idx}">
+            <summary>
+              <span>${escapeHtml(grp.title)}</span>
+              <span class="cf-group-count">${grp.items.length}</span>
+            </summary>
+            <div class="cf-group-body">
+              <div class="cards-grid">
+                ${grp.items.map((it) => renderPromptCard(it, 'cf-card', 'cf')).join('')}
+              </div>
+            </div>
+          </details>
+        `
+      ).join('');
+
+      // Render Slash Commands
+      const slashGrid = document.getElementById('slash-grid');
+      slashGrid.innerHTML = SLASH_COMMANDS.map((c) => {
+        const cid = `cmd-${c.cmd.slice(1)}`;
+        const blob = `${c.cmd} ${c.desc} ${c.prompt}`.toLowerCase();
+        return `
+          <article class="skill-card cmd-card" data-search="${escapeHtml(blob)}">
+            <div class="card-top">
+              <div class="skill-slug">${escapeHtml(c.cmd)}</div>
+              <span class="skill-tag">斜杠命令</span>
+            </div>
+            <p class="skill-when">${escapeHtml(c.desc)}</p>
+            <div class="prompt-box">
+              <div class="prompt-bar">
+                <span class="prompt-label">COMMAND</span>
+                <span class="copy-wrap">
+                  <button
+                    type="button"
+                    class="copy-button"
+                    command="--copy"
+                    commandfor="${cid}"
+                    aria-label="复制 ${escapeHtml(c.cmd)} 命令"
+                  >
+                    复制
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre class="prompt-text" id="${cid}" data-template="${escapeHtml(c.prompt)}">${escapeHtml(c.prompt)}</pre>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Render Companion CLIs
+      const cliGrid = document.getElementById('cli-grid');
+      cliGrid.innerHTML = COMPANION_CLIS.map((it) => renderPromptCard(it, 'cli-card', 'cli')).join('');
+
+      // Render Scenario Pills
+      const scenariosRow = document.getElementById('scenarios-row');
+      SCENARIOS.forEach((sc) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scenario-pill';
+        btn.textContent = sc.label;
+        btn.dataset.scenarioId = sc.id;
+        btn.setAttribute('aria-pressed', 'false');
+        scenariosRow.appendChild(btn);
+      });
+
+      // --- Context Placeholder Substitution ---
+      const contextInput = document.getElementById('context-input');
+      const clearContextBtn = document.getElementById('clear-context');
+      let activeScenario = null;
+
+      function applyContext() {
+        const val = contextInput.value.trim();
+        const replacement = val || '[目标任务/模块]';
+        clearContextBtn.classList.toggle('visible', val.length > 0);
+        document.querySelectorAll('.prompt-text[data-template]').forEach((el) => {
+          el.textContent = el.dataset.template.replaceAll('{ctx}', replacement);
+        });
+        if (activeScenario) {
+          document.getElementById('scenario-prompt-text').textContent = activeScenario.prompt.replaceAll(
+            '{ctx}',
+            replacement
+          );
+        }
+      }
+      contextInput.addEventListener('input', applyContext);
+      clearContextBtn.addEventListener('click', () => {
+        contextInput.value = '';
+        applyContext();
+        contextInput.focus();
+      });
+      applyContext();
+
+      // --- Scenario Selection ---
+      const scenarioPreview = document.getElementById('scenario-preview');
+      const scenarioTitle = document.getElementById('scenario-title');
+      const scenarioPromptText = document.getElementById('scenario-prompt-text');
+      const resetScenarioBtn = document.getElementById('reset-scenario');
+
+      function selectScenario(sc) {
+        if (activeScenario && activeScenario.id === sc.id) {
+          clearScenario();
+          return;
+        }
+        activeScenario = sc;
+        document.querySelectorAll('.scenario-pill').forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.scenarioId === sc.id ? 'true' : 'false');
+        });
+        scenarioTitle.textContent = `${sc.label}（串联 ${sc.skills.length} 个核心 Skill）`;
+        const replacement = contextInput.value.trim() || '[目标任务/模块]';
+        scenarioPromptText.textContent = sc.prompt.replaceAll('{ctx}', replacement);
+        scenarioPreview.classList.add('visible');
+
+        const set = new Set(sc.skills);
+        document.querySelectorAll('.skill-card[data-skill-id]').forEach((card) => {
+          card.classList.toggle('is-highlighted', set.has(card.dataset.skillId));
+        });
+      }
+
+      function clearScenario() {
+        activeScenario = null;
+        document.querySelectorAll('.scenario-pill').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        scenarioPreview.classList.remove('visible');
+        document.querySelectorAll('.skill-card.is-highlighted').forEach((c) => c.classList.remove('is-highlighted'));
+      }
+
+      scenariosRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.scenario-pill');
+        if (!btn) return;
+        const sc = SCENARIOS.find((s) => s.id === btn.dataset.scenarioId);
+        if (sc) selectScenario(sc);
+      });
+      resetScenarioBtn.addEventListener('click', clearScenario);
+
+      // --- Live Search & Cloudflare Auto-Expand ---
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search');
+      const visibleCount = document.getElementById('visible-count');
+      const emptyState = document.getElementById('empty-state');
+      const cfToggleAllBtn = document.getElementById('cf-toggle-all');
+      const manualOpenGroups = new Set();
+
+      cfAccordion.addEventListener(
+        'toggle',
+        (e) => {
+          const d = e.target;
+          if (!d.matches('.cf-group')) return;
+          if (!searchInput.value.trim()) {
+            if (d.open) manualOpenGroups.add(d.dataset.cfIdx);
+            else manualOpenGroups.delete(d.dataset.cfIdx);
+          }
+          const allOpen = Array.from(cfAccordion.querySelectorAll('.cf-group')).every((x) => x.open);
+          cfToggleAllBtn.setAttribute('aria-expanded', String(allOpen));
+          cfToggleAllBtn.textContent = allOpen ? '收起全部' : '展开全部';
+        },
+        true
+      );
+
+      cfToggleAllBtn.addEventListener('click', () => {
+        const expand = cfToggleAllBtn.getAttribute('aria-expanded') !== 'true';
+        cfAccordion.querySelectorAll('.cf-group').forEach((d) => {
+          d.open = expand;
+          if (expand) manualOpenGroups.add(d.dataset.cfIdx);
+          else manualOpenGroups.delete(d.dataset.cfIdx);
+        });
+      });
+
+      function applySearch() {
+        const q = searchInput.value.trim().toLowerCase();
+        clearSearchBtn.classList.toggle('visible', q.length > 0);
+        let coreShown = 0;
+        let cfShown = 0;
+
+        document.querySelectorAll('.skill-card').forEach((card) => {
+          const match = !q || (card.dataset.search || '').includes(q);
+          card.classList.toggle('is-hidden', !match);
+          if (match) {
+            if (card.classList.contains('core-card')) coreShown++;
+            if (card.classList.contains('cf-card')) cfShown++;
+          }
+        });
+
+        // Hide empty stage sections / subgroups during search
+        document.querySelectorAll('#stages-container .stage-section').forEach((sec) => {
+          const anyVisible = sec.querySelector('.skill-card:not(.is-hidden)') !== null;
+          sec.style.display = anyVisible ? '' : 'none';
+        });
+
+        // Auto-open matching Cloudflare groups; restore manual state when cleared
+        cfAccordion.querySelectorAll('.cf-group').forEach((grp) => {
+          const anyMatch = grp.querySelector('.skill-card:not(.is-hidden)') !== null;
+          if (q) {
+            grp.style.display = anyMatch ? '' : 'none';
+            grp.open = anyMatch;
+          } else {
+            grp.style.display = '';
+            grp.open = manualOpenGroups.has(grp.dataset.cfIdx);
+          }
+        });
+
+        const totalShown = document.querySelectorAll('.skill-card:not(.is-hidden)').length;
+        emptyState.classList.toggle('visible', totalShown === 0);
+        visibleCount.textContent = q
+          ? `匹配 ${coreShown} 核心 + ${cfShown} CF`
+          : '88 Skills · 9 命令 · 4 CLI';
+      }
+
+      searchInput.addEventListener('input', applySearch);
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        applySearch();
+        searchInput.focus();
+      });
+
+      // --- Accessible Copy Button (Invoker Commands + Fallback + VoiceOver repeat handling) ---
+      const copyTimers = new WeakMap();
+      let lastCopyMsg = '';
+
+      function legacyCopy(text) {
+        const prev = document.activeElement;
+        const ta = Object.assign(document.createElement('textarea'), { value: text });
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(ta);
+        ta.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          ta.remove();
+          prev?.focus({ preventScroll: true });
+        }
+      }
+
+      function reportCopy(button, ok) {
+        const tip = button.nextElementSibling;
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let msg = ok ? '已复制' : '复制失败';
+        if (msg === lastCopyMsg) msg += '\u00A0';
+        lastCopyMsg = msg;
+        tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => {
+          tip.textContent = msg;
+        });
+        copyTimers.set(
+          button,
+          setTimeout(() => {
+            button.removeAttribute('data-copied');
+            button.removeAttribute('data-failed');
+            tip.textContent = '';
+          }, 2000)
+        );
+      }
+
+      async function handleCopy(button, target) {
+        const text = target ? target.innerText.trim() : '';
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          reportCopy(button, true);
+        } catch {
+          if (legacyCopy(text)) reportCopy(button, true);
+          else reportCopy(button, false);
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener(
+          'command',
+          (event) => {
+            if (event.command === '--copy') {
+              handleCopy(event.source, event.target);
+            }
+          },
+          true
+        );
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const target = document.getElementById(button.getAttribute('commandfor'));
+          if (target) handleCopy(button, target);
+        });
+      }
+
+      // --- Two-state Dark Mode Toggle (follows dark-mode-toggle guidance) ---
+      const themeToggle = document.getElementById('theme-toggle');
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      const osDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getRenderedScheme() {
+        const stored = (() => {
+          try {
+            return localStorage.getItem('color-scheme');
+          } catch {
+            return null;
+          }
+        })();
+        if (stored === 'light' || stored === 'dark') return stored;
+        return osDarkQuery.matches ? 'dark' : 'light';
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const current = getRenderedScheme();
+        const target = current === 'dark' ? 'light' : 'dark';
+        const system = osDarkQuery.matches ? 'dark' : 'light';
+        try {
+          if (target === system) {
+            localStorage.removeItem('color-scheme');
+            metaColorScheme.content = 'light dark';
+          } else {
+            localStorage.setItem('color-scheme', target);
+            metaColorScheme.content = target;
+          }
+        } catch {
+          metaColorScheme.content = target;
+        }
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'color-scheme') {
+          metaColorScheme.content = e.newValue ?? 'light dark';
+        }
+      });
+
+      // --- TOC Scroll-Spy ---
+      const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+      const tocTargets = tocLinks.map((l) => document.getElementById(l.dataset.target)).filter(Boolean);
+      const onScroll = () => {
+        const y = window.scrollY + 110;
+        let current = tocTargets[0]?.id;
+        for (const el of tocTargets) {
+          if (el.offsetTop <= y) current = el.id;
+        }
+        tocLinks.forEach((l) => l.classList.toggle('active', l.dataset.target === current));
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    </script>
+  </body>
+</html>
