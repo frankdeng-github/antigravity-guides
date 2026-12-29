@@ -632,6 +632,315 @@
         flex: 1;
       }
 
+      body.is-study-view {
+        padding-bottom: 32px;
+      }
+      body.is-study-view .preview-bar {
+        display: none;
+      }
+      .view-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 9px;
+        background: var(--tint);
+        border: 1px solid var(--border);
+      }
+      .view-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-block-size: 28px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .view-tab[aria-selected='true'] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+      .view-badge {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      /* Study Checklist View */
+      .study-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      .study-eyebrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 6px;
+      }
+      .study-header h1 {
+        margin: 0 0 6px;
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 22px;
+      }
+      .study-subtitle {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      .study-progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .study-progress-bar {
+        flex: 1;
+        min-width: 200px;
+        height: 10px;
+        background: var(--tint);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .study-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent), #10b981);
+        transition: width 0.25s ease;
+      }
+      .study-progress-stat {
+        font-size: 13.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .study-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .study-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .study-tab {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .study-tab.active {
+        background: var(--accent);
+        color: light-dark(#ffffff, #0b1413);
+        border-color: var(--accent);
+      }
+      .study-tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .study-search {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-family: inherit;
+        font-size: 13px;
+        width: 210px;
+      }
+      .study-reset {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .study-reset:hover {
+        color: var(--rose);
+        border-color: var(--rose);
+      }
+      .week-block {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 14px;
+        overflow: hidden;
+      }
+      .week-header {
+        padding: 12px 16px;
+        background: var(--tint);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .week-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .phase-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .p1 { background: var(--accent-soft); color: var(--accent); }
+      .p2 { background: light-dark(#eff6ff, #172554); color: light-dark(#2563eb, #60a5fa); }
+      .p3 { background: var(--amber-soft); color: var(--amber); }
+      .p4 { background: light-dark(#f5f3ff, #2e1065); color: light-dark(#7c3aed, #c4b5fd); }
+      .week-progress {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .day-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .day-item {
+        display: grid;
+        grid-template-columns: 24px 62px 1fr auto;
+        gap: 12px;
+        align-items: start;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .day-item:last-child { border-bottom: none; }
+      .day-item.done { background: color-mix(in srgb, var(--tint) 50%, transparent); }
+      .day-item.done .task-title,
+      .day-item.done .task-desc {
+        text-decoration: line-through;
+        color: var(--muted);
+        opacity: 0.7;
+      }
+      .day-check {
+        width: 17px;
+        height: 17px;
+        margin-top: 3px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .day-num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--muted);
+        background: var(--tint);
+        padding: 3px 6px;
+        border-radius: 6px;
+        text-align: center;
+        cursor: pointer;
+      }
+      .task-main { min-width: 0; }
+      .task-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .task-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+      .chip {
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 5px;
+        background: var(--tint);
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .chip.time { background: light-dark(#eff6ff, #172554); color: light-dark(#1d4ed8, #93c5fd); }
+      .chip.practice { background: var(--accent-soft); color: var(--accent); }
+      .task-desc {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .link-btn {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+        border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+        background: var(--accent-soft);
+        padding: 5px 10px;
+        border-radius: 7px;
+        white-space: nowrap;
+      }
+      .link-btn:hover {
+        background: var(--accent);
+        color: light-dark(#ffffff, #0b1413);
+      }
+      .feed-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-top: 20px;
+      }
+      .feed-card h2 { margin: 0 0 6px; font-size: 16.5px; }
+      .feed-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .feed-item {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 12px;
+        background: var(--tint);
+      }
+      .feed-item strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+      .feed-item span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+      .feed-item a { font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 600; }
+      .empty-state {
+        text-align: center;
+        padding: 32px 16px;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
       @media (max-width: 920px) {
         .branch-grid,
         .emergency-grid {
@@ -645,9 +954,17 @@
         .flow-arrow-h {
           display: none;
         }
-        .nav-link {
+        .nav-link,
+        .brand-title {
           display: none;
         }
+        .day-item {
+          grid-template-columns: 24px 1fr;
+          gap: 8px 10px;
+        }
+        .day-num { grid-column: 2; width: fit-content; }
+        .task-main { grid-column: 2; }
+        .link-btn { grid-column: 2; width: fit-content; margin-top: 4px; }
       }
     </style>
   </head>
@@ -655,7 +972,14 @@
     <header class="topbar">
       <div class="topbar-left">
         <span class="brand-badge">AGY</span>
-        <span class="brand-title">Antigravity 研发作战流程图</span>
+        <span class="brand-title">Antigravity 研发作战台</span>
+        <div class="view-tabs" role="tablist" aria-label="主视图切换">
+          <button type="button" class="view-tab" data-view="workflow" role="tab" aria-selected="true">研发作战流程图</button>
+          <button type="button" class="view-tab" data-view="study" role="tab" aria-selected="false">
+            <span>12 周 AI 学习打卡</span>
+            <span class="view-badge" id="topbar-study-badge">0/84</span>
+          </button>
+        </div>
       </div>
       <div class="topbar-right">
         <a class="nav-link" href="./docs/html/remotion-guide.html">Remotion 视频指南 ↗</a>
@@ -666,6 +990,7 @@
       </div>
     </header>
 
+    <div id="view-workflow">
     <main class="wrap">
       <section class="controls" aria-label="阶段筛选与上下文替换">
         <div class="controls-top">
@@ -728,6 +1053,43 @@
         </div>
       </details>
     </main>
+    </div>
+
+    <div id="view-study" hidden>
+      <main class="wrap">
+        <section class="study-header">
+          <div class="study-eyebrow">AI 12-Week Daily Study Checklist</div>
+          <h1>12 周 AI 每日学习打卡清单</h1>
+          <p class="study-subtitle">基于 Suraj Sharma 24 频道清单 + VizuaraAI 编排。工作日约 1 小时，周末 2–3 小时动手实战；勾选进度自动保存在本机浏览器。</p>
+          <div class="study-progress-wrap">
+            <div class="study-progress-bar"><div class="study-progress-fill" id="study-progress-fill"></div></div>
+            <div class="study-progress-stat" id="study-progress-stat">已完成 0 / 84 天（0%）</div>
+          </div>
+        </section>
+
+        <div class="study-controls">
+          <div class="study-tabs" id="study-phase-tabs">
+            <button type="button" class="study-tab active" data-study-phase="all">全部 12 周</button>
+            <button type="button" class="study-tab" data-study-phase="1">阶段一：直觉启蒙（W1-2）</button>
+            <button type="button" class="study-tab" data-study-phase="2">阶段二：手写拆解（W3-5）</button>
+            <button type="button" class="study-tab" data-study-phase="3">阶段三：工程落地（W6-9）</button>
+            <button type="button" class="study-tab" data-study-phase="4">阶段四：定向深挖（W10-12）</button>
+          </div>
+          <div class="study-tools">
+            <input type="search" class="study-search" id="study-search" placeholder="搜索频道、主题或关键词..." aria-label="搜索学习任务" />
+            <button type="button" class="study-reset" id="study-reset-btn">重置进度</button>
+          </div>
+        </div>
+
+        <div id="study-schedule"></div>
+
+        <section class="feed-card">
+          <h2>日常信息流订阅清单（融入通勤/散步，不占主线时间）</h2>
+          <p class="study-subtitle" style="margin-bottom:0;">以下频道用于保持行业敏锐度，建议固定在碎片时间收听或每周集中扫一眼，避免打断主线实战。</p>
+          <div class="feed-grid" id="study-feeds"></div>
+        </section>
+      </main>
+    </div>
 
     <div class="preview-bar">
       <span class="preview-status" id="preview-status" role="status">就绪</span>
@@ -1491,6 +1853,325 @@
           metaColorScheme.content = e.newValue ?? 'light dark';
         }
       });
+
+      // --- Top-Level View Switcher (#workflow / #study) ---
+      const viewWorkflowEl = document.getElementById('view-workflow');
+      const viewStudyEl = document.getElementById('view-study');
+      const viewTabBtns = Array.from(document.querySelectorAll('.view-tab'));
+
+      function setView(viewName, updateHash = true) {
+        const isStudy = viewName === 'study';
+        viewWorkflowEl.hidden = isStudy;
+        viewStudyEl.hidden = !isStudy;
+        document.body.classList.toggle('is-study-view', isStudy);
+        viewTabBtns.forEach((b) => {
+          b.setAttribute('aria-selected', b.dataset.view === (isStudy ? 'study' : 'workflow') ? 'true' : 'false');
+        });
+        if (updateHash) {
+          const targetHash = isStudy ? '#study' : '#workflow';
+          if (location.hash !== targetHash) {
+            history.replaceState(null, '', targetHash);
+          }
+        }
+      }
+
+      viewTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setView(btn.dataset.view, true));
+      });
+      window.addEventListener('hashchange', () => {
+        setView(location.hash === '#study' ? 'study' : 'workflow', false);
+      });
+      setView(location.hash === '#study' ? 'study' : 'workflow', false);
+
+      // --- 12-Week AI Daily Study Checklist ---
+      const ytSearch = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+      const WEEKS = [
+        {
+          week: 1, phase: 1, phaseLabel: "阶段一 · 直觉启蒙",
+          title: "第 1 周：神经网络直觉 + 白板手推 GPT",
+          days: [
+            { day: 1, ch: "3Blue1Brown", title: "Deep Learning Ch.1 & Ch.2：神经网络与梯度下降", time: "45 分钟", type: "原理", desc: "建立权重、偏置、损失函数与梯度下降的几何直觉，不纠结推导细节。", url: ytSearch("3Blue1Brown But what is a neural network") },
+            { day: 2, ch: "3Blue1Brown", title: "Deep Learning Ch.3 & Ch.4：反向传播直觉", time: "40 分钟", type: "原理", desc: "理解误差如何从输出层逐层回传更新参数，记下链式法则的核心作用。", url: ytSearch("3Blue1Brown What is backpropagation really doing") },
+            { day: 3, ch: "3Blue1Brown", title: "Deep Learning Ch.5：But what is a GPT?（Transformer 视觉导论）", time: "45 分钟", type: "原理", desc: "看懂 Token、Embedding、向量空间以及 Next-Token Prediction 的完整流程。", url: ytSearch("3Blue1Brown But what is a GPT Visual intro to transformers") },
+            { day: 4, ch: "3Blue1Brown", title: "Deep Learning Ch.6 & Ch.7：Attention 机制与模型如何存储知识", time: "50 分钟", type: "原理", desc: "重点看 Query/Key/Value 如何动态更新词向量，以及 MLP 层在知识记忆中的角色。", url: ytSearch("3Blue1Brown Attention in transformers visually explained") },
+            { day: 5, ch: "StatQuest", title: "Attention for Neural Networks & Transformer Clearly Explained", time: "50 分钟", type: "原理", desc: "用 Josh Starmer 的极简步进图再过一遍 Self-Attention 与位置编码，巩固直觉。", url: "https://www.youtube.com/watch?v=zxQyTK8quyY" },
+            { day: 6, ch: "VizuaraAI", title: "2 小时无代码白板手推 GPT（上半场：词表、Embedding 与 Attention 矩阵）", time: "90 分钟", type: "实战推演", desc: "拿纸笔跟着 100 词表和 4 维向量手算一遍矩阵维度变化，彻底告别维度恐惧。", url: ytSearch("Vizuara GPT whiteboard from scratch 100 vocab 4 dimensional") },
+            { day: 7, ch: "VizuaraAI", title: "2 小时无代码白板手推 GPT（下半场：MLP、Softmax 与参数分布）+ 本周复盘", time: "90 分钟", type: "实战推演", desc: "算完整个前向传播并画出一页 A4 纸的 GPT 结构脑图，用大白话复述一遍。", url: ytSearch("Vizuara Build a Small Language Model From Scratch") }
+          ]
+        },
+        {
+          week: 2, phase: 1, phaseLabel: "阶段一 · 直觉启蒙",
+          title: "第 2 周：fast.ai 自顶向下建立实战手感",
+          days: [
+            { day: 8, ch: "fast.ai", title: "Practical Deep Learning for Coders: Lesson 1（前半段）", time: "50 分钟", type: "实战", desc: "了解自顶向下的学习方法，配置免费 GPU 环境（Kaggle / Colab）。", url: "https://www.youtube.com/watch?v=8SF_h3xF3cE" },
+            { day: 9, ch: "fast.ai", title: "Lesson 1（后半段）+ 跑通第一个图像分类 Notebook", time: "60 分钟", type: "实战", desc: "亲手运行官方 Notebook，换一组自己的图片类别重新训练一次。", url: "https://course.fast.ai/" },
+            { day: 10, ch: "fast.ai", title: "Lesson 2（前半段）：从模型到生产部署", time: "50 分钟", type: "实战", desc: "学习数据清洗、Gradio 界面搭建以及模型导出的标准流程。", url: ytSearch("fast.ai Practical Deep Learning for Coders Lesson 2") },
+            { day: 11, ch: "fast.ai", title: "Lesson 2（后半段）+ 部署你的第一个 Web 小应用", time: "60 分钟", type: "实战", desc: "把前两天训练的模型打包成可访问的 Gradio Demo（Hugging Face Spaces 或本地）。", url: "https://course.fast.ai/" },
+            { day: 12, ch: "fast.ai", title: "Lesson 3（前半段）：神经网络底层与 SGD 实战", time: "50 分钟", type: "实战", desc: "看 Jeremy Howard 如何用最简单的矩阵与非线性函数讲透深度学习本质。", url: ytSearch("fast.ai Practical Deep Learning for Coders Lesson 3") },
+            { day: 13, ch: "fast.ai", title: "Lesson 3（后半段）+ 跟着写一个极简梯度下降循环", time: "90 分钟", type: "实战", desc: "在 Notebook 里手写最小化 Loss 的循环，把第 1 周的直觉落到代码上。", url: "https://course.fast.ai/" },
+            { day: 14, ch: "阶段复盘", title: "阶段一总结：输出 1 篇《我理解的 GPT 与深度学习》笔记", time: "60 分钟", type: "里程碑", desc: "用自己的话写清 Token、Attention、微调和部署流程，顺带看 1 期 AI Explained。", url: ytSearch("AI Explained youtube") }
+          ]
+        },
+        {
+          week: 3, phase: 2, phaseLabel: "阶段二 · 手写拆解",
+          title: "第 3 周：Karpathy Zero to Hero（micrograd 与 makemore 基础）",
+          days: [
+            { day: 15, ch: "Andrej Karpathy", title: "Building micrograd（0:00 - 1:10）：自动求导引擎原理", time: "60 分钟", type: "手写代码", desc: "新建 Python 文件，跟着敲 Value 类和前向计算图。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 16, ch: "Andrej Karpathy", title: "Building micrograd（1:10 - 2:25）：实现反向传播与迷你 MLP", time: "75 分钟", type: "手写代码", desc: "用纯 Python（不靠 PyTorch）跑通一个两层神经网络训练。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 17, ch: "Andrej Karpathy", title: "Building makemore Part 1（前半段）：Bigram 字符级语言模型", time: "60 分钟", type: "手写代码", desc: "熟悉 torch.Tensor 操作、概率统计采样与负对数似然损失（NLL）。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 18, ch: "Andrej Karpathy", title: "Building makemore Part 1（后半段）：用神经网络重构 Bigram", time: "60 分钟", type: "手写代码", desc: "对比计数法与神经网络梯度优化法，体会二者在数学上的等价性。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 19, ch: "Andrej Karpathy", title: "Building makemore Part 2：MLP 语言模型", time: "75 分钟", type: "手写代码", desc: "实现词嵌入查表、学习率衰减以及 train/dev/test 划分。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 20, ch: "动手练习", title: "调优你的 makemore MLP 模型", time: "90 分钟", type: "实战", desc: "尝试调整 Embedding 维度、隐藏层大小和学习率，把验证集 Loss 压到更低。", url: "https://www.youtube.com/@AndrejKarpathy/playlists" },
+            { day: 21, ch: "fast.ai", title: "Lesson 4：自然语言处理（NLP）与 Hugging Face 微调", time: "90 分钟", type: "实战", desc: "把底层手写和工业界现成工具（Hugging Face Transformers）对照起来看。", url: ytSearch("fast.ai Practical Deep Learning for Coders Lesson 4") }
+          ]
+        },
+        {
+          week: 4, phase: 2, phaseLabel: "阶段二 · 手写拆解",
+          title: "第 4 周：Karpathy 深入训练诊断 + 准备进入 GPT",
+          days: [
+            { day: 22, ch: "Andrej Karpathy", title: "makemore Part 3（前半段）：激活值分布与梯度消失诊断", time: "60 分钟", type: "手写代码", desc: "学习如何观察每层激活值和梯度直方图，定位深层网络训不动的根源。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 23, ch: "Andrej Karpathy", title: "makemore Part 3（后半段）：手写 BatchNorm 与诊断工具", time: "60 分钟", type: "手写代码", desc: "理解归一化层为何能让深层网络稳定收敛。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 24, ch: "Andrej Karpathy", title: "makemore Part 4（精看）：Becoming a Backprop Ninja", time: "60 分钟", type: "手写代码", desc: "至少看懂 CrossEntropy 和线性层的手动张量求导，其余部分可按兴趣选敲。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 25, ch: "Andrej Karpathy", title: "makemore Part 5：Building a WaveNet", time: "60 分钟", type: "手写代码", desc: "熟悉 PyTorch 的模块化写法（torch.nn）和树状分层特征融合。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 26, ch: "StatQuest", title: "按需查漏：Softmax、Cross-Entropy、Regularization", time: "45 分钟", type: "查漏补缺", desc: "把前 4 天敲代码时一知半解的数学概念逐个扫清。", url: ytSearch("StatQuest Softmax Cross Entropy") },
+            { day: 27, ch: "fast.ai", title: "Lesson 5 & 6：从零写训练循环 + 表格/决策树对照", time: "120 分钟", type: "实战", desc: "理解何时该用神经网络、何时传统模型更高效，补全实用 ML 拼图。", url: ytSearch("fast.ai Practical Deep Learning for Coders Lesson 5") },
+            { day: 28, ch: "轻松复盘", title: "整理 PyTorch 常用张量与模块速查笔记 + 看 2 期 Two Minute Papers", time: "60 分钟", type: "复盘", desc: "总结张量维度广播（Broadcasting）、view/transpose 等高频踩坑点。", url: ytSearch("Two Minute Papers youtube") }
+          ]
+        },
+        {
+          week: 5, phase: 2, phaseLabel: "阶段二 · 手写拆解",
+          title: "第 5 周：从零手写 GPT + PyTorch Transformer 源码精讲",
+          days: [
+            { day: 29, ch: "Andrej Karpathy", title: "Let's build GPT（0:00 - 1:00）：数据管线与自注意力数学技巧", time: "60 分钟", type: "手写代码", desc: "重点吃透用下三角矩阵实现因果掩码（Causal Masking）的矩阵乘法技巧。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 30, ch: "Andrej Karpathy", title: "Let's build GPT（1:00 - 1:56）：Multi-Head、残差连接与 LayerNorm", time: "70 分钟", type: "手写代码", desc: "拼装出完整的 Decoder-only Transformer，跑通文本生成。", url: "https://karpathy.ai/zero-to-hero.html" },
+            { day: 31, ch: "Andrej Karpathy", title: "Tokenizer 专题（Let's build the GPT Tokenizer 精华段）", time: "60 分钟", type: "手写代码", desc: "理解 BPE 分词原理，明白为什么大模型经常数不清字母或算错中文长度。", url: ytSearch("Andrej Karpathy Let's build the GPT Tokenizer") },
+            { day: 32, ch: "Umar Jamil", title: "Attention is all you need 论文架构与数学全解", time: "65 分钟", type: "原理深化", desc: "对照原始论文图解 Encoder-Decoder 与纯 Decoder（GPT）的差异。", url: ytSearch("Umar Jamil Attention is all you need Transformer Model explanation") },
+            { day: 33, ch: "Umar Jamil", title: "Coding a Transformer from scratch on PyTorch（核心模块对照）", time: "65 分钟", type: "手写代码", desc: "对比 Karpathy 的极简风格与 Umar Jamil 的工程化类封装写法。", url: "https://www.youtube.com/watch?v=ISNdQcPhsts" },
+            { day: 34, ch: "Umar Jamil", title: "选修：LLaMA 现代改进（KV-Cache、RoPE、RMSNorm、GQA）", time: "75 分钟", type: "原理深化", desc: "搞懂现代开源大模型（Llama / Qwen / DeepSeek 等）相比原始 GPT 的关键演进。", url: "https://www.youtube.com/@umarjamilai/videos" },
+            { day: 35, ch: "阶段里程碑", title: "用自己的语料跑通迷你 GPT 训练与采样，提交 Git 仓库", time: "120 分钟", type: "里程碑", desc: "换一份中文或英文小语料训练你的 nanoGPT，观察生成效果并记录笔记。", url: "https://karpathy.ai/zero-to-hero.html" }
+          ]
+        },
+        {
+          week: 6, phase: 3, phaseLabel: "阶段三 · 工程落地",
+          title: "第 6 周：AI 工程核心范式与 Agent 编程工作流",
+          days: [
+            { day: 36, ch: "AI Engineer", title: "精选演讲：AI 工程架构与 Context Engineering / Agent Harness", time: "50 分钟", type: "工程架构", desc: "建立生产级视角：Prompt、上下文管理、工具调用与评测比单纯换模型更关键。", url: ytSearch("AI Engineer Agent Harness Context Engineering") },
+            { day: 37, ch: "Cole Medin", title: "AI Agent 入门架构：工具调用、记忆与知识库连接", time: "50 分钟", type: "Agent 实战", desc: "选看 Cole Medin 近期关于构建可靠 AI Agent 的核心教程，理清组件边界。", url: ytSearch("Cole Medin build AI Agents") },
+            { day: 38, ch: "Cole Medin", title: "跟着搭一个带工具调用和 RAG 检索的最小 Agent", time: "60 分钟", type: "Agent 实战", desc: "本地跑通一个能查文档、调函数、输出结构化结果的原型。", url: ytSearch("Cole Medin AI Agent RAG tutorial") },
+            { day: 39, ch: "IndyDevDan", title: "智能体编程工作流（Agentic Coding）核心理念", time: "50 分钟", type: "开发工作流", desc: "学习如何把 AI 编程助手从“自动补全”升级为可编排的工程代理。", url: ytSearch("IndyDevDan agentic coding workflow") },
+            { day: 40, ch: "IndyDevDan", title: "多 Agent 协同、上下文规范与自动化验证实践", time: "50 分钟", type: "开发工作流", desc: "把学到的提示词规范、验证脚本或任务拆解方式直接用到你当前的开发项目里。", url: ytSearch("IndyDevDan multi agent coding") },
+            { day: 41, ch: "Theo (t3.gg)", title: "AI 开发工具链与全栈工程评测精选（2 期）", time: "60 分钟", type: "工具选型", desc: "了解一线全栈开发者对 AI IDE、SDK 和前后端集成痛点的真实判断。", url: ytSearch("Theo t3.gg AI coding tools") },
+            { day: 42, ch: "周末实战", title: "改造你自己的 AI 编程工作流（编写项目规范 + 验证脚本）", time: "120 分钟", type: "实战", desc: "挑一个你正在做的项目，整理一份清晰的 Agent 指令文档与自动化检查流程。", url: ytSearch("IndyDevDan youtube") }
+          ]
+        },
+        {
+          week: 7, phase: 3, phaseLabel: "阶段三 · 工程落地",
+          title: "第 7 周：RAG、智能体框架与应用型 LLM 开发",
+          days: [
+            { day: 43, ch: "LangChain", title: "RAG 与 Agent 编排基础（LangGraph 状态机与循环控制）", time: "50 分钟", type: "框架", desc: "理解为什么复杂 Agent 需要显式状态图、条件分支与人工介入节点（HITL）。", url: ytSearch("LangChain LangGraph agents tutorial") },
+            { day: 44, ch: "LangChain", title: "Agent 评测（Evals）与可观测性基础", time: "50 分钟", type: "框架", desc: "学会用测试集而非“凭感觉试两句”来衡量 Prompt 或模型改动是否退化。", url: ytSearch("LangChain agent evaluation") },
+            { day: 45, ch: "Sam Witteveen", title: "应用型 LLM 教程：Function Calling 与结构化输出实战", time: "50 分钟", type: "实战", desc: "掌握让大模型稳定输出 JSON Schema、安全调用外部 API 的技巧。", url: ytSearch("Sam Witteveen LLM agents tutorial") },
+            { day: 46, ch: "Sam Witteveen", title: "高级 RAG 策略：切片、重排（Rerank）与混合检索", time: "50 分钟", type: "实战", desc: "对比基础向量检索与关键词+语义混合检索的效果差异。", url: ytSearch("Sam Witteveen RAG tutorial") },
+            { day: 47, ch: "Cole Medin", title: "Agent 可靠性测试与 MCP（Model Context Protocol）集成", time: "50 分钟", type: "Agent 实战", desc: "了解如何用统一协议给 Agent 接入本地文件、数据库或第三方服务。", url: ytSearch("Cole Medin MCP AI Agents") },
+            { day: 48, ch: "周末实战", title: "搭建“个人知识库问答 + 工具调用”原型（上）", time: "120 分钟", type: "实战", desc: "导入你自己的 Markdown/PDF 文档，跑通检索、引用溯源与回答生成。", url: ytSearch("LangChain RAG from scratch") },
+            { day: 49, ch: "周末实战", title: "搭建“个人知识库问答 + 工具调用”原型（下）：写 10 条评测用例", time: "120 分钟", type: "实战", desc: "给原型准备 10 个真实问题验证准确率和幻觉率，针对性调优切片或 Prompt。", url: ytSearch("AI Engineer evals") }
+          ]
+        },
+        {
+          week: 8, phase: 3, phaseLabel: "阶段三 · 工程落地",
+          title: "第 8 周：n8n 自动化工作流 + 本地开源大模型部署",
+          days: [
+            { day: 50, ch: "Nick Saraev", title: "n8n + AI 自动化入门：触发器、节点与 LLM 串联", time: "50 分钟", type: "自动化", desc: "理解低代码编排与代码开发的分工：把胶水活交给 n8n，把核心逻辑留给代码。", url: ytSearch("Nick Saraev n8n AI automation") },
+            { day: 51, ch: "Nick Saraev", title: "n8n 实战案例拆解：内容采集、自动总结与多端推送", time: "50 分钟", type: "自动化", desc: "跟着拆解一个完整业务流，记录错误处理（Error Trigger）与重试机制。", url: ytSearch("Nick Saraev n8n AI agent workflow") },
+            { day: 52, ch: "Matthew Berman", title: "本地大模型生态与开源模型横评（Ollama / LM Studio）", time: "45 分钟", type: "本地部署", desc: "掌握量化格式（FP8/Q4/Q8）、显存/统一内存估算与本地 API 暴露方法。", url: ytSearch("Matthew Berman local LLM Ollama") },
+            { day: 53, ch: "Matthew Berman", title: "本地开源模型实战：把本地推理接口接入 Agent 或客户端", time: "60 分钟", type: "本地部署", desc: "在本地跑起一个主流开源模型，用 OpenAI 兼容接口测试延迟与工具调用能力。", url: ytSearch("Matthew Berman local AI agent") },
+            { day: 54, ch: "综合对比", title: "云端强模型 vs 本地小模型分层路由设计", time: "45 分钟", type: "架构设计", desc: "梳理哪些任务适合本地免费跑（清洗/分类/摘要），哪些必须交由云端旗舰模型。", url: ytSearch("AI Engineer model routing") },
+            { day: 55, ch: "周末实战", title: "用 n8n + 本地/云端模型搭建 1 条真实自动化管线（上）", time: "120 分钟", type: "实战", desc: "例如：定时抓取订阅源 -> LLM 去重总结 -> 推送到邮箱/笔记/通讯工具。", url: ytSearch("Nick Saraev n8n") },
+            { day: 56, ch: "周末实战", title: "完善自动化管线（下）：异常告警、成本统计与长期运行", time: "120 分钟", type: "实战", desc: "补上超时处理、失败通知和日志记录，确保无人值守能稳定跑一周。", url: ytSearch("Nick Saraev n8n error handling") }
+          ]
+        },
+        {
+          week: 9, phase: 3, phaseLabel: "阶段三 · 工程落地",
+          title: "第 9 周：阶段三综合交付周（打造你的代表作）",
+          days: [
+            { day: 57, ch: "项目攻坚", title: "确定代表作需求边界与验收标准（1 页设计文档）", time: "60 分钟", type: "项目实战", desc: "从你真实工作/生活痛点出发，选定 1 个核心项目（如专属研究助手或内容自动化系统）。", url: ytSearch("AI Engineer production agents") },
+            { day: 58, ch: "项目攻坚", title: "搭建数据输入与核心 Agent / 工作流骨架", time: "60 分钟", type: "项目实战", desc: "先把端到端最小闭环跑通，不提前过度设计。", url: ytSearch("Cole Medin AI agent") },
+            { day: 59, ch: "项目攻坚", title: "接入工具调用、结构化输出与本地/云端混合路由", time: "60 分钟", type: "项目实战", desc: "验证工具调用稳定性，处理异常返回和空结果。", url: ytSearch("IndyDevDan agentic") },
+            { day: 60, ch: "项目攻坚", title: "补齐评测脚本与日志追踪", time: "60 分钟", type: "项目实战", desc: "记录每次运行的耗时、Token 消耗与输出质量。", url: ytSearch("LangChain evaluation") },
+            { day: 61, ch: "项目攻坚", title: "封装交互入口（Web UI / CLI / 定时触发）", time: "60 分钟", type: "项目实战", desc: "让它真正顺手好用，而不是只能靠手动改脚本触发。", url: ytSearch("Theo t3.gg AI app") },
+            { day: 62, ch: "项目攻坚", title: "真实场景连续测试与 Bug 修复", time: "120 分钟", type: "项目实战", desc: "用 20 条真实任务压测，修复边界情况与提示词漏洞。", url: ytSearch("Sam Witteveen") },
+            { day: 63, ch: "阶段里程碑", title: "正式上线自用 + 撰写复盘文档（踩坑与架构图）", time: "90 分钟", type: "里程碑", desc: "恭喜完成从 0 到工程落地！把复盘整理成文，沉淀为自己的工程方法论。", url: ytSearch("AI Engineer") }
+          ]
+        },
+        {
+          week: 10, phase: 4, phaseLabel: "阶段四 · 定向深挖",
+          title: "第 10 周：高校体系补强（Stanford & MIT 按需选修）",
+          days: [
+            { day: 64, ch: "Stanford Online", title: "Stanford Transformers & LLMs 专题课（第 1 讲）", time: "60 分钟", type: "系统深化", desc: "从高校前沿视角系统梳理现代 LLM 架构、预训练与缩放定律（Scaling Laws）。", url: ytSearch("Stanford Online Transformers LLMs lecture") },
+            { day: 65, ch: "Stanford Online", title: "Stanford LLM 专题课：后训练（SFT / RLHF / DPO / 推理模型）", time: "60 分钟", type: "系统深化", desc: "理解模型如何从“续写文本”进化到“遵循指令与深度推理”。", url: ytSearch("Stanford Online RLHF post training LLM") },
+            { day: 66, ch: "MIT OpenCourseWare", title: "MIT 线性代数/深度学习薄弱点定向补课（第 1 节）", time: "50 分钟", type: "基础补强", desc: "只挑前 9 周感到吃力的数学块（如矩阵分解、特征值或概率分布）精准补齐。", url: ytSearch("MIT OpenCourseWare Gilbert Strang linear algebra") },
+            { day: 67, ch: "MIT OpenCourseWare", title: "MIT 深度学习专题选看（第 2 节）", time: "50 分钟", type: "基础补强", desc: "结合已有的动手经验回看学院派课程，体会“先实战再补理论”的高吸收率。", url: ytSearch("MIT OpenCourseWare deep learning") },
+            { day: 68, ch: "AI Engineer", title: "深挖 1 个前沿工程主题（如 Memory、Multi-Agent 或 Voice AI）", time: "50 分钟", type: "前沿工程", desc: "按你后续产品方向任选 1-2 场高质量大会演讲做笔记。", url: ytSearch("AI Engineer World's Fair keynote") },
+            { day: 69, ch: "周末精读", title: "把本周学到的 1 个后训练/推理概念用笔记梳理透彻", time: "90 分钟", type: "深化", desc: "画出预训练 -> SFT -> RL 对齐 -> 推理时扩展（Test-Time Compute）全景图。", url: ytSearch("Stanford Online LLM") },
+            { day: 70, ch: "深度播客", title: "Dwarkesh Patel：听完 1 期顶级 AI 实验室创始人/研究员长访谈", time: "90 分钟", type: "行业视野", desc: "散步或休息时听，思考技术演进的 3-5 年终局而非只盯本周新闻。", url: ytSearch("Dwarkesh Patel podcast AI") }
+          ]
+        },
+        {
+          week: 11, phase: 4, phaseLabel: "阶段四 · 定向深挖",
+          title: "第 11 周：论文精读方法与 ML 系统底层",
+          days: [
+            { day: 71, ch: "Yannic Kilcher", title: "论文深度拆解（第 1 篇）：选 1 篇近期重要大模型/推理架构论文", time: "55 分钟", type: "论文精读", desc: "重点学 Yannic 如何快速抓论文核心贡献、读实验表格和识别局限性。", url: ytSearch("Yannic Kilcher paper explained") },
+            { day: 72, ch: "Yannic Kilcher", title: "亲自打开昨天视频对应的 arXiv 原文精读摘要与核心图表", time: "50 分钟", type: "论文精读", desc: "完成“看拆解 -> 读原文”的过渡，以后能自己直接啃一手论文。", url: ytSearch("Yannic Kilcher youtube") },
+            { day: 73, ch: "The AI Epiphany", title: "Aleksa Gordić：ML 系统与底层研究实现精选（第 1 期）", time: "50 分钟", type: "ML 系统", desc: "关注训练效率、推理加速、分布式或前沿模型开源复现思路。", url: ytSearch("The AI Epiphany Aleksa Gordic") },
+            { day: 74, ch: "The AI Epiphany", title: "Aleksa Gordić：源码/系统拆解精选（第 2 期）", time: "50 分钟", type: "ML 系统", desc: "对照 GitHub 代码库理解研究论文如何落地为高效工程实现。", url: ytSearch("The AI Epiphany paper implementation") },
+            { day: 75, ch: "Umar Jamil", title: "硬核选修：FlashAttention / 量化（Quantization）或 LoRA 原理", time: "60 分钟", type: "ML 系统", desc: "挑一个与你最相关的推理优化或微调技术（如 LoRA / 量化）彻底看懂。", url: "https://www.youtube.com/@umarjamilai/videos" },
+            { day: 76, ch: "周末实战", title: "尝试复现 1 个论文小技巧或微调 1 个开源小模型（LoRA）", time: "120 分钟", type: "实战", desc: "哪怕只是用现成框架在极小数据集上跑一次 LoRA，也能彻底打通微调认知。", url: ytSearch("Umar Jamil LoRA from scratch") },
+            { day: 77, ch: "行业播客", title: "No Priors：听 1 期 AI 创业与风投深度对谈", time: "60 分钟", type: "商业视野", desc: "从商业模式、护城河与落地场景角度反推自己的技术选型。", url: ytSearch("No Priors podcast") }
+          ]
+        },
+        {
+          week: 12, phase: 4, phaseLabel: "阶段四 · 定向深挖",
+          title: "第 12 周：跨界拓展 + 搭建长期演进的个人 AI 系统",
+          days: [
+            { day: 78, ch: "James Bruton", title: "跨界视野：机器人、传感器与具身智能硬件项目精选", time: "45 分钟", type: "跨界拓展", desc: "看物理世界中的控制与 AI 结合，拓展纯软件之外的想象力。", url: ytSearch("James Bruton robot AI") },
+            { day: 79, ch: "AI Explained", title: "深度学习评测基准与模型真实能力拆解（2 期）", time: "45 分钟", type: "行业洞察", desc: "学会辨别营销跑分与真实可用能力，建立自己的模型评估直觉。", url: ytSearch("AI Explained benchmarks") },
+            { day: 80, ch: "工作流迭代", title: "回访第 9 周交付的代表作：用新学到的评测/路由思路做一次升级", time: "60 分钟", type: "项目迭代", desc: "优化成本、响应速度或准确率，形成持续迭代习惯。", url: ytSearch("AI Engineer") },
+            { day: 81, ch: "信息源减法", title: "整理你的固定订阅清单：保留 5-7 个最高信噪比频道", time: "45 分钟", type: "体系化", desc: "把 25 个频道分为“常看/按需查/退订”，避免未来陷入信息过载。", url: ytSearch("Matt Wolfe AI news") },
+            { day: 82, ch: "知识库沉淀", title: "整理 12 周所有代码仓库、笔记与常用工具清单", time: "60 分钟", type: "体系化", desc: "汇总成你自己的 AI 开发脚手架与知识索引。", url: ytSearch("Fireship AI") },
+            { day: 83, ch: "下阶段规划", title: "确定未来 3 个月的主攻方向（应用产品 / 自动化 / 底层模型）", time: "60 分钟", type: "规划", desc: "从“全面学习者”正式切换为“问题驱动的创造者”。", url: ytSearch("Dwarkesh Patel") },
+            { day: 84, ch: "毕业里程碑", title: "12 周通关复盘：写下你的 AI 能力清单与下一个落地项目！", time: "60 分钟", type: "里程碑", desc: "对照 Day 1 的自己，盘点已经掌握的原理、工具和上线作品。", url: ytSearch("No Priors") }
+          ]
+        }
+      ];
+
+      const FEEDS = [
+        { name: "AI Explained", freq: "每周 1-2 次 · 15-25 分钟", desc: "高信噪比模型发布与能力拆解，拒绝浮夸标题党。", url: ytSearch("AI Explained") },
+        { name: "Fireship", freq: "碎片时间 · 5-10 分钟", desc: "极速技术动态与新工具速览，轻松跟上开发圈热梗。", url: ytSearch("Fireship") },
+        { name: "Two Minute Papers", freq: "碎片时间 · 5-8 分钟", desc: "前沿图形学与 AI 论文 5 分钟视觉速览，激发灵感。", url: ytSearch("Two Minute Papers") },
+        { name: "Matt Wolfe", freq: "每周五 · 20-30 分钟", desc: "AI 工具与行业周报，一次补齐一周热点工具。", url: ytSearch("Matt Wolfe AI news") },
+        { name: "Dwarkesh Patel", freq: "散步/长途 · 1-2 小时", desc: "顶级 AI 实验室创始人与科学家深度访谈。", url: ytSearch("Dwarkesh Patel") },
+        { name: "No Priors", freq: "通勤/健身 · 45-60 分钟", desc: "AI 创业者与一线风投视角，洞察商业化与产品机会。", url: ytSearch("No Priors podcast") }
+      ];
+
+      const STUDY_KEY = "ai_12week_checklist_v1";
+      let studyState = (() => {
+        try { return JSON.parse(localStorage.getItem(STUDY_KEY) || "{}"); }
+        catch { return {}; }
+      })();
+      let studyPhase = "all";
+      let studyQuery = "";
+
+      const studyScheduleEl = document.getElementById("study-schedule");
+      const studyFillEl = document.getElementById("study-progress-fill");
+      const studyStatEl = document.getElementById("study-progress-stat");
+      const topbarStudyBadge = document.getElementById("topbar-study-badge");
+      const studyFeedsEl = document.getElementById("study-feeds");
+
+      function updateStudyProgress() {
+        const total = 84;
+        const done = Object.values(studyState).filter(Boolean).length;
+        const pct = Math.round((done / total) * 100);
+        studyFillEl.style.width = `${pct}%`;
+        studyStatEl.textContent = `已完成 ${done} / ${total} 天（${pct}%）`;
+        topbarStudyBadge.textContent = `${done}/${total}`;
+      }
+
+      function saveStudyState() {
+        try { localStorage.setItem(STUDY_KEY, JSON.stringify(studyState)); } catch {}
+        updateStudyProgress();
+      }
+
+      function renderStudyFeeds() {
+        studyFeedsEl.innerHTML = FEEDS.map((f) => `
+          <div class="feed-item">
+            <strong>${escapeHtml(f.name)}</strong>
+            <span>${escapeHtml(f.freq)} · ${escapeHtml(f.desc)}</span>
+            <a href="${f.url}" target="_blank" rel="noopener noreferrer">去 YouTube 查看 →</a>
+          </div>
+        `).join("");
+      }
+
+      function renderStudySchedule() {
+        const q = studyQuery.trim().toLowerCase();
+        let html = "";
+        for (const w of WEEKS) {
+          if (studyPhase !== "all" && String(w.phase) !== studyPhase) continue;
+          const filteredDays = w.days.filter((d) => {
+            if (!q) return true;
+            return `${d.ch} ${d.title} ${d.desc} ${d.type} day ${d.day} 第${w.week}周`.toLowerCase().includes(q);
+          });
+          if (!filteredDays.length) continue;
+          const weekDone = w.days.filter((d) => studyState[`d_${d.day}`]).length;
+          html += `
+            <section class="week-block">
+              <div class="week-header">
+                <div class="week-title">
+                  <span class="phase-badge p${w.phase}">${escapeHtml(w.phaseLabel)}</span>
+                  <span>${escapeHtml(w.title)}</span>
+                </div>
+                <div class="week-progress">本周进度：${weekDone} / ${w.days.length}</div>
+              </div>
+              <ul class="day-list">
+                ${filteredDays.map((d) => {
+                  const checked = !!studyState[`d_${d.day}`];
+                  const isPractice = d.type.includes("实战") || d.type.includes("手写") || d.type.includes("里程碑");
+                  return `
+                    <li class="day-item ${checked ? "done" : ""}" data-day="${d.day}">
+                      <input type="checkbox" class="day-check" id="chk_${d.day}" ${checked ? "checked" : ""} />
+                      <label for="chk_${d.day}" class="day-num">Day ${d.day}</label>
+                      <div class="task-main">
+                        <div class="task-title">${escapeHtml(d.title)}</div>
+                        <div class="task-meta">
+                          <span class="chip">${escapeHtml(d.ch)}</span>
+                          <span class="chip time">${escapeHtml(d.time)}</span>
+                          <span class="chip ${isPractice ? "practice" : ""}">${escapeHtml(d.type)}</span>
+                        </div>
+                        <div class="task-desc">${escapeHtml(d.desc)}</div>
+                      </div>
+                      <a class="link-btn" href="${d.url}" target="_blank" rel="noopener noreferrer">打开视频</a>
+                    </li>
+                  `;
+                }).join("")}
+              </ul>
+            </section>
+          `;
+        }
+        studyScheduleEl.innerHTML = html || `<div class="empty-state">没有找到匹配的学习任务，试试换个关键词或切换回“全部 12 周”。</div>`;
+        studyScheduleEl.querySelectorAll(".day-check").forEach((chk) => {
+          chk.addEventListener("change", (e) => {
+            const day = e.target.closest(".day-item").dataset.day;
+            studyState[`d_${day}`] = e.target.checked;
+            saveStudyState();
+            renderStudySchedule();
+          });
+        });
+      }
+
+      document.getElementById("study-phase-tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".study-tab");
+        if (!btn) return;
+        document.querySelectorAll(".study-tab").forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        studyPhase = btn.dataset.studyPhase;
+        renderStudySchedule();
+      });
+
+      document.getElementById("study-search").addEventListener("input", (e) => {
+        studyQuery = e.target.value;
+        renderStudySchedule();
+      });
+
+      document.getElementById("study-reset-btn").addEventListener("click", () => {
+        if (confirm("确定要清空所有打卡进度吗？")) {
+          studyState = {};
+          saveStudyState();
+          renderStudySchedule();
+        }
+      });
+
+      renderStudyFeeds();
+      updateStudyProgress();
+      renderStudySchedule();
     </script>
   </body>
 </html>
