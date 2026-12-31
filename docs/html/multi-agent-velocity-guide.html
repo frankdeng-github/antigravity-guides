@@ -1448,7 +1448,7 @@
                 <tr>
                   <th scope="row">远程 Forgejo 互联</th>
                   <td data-label="macOS 本机"><code>~/.ssh/config</code> 配 <code>forgejo-local</code>（<code>ProxyJump fedora</code>）与 <code>forgejo-ts</code> 备用；远程 <code>devflow-pr</code> 零落盘 Token</td>
-                  <td data-label="Fedora">本地 <code>127.0.0.1:12222</code>（SSH）与 <code>13000</code>（HTTP），<code>devflow-pr</code> / <code>devflow-merge</code> / <code>devflow-init</code></td>
+                  <td data-label="Fedora">本地 <code>127.0.0.1:12222</code>（SSH）与 <code>13000</code>（HTTP），<code>devflow-pr</code> / <code>devflow-merge</code>（内置维护类自动合、UI/<code>feat</code> 停 PR 硬边界） / <code>devflow-init</code></td>
                 </tr>
                 <tr>
                   <th scope="row">权威平台与脚手架</th>
@@ -1501,8 +1501,8 @@
                 <tr>
                   <th scope="row"><code>/orchestrating-jj-swarm</code></th>
                   <td data-label="归属阶段">Phase 1 &amp; Phase 2 执行</td>
-                  <td data-label="唯一主责">创建/管理隔离 <code>jj workspace</code>、盯 <code>verify.sh</code> 3 次熔断闭环、执行 Octopus Merge 与清理工作区</td>
-                  <td data-label="标志性产物"><code>jj-parallel-helper</code>（<code>spawn</code> / <code>merge</code> / <code>cleanup</code>）+ <code>subagent-brief-template.md</code></td>
+                  <td data-label="唯一主责">创建/管理隔离 <code>jj workspace</code>、盯 <code>verify.sh</code> 3 次熔断闭环、<strong>失败重试默认换干净子 Agent（Fresh Subagents）</strong>、记 <code>decision.tsv</code> 并执行 Octopus Merge 与清理</td>
+                  <td data-label="标志性产物"><code>jj-parallel-helper</code>（<code>spawn</code> / <code>merge</code> / <code>cleanup</code>）+ <code>subagent-brief-template.md</code> + <code>outputs/&lt;task-date&gt;/decision.tsv</code></td>
                 </tr>
                 <tr>
                   <th scope="row"><code>jj-forgejo-flow</code></th>
@@ -1546,9 +1546,9 @@
                 </tr>
                 <tr>
                   <th scope="row">路线 C · 夜间 <code>/goal</code> 无人值守流（Fedora）</th>
-                  <td data-label="适用特征">Phase 0 已人工拍板、CI/Harness 完善、希望夜间自动跑通并合并入主干的研发任务</td>
-                  <td data-label="推荐编排">Fedora <code>agy</code> CLI + <code>/goal</code>（受隔离 CI 门禁约束）</td>
-                  <td data-label="核心路径"><code>jj squash -u</code> → <code>harness-verify</code> → 推 <code>forgejo</code> → <code>devflow-pr</code> → <code>devflow-merge --goal-mode</code>（生产 CVM 仍禁自动发布）</td>
+                  <td data-label="适用特征">CI/Harness 完善、验收可机械判定的<strong>维护类任务</strong>（<code>fix/perf/chore/refactor/test/docs/ci/build</code> 且不触及核心 <code>ui_globs</code>）</td>
+                  <td data-label="推荐编排">Fedora <code>agy</code> CLI + <code>/goal</code>（受隔离 CI + 自动合并边界硬门禁约束，同步记 <code>decision.tsv</code>）</td>
+                  <td data-label="核心路径"><code>jj squash -u</code> → <code>harness-verify</code> → 推 <code>forgejo</code> → <code>devflow-pr</code> → <code>devflow-merge --goal-mode</code>（<strong>核心 UI 与 <code>feat</code> 新功能默认拦截停 PR 等人拍板</strong>，仅显式 <code>--allow-feature-merge</code> 人工覆写；生产 CVM 严禁自动发布）</td>
                 </tr>
               </tbody>
             </table>
@@ -2581,8 +2581,8 @@ devflow-pr                                   # 自动打开 Fedora Forgejo PR -&
             actor: '执行者：主协调者先建 jj workspace → 多 Agent 并行（推荐 Carbon / Orchestrator）',
             actions: [
               '锁定方式 1：协调者先跑 jj-parallel-helper spawn 建原生 jj workspace，/swarm 一律传 workspace:"inherit" 并在 brief 指定各自绝对路径（禁 workspace:"share"）。',
-              '已配置全局 Skill 与三层策略时，直接发送 Step 4A 的 1 句话「精简版」口令，无需重复粘贴 5 条长规则。',
-              'Phase 0 契约与依赖锁文件严格只读；发现缺口立刻停手报 CONTRACT_BLOCKED。'
+              'Fresh Subagents by Default：失败重试、修 Bug 轮次或切下一队列项默认起全新子 Agent（带原 Brief + 失败报告），避免在被污染上下文里打补丁。',
+              'Phase 0 契约与依赖锁文件严格只读；发现缺口立刻停手报 CONTRACT_BLOCKED；多阶段或无人值守任务同步维护 outputs/<task-date>/decision.tsv。'
             ],
             prompt: '/swarm 按 docs/CONTRACT_OWNERSHIP.md 和 orchestrating-jj-swarm 流程，基于基线 contract/<slug> 启动 Phase 1 并行 Worker，完成后等我进入 Phase 2 合并。',
             mac: '# 1. 建原生 jj workspace（自动落盘 ../.jj-workspaces/<repo>-ws-<task>）\njj-parallel-helper spawn contract/<slug> api\njj-parallel-helper spawn contract/<slug> ui\n# 2. /swarm 一律用 workspace: "inherit"，brief 指定各自 WORKSPACE_PATH',
@@ -2625,12 +2625,12 @@ devflow-pr                                   # 自动打开 Fedora Forgejo PR -&
             fedora: 'jj-parallel-helper merge "feat(<slug>): integrate modules" feat/api feat/ui feat/worker\n./scripts/verify.sh --full'
           },
           'p2-pr': {
-            title: 'Step 6.2 · 清理工作区、确认推送并提 Forgejo PR',
+            title: 'Step 6.2 · 清理工作区、受控提 PR 与复盘进化',
             actor: '执行者：人类确认 + 主 Agent',
             actions: [
               '运行 jj-parallel-helper cleanup 遗忘并安全清理所有临时并行工作区目录。',
-              '打交付书签 ai/<slug>，经 devflow-push-guard 弹窗由你确认后推至 forgejo。',
-              '运行 devflow-pr 自动打开 Forgejo PR，你在 Web UI 点 Merge 完成验收并触发自动同步 GitHub。'
+              '打交付书签 ai/<slug> 推送至 forgejo 并运行 devflow-pr；/goal 下 devflow-merge --goal-mode 仅自动合维护类（fix/perf/chore/test），核心 ui_globs 与 feat 强制停在 PR 等人拍板。',
+              '长任务收尾可按需跑 /reflect 提炼长期经验，同类错 ≥2 次走 /correct 刻进结构并删冗余文字，定期用 /no-prose 审计 Skill 膨胀。'
             ],
             prompt: '请清理临时工作区并打 ai/<slug> 书签，列出 jj diff --stat 后推送到 forgejo 并运行 devflow-pr 提 PR（严禁自行合并）。',
             mac: 'jj-parallel-helper cleanup api && jj-parallel-helper cleanup ui\njj bookmark set ai/<slug> -r @\njj git push --remote forgejo -b ai/<slug>\ndevflow-pr',
