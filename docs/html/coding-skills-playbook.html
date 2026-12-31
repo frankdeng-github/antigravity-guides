@@ -751,7 +751,7 @@
         </div>
       </div>
       <div class="topbar-right">
-        <span class="stat-pill" id="visible-count">88 Skills · 9 命令 · 4 CLI</span>
+        <span class="stat-pill" id="visible-count">91 Skills · 9 命令 · 5 CLI</span>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换亮暗主题">
           <span class="label-dark">🌙 暗色</span>
           <span class="label-light">☀️ 亮色</span>
@@ -763,16 +763,16 @@
       <aside class="sidebar" aria-label="阶段目录">
         <div class="toc-title">WORKFLOW STAGES</div>
         <nav id="toc-nav">
-          <a class="toc-link" href="#stage-01" data-target="stage-01"><span>01 需求对齐与调研</span><span class="toc-count">11</span></a>
-          <a class="toc-link" href="#stage-02" data-target="stage-02"><span>02 摸底建图与初始化</span><span class="toc-count">4</span></a>
+          <a class="toc-link" href="#stage-01" data-target="stage-01"><span>01 需求对齐与调研</span><span class="toc-count">13</span></a>
+          <a class="toc-link" href="#stage-02" data-target="stage-02"><span>02 摸底建图与初始化</span><span class="toc-count">3</span></a>
           <a class="toc-link" href="#stage-03" data-target="stage-03"><span>03 契约与 jj 并行</span><span class="toc-count">6</span></a>
           <a class="toc-link" href="#stage-04" data-target="stage-04"><span>04 编码实现与跨端</span><span class="toc-count">7</span></a>
-          <a class="toc-link" href="#stage-05" data-target="stage-05"><span>05 UI 工艺与动效</span><span class="toc-count">16</span></a>
+          <a class="toc-link" href="#stage-05" data-target="stage-05"><span>05 UI 工艺与动效</span><span class="toc-count">15</span></a>
           <a class="toc-link" href="#stage-06" data-target="stage-06"><span>06 调试审查与安全</span><span class="toc-count">14</span></a>
-          <a class="toc-link" href="#stage-07" data-target="stage-07"><span>07 体检与技能沉淀</span><span class="toc-count">6</span></a>
+          <a class="toc-link" href="#stage-07" data-target="stage-07"><span>07 体检与技能进化</span><span class="toc-count">9</span></a>
           <a class="toc-link" href="#cloudflare-zone" data-target="cloudflare-zone"><span>Cloudflare 云原生</span><span class="toc-count">24</span></a>
           <a class="toc-link" href="#slash-commands" data-target="slash-commands"><span>内置斜杠命令</span><span class="toc-count">9</span></a>
-          <a class="toc-link" href="#companion-cli" data-target="companion-cli"><span>配套 CLI 与规范</span><span class="toc-count">4</span></a>
+          <a class="toc-link" href="#companion-cli" data-target="companion-cli"><span>配套 CLI 与规范</span><span class="toc-count">5</span></a>
         </nav>
       </aside>
 
@@ -780,7 +780,7 @@
         <section class="hero">
           <h1>Antigravity 编程全流程 Skill 实战编排手册</h1>
           <p>
-            按真实软件工程 7 阶段主线编排全部 64 个核心编程 Skill，外加 24 个 Cloudflare 专项折叠区、9 个斜杠命令与 4 个配套 CLI。填入可选任务名即可自动替换所有占位符，直接复制进 Antigravity 对话框。
+            按真实软件工程 7 阶段主线编排全部 67 个核心编程 Skill（已移除盲测淘汰的纯步骤 Skill，补齐原则/目标/实证/自进化闭环），外加 24 个 Cloudflare 专项折叠区、9 个斜杠命令与 5 个配套 CLI。填入可选任务名即可自动替换所有占位符，直接复制进 Antigravity 对话框。
           </p>
         </section>
 
@@ -900,6 +900,20 @@
               sub: null,
               items: [
                 {
+                  id: 'design-principles',
+                  title: '个人决策原则拍板',
+                  tag: '原则',
+                  when: '架构/需求二选一分叉或点名纠偏时，叠加全局 PRINCIPLES.md 与仓库 GOALS.md 拍板，并强制交代每条原则改变了哪个决策。',
+                  prompt: '使用 design-principles 读取 ~/.config/agent-harness/PRINCIPLES.md 与当前仓库 docs/GOALS.md，针对「{ctx}」做取舍裁决，并附“原则 → 改变的具体决策”对照表。'
+                },
+                {
+                  id: 'empirical-research',
+                  title: '先证伪再动手实证实验',
+                  tag: '实证',
+                  when: '新需求、技术选型或优化假设存在分叉时，先在 $TMPDIR 跑最廉价证伪实验，过 benchmark-checklist 并记录 decision.tsv，给 ADOPT/ADAPT/REJECT/ASK 裁决。',
+                  prompt: '使用 empirical-research 对照 PRINCIPLES.md 与 docs/GOALS.md，为「{ctx}」设计并在 $TMPDIR 跑最廉价证伪实验，过 benchmark-checklist 并记录 decision.tsv，输出唯一裁决。'
+                },
+                {
                   id: 'in-your-own-words',
                   title: '复述对齐意图',
                   tag: '对齐',
@@ -1005,17 +1019,10 @@
                 },
                 {
                   id: 'repo-context-init',
-                  title: '仓库 AI 上下文初始化',
+                  title: '仓库 AI 上下文四件套与验收防漂移',
                   tag: '初始化',
-                  when: '新接手或长期维护的仓库缺少 PRODUCT.md / DESIGN.md / SECURITY.md 时。',
-                  prompt: '使用 repo-context-init 为当前仓库初始化或校准 PRODUCT.md、DESIGN.md、SECURITY.md 与端到端验证脚本。'
-                },
-                {
-                  id: 'ai-build-workflow',
-                  title: '跨前后端全栈交付流',
-                  tag: '全栈流',
-                  when: '新建应用或跨模块开发需要从仓库检查推进到增量实现与部署交接。',
-                  prompt: '使用 ai-build-workflow 规划并推进「{ctx}」的跨模块增量实现、联调验证与可续接交接。'
+                  when: '新接手或长期维护的仓库缺少 PRODUCT/DESIGN/SECURITY/GOALS 四件套、规则→检查表，或需要用 maintain 模式排查 verify Feature Map 漂移时。',
+                  prompt: '使用 repo-context-init 为当前仓库初始化或校准 PRODUCT.md、DESIGN.md、SECURITY.md、docs/GOALS.md（量化基线与停止条件）、AGENTS.md 规则→检查表及端到端 verify Skill。'
                 }
               ]
             }
@@ -1048,15 +1055,15 @@
                   id: 'orchestrating-jj-swarm',
                   title: 'jj 并行工作区与章鱼合并',
                   tag: '并行',
-                  when: '需要多工作区并行开发、跑 verify.sh 三次熔断自愈及最终 Octopus Merge。',
-                  prompt: '使用 orchestrating-jj-swarm 编排「{ctx}」的隔离 jj 工作区并行开发、自动验证闭环与最终合并。'
+                  when: '需要多工作区并行开发、跑 verify.sh 三次熔断自愈、失败重试默认换干净子 Agent、留痕 decision.tsv 及最终 Octopus Merge。',
+                  prompt: '使用 orchestrating-jj-swarm 编排「{ctx}」的隔离 jj 工作区并行开发（重试默认换干净子 Agent，长链路记 decision.tsv）、自动验证闭环与最终合并。'
                 },
                 {
                   id: 'jj-forgejo-flow',
                   title: 'jj + Forgejo 标准提 PR 流',
                   tag: '版本流',
-                  when: '日常新开特性、jj undo 回滚、非交互压平提交并推送特性书签提 PR。',
-                  prompt: '使用 jj-forgejo-flow 整理「{ctx}」的提交记录，推送特性书签 ai/<task-slug> 到本地 Forgejo 并创建 PR。'
+                  when: '日常新开特性、jj undo 回滚、非交互压平提交并推特性书签提 PR（/goal 自动合并仅放行维护类且不触及 ui_globs，feat/核心 UI 必停 PR 等人审）。',
+                  prompt: '使用 jj-forgejo-flow 整理「{ctx}」的提交记录，推送特性书签 ai/<task-slug> 到本地 Forgejo 并创建 PR（严禁直推 main 或自行合并）。'
                 },
                 {
                   id: 'codeagent',
@@ -1145,7 +1152,7 @@
           desc: '去 AI 模板味、打磨交互微细节、物理手势与边界压力测试',
           groups: [
             {
-              sub: '视觉方向与组件选型（8）',
+              sub: '视觉方向与组件选型（7）',
               items: [
                 {
                   id: 'antialgorithm',
@@ -1174,13 +1181,6 @@
                   tag: '去AI味',
                   when: '清理紫渐变、发光阴影、Emoji 标签、乱排版等典型 AI 生成痕迹。',
                   prompt: '使用 unslop 逐层清理「{ctx}」的 AI 模板味（间距、配色、图标、文案、排版与动效）。'
-                },
-                {
-                  id: 'emil-design-eng',
-                  title: 'Emil 交互细节工艺',
-                  tag: '工艺',
-                  when: '打磨按压/悬停态、Popover 弹出原点、Tooltip 延迟、拖拽等微细节。',
-                  prompt: '使用 emil-design-eng 审查并打磨「{ctx}」的交互反馈、弹出方向与微观手感。'
                 },
                 {
                   id: 'pick-ui-library',
@@ -1425,6 +1425,27 @@
                   prompt: '使用 repo-hygiene 对「{ctx}」执行死代码清理、文档同步校准与验证基线维护。'
                 },
                 {
+                  id: 'reflect',
+                  title: '会话经验挖矿与路由',
+                  tag: '复盘',
+                  when: '长任务或踩坑收尾后，筛选“半年后仍成立且改变下次决策”的经验，分 Accepted / Correct Backlog / Rejected 等待批准写入 learnings 或 Skill。',
+                  prompt: '使用 reflect 挖掘本轮「{ctx}」会话中的长期经验，按 Accepted（learnings --source reflect / 自有 Skill 最小修改）/ Backlog for /correct / Rejected 三栏输出待我审批。'
+                },
+                {
+                  id: 'correct',
+                  title: '教训刻进结构并删文字',
+                  tag: '防呆',
+                  when: '同类错误或纠偏出现 ≥2 次时，按“架构 > 类型/Lint/arch_guard/Hook > 测试 > 文档”硬编码并证伪拦截，刷新规则对照表后删除多余文字规则。',
+                  prompt: '使用 correct 结合 git/jj 历史与 learnings recurring，把「{ctx}」中重复 ≥2 次的错误类在最高层级硬编码并证明能拦住旧错，删掉已被结构拦住的冗余文字规则。'
+                },
+                {
+                  id: 'no-prose',
+                  title: '文档与 Skill 盲测瘦身',
+                  tag: '减脂',
+                  when: '审计 AGENTS.md 与存量操作型 Skill 膨胀：先跑 harness-skill-audit 盘点，再对争议项跑防观察者效应盲测消融，提出可逆归档或停用插件建议。',
+                  prompt: '使用 no-prose 运行 harness-skill-audit 盘点本机可控 Skill 膨胀与重复项，并对争议操作型 Skill 跑 harness-skill-ablation 盲测消融，输出 Keep/Merge/可逆归档建议清单。'
+                },
+                {
                   id: 'learn-taste',
                   title: '设计品味规则沉淀',
                   tag: '品味',
@@ -1543,6 +1564,13 @@
           tag: '搭配 Stitch',
           when: '复刻 Apple / Stripe / Linear 等大厂视觉规范时，配合 Stitch MCP 上传使用。',
           prompt: '读取 <design-md-dir>/<brand>/DESIGN.md，并结合 Stitch MCP（create_design_system_from_design_md）为「{ctx}」生成一致的界面。'
+        },
+        {
+          id: 'harness-skill-audit',
+          title: 'harness-skill-audit / ablation · Skill 盘点与盲测',
+          tag: 'agent-harness',
+          when: '一键盘点活跃可控 Skill、识别重复/停用插件，并用防观察者效应双 pass 盲测验证操作型 Skill 是否跑赢裸模型。',
+          prompt: 'harness-skill-audit --out-dir outputs/skill-audit && harness-skill-ablation --skill <path> --prompt-file <task.txt>'
         }
       ];
 
@@ -1550,14 +1578,14 @@
         {
           id: 'new-feature',
           label: '从零做新功能',
-          skills: ['in-your-own-words', 'grilling', 'spec-driven-development', 'ponytail', 'ponytail-review'],
-          prompt: '/plan /grill-me 针对「{ctx}」先用 in-your-own-words 复述边界并用 grilling 逐轮对齐决策；对齐后用 spec-driven-development 输出规格，再按 ponytail 最小改动原则实现，完成后用 ponytail-review 自检。'
+          skills: ['design-principles', 'empirical-research', 'in-your-own-words', 'grilling', 'spec-driven-development', 'ponytail', 'ponytail-review'],
+          prompt: '/plan /grill-me 针对「{ctx}」先用 design-principles 对齐原则并用 in-your-own-words 复述边界；有技术分叉先走 empirical-research 跑最小证伪实验，对齐后用 spec-driven-development 写规格，按 ponytail 最小实现并用 ponytail-review 自检。'
         },
         {
           id: 'onboard-legacy',
           label: '接手陌生老项目',
           skills: ['graphify', 'archify', 'domain-tutor', 'repo-context-init'],
-          prompt: '针对「{ctx}」先用 graphify 生成或查询本地知识图谱，再用 archify 画出一页核心架构与依赖图；随后用 domain-tutor 梳理核心 20% 概念，必要时用 repo-context-init 补齐项目上下文文档。'
+          prompt: '针对「{ctx}」先用 graphify 生成或查询本地知识图谱，再用 archify 画出一页核心架构与依赖图；随后用 domain-tutor 梳理核心 20% 概念，必要时用 repo-context-init 补齐四件套（含 docs/GOALS.md）与规则→检查对照表。'
         },
         {
           id: 'tough-bug',
@@ -1574,14 +1602,20 @@
         {
           id: 'ui-polish',
           label: '前端去 AI 味与精修',
-          skills: ['antialgorithm', 'stitch-emil-ui', 'frontend-design', 'modern-web-guidance', 'unslop', 'emil-design-eng', 'break-ui', 'fix-layout-shift'],
-          prompt: '针对「{ctx}」先用 antialgorithm 与 frontend-design / stitch-emil-ui 定视觉方向，调用 modern-web-guidance 核对原生能力，再用 unslop + emil-design-eng 去 AI 味与打磨交互，最后用 break-ui 与 fix-layout-shift 做极端数据与抖动验收。'
+          skills: ['antialgorithm', 'stitch-emil-ui', 'frontend-design', 'modern-web-guidance', 'unslop', 'animate', 'gestures', 'break-ui', 'fix-layout-shift'],
+          prompt: '针对「{ctx}」先用 antialgorithm 与 frontend-design / stitch-emil-ui 定视觉方向，调用 modern-web-guidance 核对原生能力，再用 unslop + animate / gestures 去 AI 味与打磨微交互，最后用 break-ui 与 fix-layout-shift 做极端数据与抖动验收。'
         },
         {
           id: 'pre-pr',
           label: '提 PR 前全面自检',
           skills: ['ponytail-review', 'cross-review', 'security-audit', 'archify-pr', 'jj-forgejo-flow'],
           prompt: '针对「{ctx}」依次执行 ponytail-review 变更审查、cross-review 异构对抗挑刺、security-audit 安全边界核查，并用 archify-pr 生成影响面图，最后按 jj-forgejo-flow 规范推送特性书签并提 PR。'
+        },
+        {
+          id: 'evolve-prune',
+          label: '复盘进化与 Skill 减脂',
+          skills: ['reflect', 'correct', 'no-prose', 'repo-hygiene'],
+          prompt: '针对「{ctx}」先用 reflect 挖掘本轮可复用长期经验；重复 ≥2 次的同类错误用 correct 编码进架构/Lint/测试并删多余文字；定期用 no-prose（harness-skill-audit + 盲测消融）清理跑不赢裸模型的操作型 Skill。'
         }
       ];
 
@@ -1852,7 +1886,7 @@
         emptyState.classList.toggle('visible', totalShown === 0);
         visibleCount.textContent = q
           ? `匹配 ${coreShown} 核心 + ${cfShown} CF`
-          : '88 Skills · 9 命令 · 4 CLI';
+          : '91 Skills · 9 命令 · 5 CLI';
       }
 
       searchInput.addEventListener('input', applySearch);

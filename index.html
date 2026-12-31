@@ -1403,7 +1403,7 @@
             <a class="archive-link" href="./docs/html/remotion-guide.html">03 Remotion 视频指南</a>
             <a class="archive-link" href="./docs/html/stitch-emil-antialgorithm-guide.html">04 AntiAlgorithm × Stitch × Emil</a>
             <a class="archive-link" href="./docs/html/multi-agent-velocity-guide.html">05 多 Agent 加速指南</a>
-            <a class="archive-link" href="./docs/html/coding-skills-playbook.html">06 88 Skills 全量手册</a>
+            <a class="archive-link" href="./docs/html/coding-skills-playbook.html">06 91 Skills 全量手册</a>
           </div>
         </div>
       </details>
@@ -1534,6 +1534,16 @@
           when: '需要把 PDF/Office/网页文档喂给 AI 当参考，先转干净 Markdown 省 Token',
           skip: '仓库里已有纯文本源码或 Markdown 文件时直接读取即可',
           prompt: '请用 markitdown 将目标文档转为 Markdown，或用 firecrawl scrape <URL> --only-main-content 抓取干净正文作为「{ctx}」的参考上下文。'
+        },
+        {
+          id: 'G5',
+          label: '个人原则拍板',
+          tag: 'design-principles',
+          cadence: 'conditional',
+          badge: '分叉纠偏',
+          when: '遇到二选一架构/需求分叉，或需要按个人原则纠偏并要求交代“改变了哪个决策”时',
+          skip: '方案已无争议、纯机械按图施工时跳过',
+          prompt: '使用 design-principles 读取 ~/.config/agent-harness/PRINCIPLES.md 与仓库 docs/GOALS.md，针对「{ctx}」做取舍拍板，并列出“原则 → 改变的具体决策”对照表。'
         }
       ];
 
@@ -1542,8 +1552,8 @@
           id: 'new',
           num: '01',
           title: '开始一个新项目',
-          cue: '先拍板规格与技术选型，再定 UI 调性，最后最小 MVP 跑通',
-          guide: '核心主线为 1.1 → 1.2 → 1.6；1.3/1.4 按项目复杂度与协作需要启用；1.5A/B 仅涉及前端界面时二选一。',
+          cue: '先拍板原则与规格、最小实验证伪技术分叉，再定 UI 调性并跑通 MVP',
+          guide: '核心主线为 1.1 → 1.2 → 1.6；遇到架构/选型分叉先走 1.2B 最小实验证伪；1.3/1.4 按项目复杂度与协作需要启用；1.5A/B 仅涉及前端界面时二选一。',
           blocks: [
             {
               type: 'row',
@@ -1571,6 +1581,17 @@
                   prompt: '使用 spec-driven-development 为「{ctx}」编写简洁规格文档，明确目标、非目标、垂直切片与可观察验收标准。'
                 },
                 {
+                  id: '1.2B',
+                  tag: 'empirical-research',
+                  title: '先证伪再动手',
+                  cue: '最小实验裁决技术分叉',
+                  cadence: 'conditional',
+                  badge: '分叉先实证',
+                  when: '遇到库选型、性能假设或架构二选一，先在 $TMPDIR 跑最廉价的证伪实验再拍板',
+                  skip: '已有明确先例、无技术分叉的常规业务可直接往下走',
+                  prompt: '使用 empirical-research 对照 PRINCIPLES.md 与 docs/GOALS.md，为「{ctx}」设计并在 $TMPDIR 跑最廉价证伪实验，过 benchmark-checklist 并记录 decision.tsv，给出唯一裁决（ADOPT/ADAPT/REJECT/ASK）。'
+                },
+                {
                   id: '1.3',
                   tag: 'context7-mcp',
                   title: '查最新官方 API',
@@ -1584,13 +1605,13 @@
                 {
                   id: '1.4',
                   tag: 'repo-context-init',
-                  title: '建上下文与 jj',
-                  cue: '初始化文档与自检脚本',
+                  title: '建上下文与 GOALS',
+                  cue: '四件套 + 规则表 + 自检',
                   cadence: 'milestone',
                   badge: '建仓一次',
-                  when: '准备长期维护或接入多 Agent 协作的新仓，初始化文档与自检脚本',
+                  when: '准备长期维护或接入多 Agent 协作的新仓，初始化四件套、量化目标与自检脚本',
                   skip: '临时实验仓或一次性脚本无需建全套上下文文档',
-                  prompt: '使用 repo-context-init 为新仓库「{ctx}」初始化 PRODUCT.md、DESIGN.md、SECURITY.md 与端到端验证脚本。'
+                  prompt: '使用 repo-context-init 为新仓库「{ctx}」初始化 PRODUCT.md、DESIGN.md、SECURITY.md、docs/GOALS.md（量化基线与停止条件）、AGENTS.md 规则→检查对照表及端到端 verify Skill。'
                 }
               ]
             },
@@ -1725,14 +1746,14 @@
                 },
                 {
                   id: '2.6',
-                  tag: 'unslop + emil-design-eng',
+                  tag: 'unslop + animate / gestures',
                   title: '旧 UI 翻新去模板味',
-                  cue: '按需：清理视觉与交互',
+                  cue: '按需：清理视觉与微交互',
                   cadence: 'conditional',
                   badge: '仅前端翻新',
                   when: '旧界面视觉陈旧、AI 模板味重或交互生硬，要在功能无损前提下翻新时',
                   skip: '纯后端/CLI 改造，或本次只修业务不动 UI 时直接跳过',
-                  prompt: '针对旧界面「{ctx}」，先用 unslop 清理陈旧与模板味布局，再用 emil-design-eng 打磨交互反馈，保持原有功能回归无损。'
+                  prompt: '针对旧界面「{ctx}」，先用 unslop 清理陈旧与模板味布局，再按需用 ui-design-studio（animate / gestures / fix-layout-shift）打磨交互反馈，保持原有功能回归无损。'
                 }
               ]
             }
@@ -1767,12 +1788,12 @@
                       id: '3A-2',
                       tag: '/goal',
                       title: '长任务自主闭环',
-                      cue: '挂机推进直至验收全绿',
+                      cue: '维护类自动合 · UI/feat 留 PR',
                       cadence: 'conditional',
                       badge: '长任务选用',
-                      when: '验收条件明确且可自动测试，适合挂机自主推进直到全绿交付时',
+                      when: '验收条件明确且可自动测试（如 fix/perf/chore/test 维护任务），适合挂机自主推进时；触及核心 ui_globs 或 feat 新功能会自动停在 PR 等人拍板',
                       skip: '需频繁人工拍板或几分钟能完的小活别开 /goal',
-                      prompt: '/goal 围绕「{ctx}」按最小改动实现并持续验证，直到所有验收条件与测试全绿再交付。'
+                      prompt: '/goal 围绕「{ctx}」按最小改动实现并持续验证，记录 outputs/<task-date>/decision.tsv；纯维护类变更走 devflow-merge --goal-mode，涉及核心 UI 或 feat 停在 PR 等我验收。'
                     }
                   ]
                 },
@@ -1805,12 +1826,12 @@
                       id: '3B-3',
                       tag: 'orchestrating-jj-swarm',
                       title: '隔离并行施工',
-                      cue: 'jj workspace + 3 次熔断',
+                      cue: 'jj workspace + 重试换新人',
                       cadence: 'conditional',
                       badge: '并行施工',
-                      when: 'Phase 0 契约基线跑绿后，建隔离 jj workspace 并行施工并跑 verify.sh',
+                      when: 'Phase 0 契约基线跑绿后，建隔离 jj workspace 并行施工、跑 verify.sh，失败重试默认起干净子 Agent 并留痕 decision.tsv',
                       skip: 'Phase 0 未锁定或单人开发时跳过',
-                      prompt: '使用 orchestrating-jj-swarm 启动「{ctx}」Phase 1 并行开发：为每个模块建隔离 jj workspace，子 Agent 只改领地并跑 ./scripts/verify.sh（同错 3 次熔断报 BLOCKED），全绿后本地打书签、严禁 push。'
+                      prompt: '使用 orchestrating-jj-swarm 启动「{ctx}」Phase 1 并行开发：为每个模块建隔离 jj workspace，子 Agent 只改领地并跑 ./scripts/verify.sh（重试默认换干净子 Agent，同错 3 次熔断报 BLOCKED），全绿后本地打书签、严禁 push。'
                     },
                     {
                       id: '3B-4',
@@ -1844,14 +1865,14 @@
                 },
                 {
                   id: '3C-2',
-                  tag: 'unslop + emil-design-eng',
+                  tag: 'unslop + animate / gestures',
                   title: '去 AI 味与动效手感',
                   cue: '清套路 + 调微交互过渡',
                   cadence: 'conditional',
                   badge: '涉前端按需',
-                  when: '页面显露 AI 模板味（紫渐变/发光/拥挤排版）或按压/悬停/弹窗手感生硬时',
+                  when: '页面显露 AI 模板味（紫渐变/发光/拥挤排版）或按压/悬停/拖拽手感生硬时',
                   skip: '无 UI 改动或内部极简工具已够用时跳过',
-                  prompt: '依次用 unslop 清理「{ctx}」的 AI 模板味（间距、色彩、文案、排版），再用 emil-design-eng 与 animate 打磨按压/悬停反馈与克制过渡动效。'
+                  prompt: '依次用 unslop 清理「{ctx}」的 AI 模板味（间距、色彩、文案、排版），再按需用 animate / gestures / ask-emil 打磨按压、悬停与跟手过渡动效。'
                 },
                 {
                   id: '3C-3',
@@ -1918,12 +1939,12 @@
                   id: '3D-5',
                   tag: 'jj-forgejo-flow',
                   title: '推特性书签提 PR',
-                  cue: '压平试错受控提 PR',
+                  cue: '压平试错 · UI/feat 必人审',
                   cadence: 'must',
                   badge: '交付必走',
-                  when: '本地验证全绿准备交付时，压平试错记录并推 ai/<slug> 到 Forgejo 提 PR',
+                  when: '本地验证全绿准备交付时，压平试错记录并推 ai/<slug> 到 Forgejo 提 PR（/goal 下 devflow-merge 仅自动合维护类，核心 UI 与 feat 强制停在 PR）',
                   skip: '验证未通过或仅临时实验未打算入库时不要推送',
-                  prompt: '使用 jj-forgejo-flow 整理「{ctx}」提交：非交互压平试错记录并写清描述，设置书签 ai/<task-slug> 推送到本地 Forgejo 并创建 PR（严禁直推 main 或自行合并）。'
+                  prompt: '使用 jj-forgejo-flow 整理「{ctx}」提交：非交互压平试错记录并写清描述，设置书签 ai/<task-slug> 推送到本地 Forgejo 并创建 PR（严禁直推 main 或自行合并；/goal 下核心 UI/feat 亦停 PR 待人审）。'
                 }
               ]
             }
@@ -1979,8 +2000,8 @@
           id: 'maintain',
           num: '04',
           title: '维护项目',
-          cue: '工具地图（非 6 步流水线）：按需单跑、安全定期批量、有症状才调优',
-          guide: '非串行 6 步流水线！固定模块项目无需定期全跑：仅 4.4 建议定期跨仓批量巡检；4.1/4.2 按里程碑体检；4.3/4.5/4.6 有具体症状或新沉淀时才单跑。',
+          cue: '工具地图（非串行流水线）：体检清理 · 安全巡检 · 进化沉淀与反膨胀减脂',
+          guide: '非串行流水线！仅 4.4 建议定期跨仓批量巡检；4.1/4.2 按里程碑体检；4.3/4.5 有症状才单跑；4.6（/reflect）→ 4.7（/correct）→ 4.8（/no-prose）构成“挖矿→教训进结构→盲测删废话”进化闭环。',
           blocks: [
             {
               type: 'grid',
@@ -2012,21 +2033,21 @@
                 },
                 {
                   id: '4.3',
-                  tag: 'repo-hygiene',
-                  title: '仓库卫生与文档校准',
-                  cue: '死代码/脆测试/文档同步',
+                  tag: 'repo-hygiene / verify maintain',
+                  title: '仓库卫生与验收防漂移',
+                  cue: '死代码/脆测试/文档与 verify 校准',
                   cadence: 'conditional',
                   badge: '有发现再单跑',
-                  when: '出现脆测试、文档明显落后于代码，或 4.1 查出死代码/过期开关时单项清理',
-                  skip: '体检健康、测试稳且文档同步时跳过',
-                  note: '每次只挑 1 个主题（dead-code / flaky-tests / docs-drift / perf），避免混合大 PR。',
-                  prompt: '使用 repo-hygiene 对「{ctx}」执行死代码清理、不稳定测试根因修复、包体积/延迟调优与文档代码漂移校准。'
+                  when: '出现脆测试、文档/GOALS 落后于代码、verify Feature Map 漂移，或 4.1 查出死代码时单项清理',
+                  skip: '体检健康、测试稳且文档/验收脚本同步时跳过',
+                  note: '每次只挑 1 个主题；verify 防漂移严格区分 doc drift / harness gap / product bug，不混改。',
+                  prompt: '使用 repo-hygiene（或 repo-context-init maintain 模式）对「{ctx}」执行单项维护：死代码清理、脆测试根因修复、docs/GOALS.md 与 verify Feature Map 防漂移校准。'
                 }
               ]
             },
             {
               type: 'grid',
-              subtitle: '定期安全巡检 · 症状性能调优 · 经验沉淀（各自独立触发）',
+              subtitle: '安全巡检 · 症状调优 · 经验进化与反膨胀瘦身（各自独立触发）',
               nodes: [
                 {
                   id: '4.4',
@@ -2049,19 +2070,43 @@
                   badge: '症状驱动',
                   when: '真实业务变慢、超 SLO 预算或资源告警时：Python 计算热点查 Rust 迁移，前端首屏慢查 LCP',
                   skip: '性能达标一律跳过，绝不定期空跑；且按栈分流（纯 Rust 跳过迁移检查，无前端跳过 LCP）',
-                  note: '必须先测可复现端到端基线，再做前后对照优化。',
-                  prompt: '先测「{ctx}」端到端基线，再按场景调用 rust-migration-check（后端热路径）或 debug-optimize-lcp（前端首屏）做前后对照优化。'
+                  note: '必须先测可复现端到端基线，并通过 empirical-research 的 benchmark-checklist 7 问体检。',
+                  prompt: '先测「{ctx}」端到端基线（过 benchmark-checklist），再按场景调用 rust-migration-check（后端热路径）或 debug-optimize-lcp（前端首屏）做前后对照优化并记录 decision.tsv。'
                 },
                 {
                   id: '4.6',
-                  tag: '/learn + learn-taste + skill-creator',
-                  title: '沉淀规则与新 Skill',
-                  cue: '把踩坑固化为资产',
+                  tag: 'reflect + learnings',
+                  title: '会话挖矿与经验路由',
+                  cue: '半年仍成立才入库',
                   cadence: 'symptom',
                   badge: '事件驱动',
-                  when: '刚踩过值得记住的新坑、纠正过 AI 偏好，或总结出可跨项目复用的高频套路时',
-                  skip: '平淡例行巡检无新发现时跳过，避免规则和 Skill 库越攒越臃肿',
-                  prompt: '/learn 将「{ctx}」维护中验证有效的避坑规则或设计偏好（learn-taste）沉淀下来，高频流程用 skill-creator 封装为新 Skill。'
+                  when: '长任务或反复踩坑收尾时，提炼半年后仍成立、能改变下次决策的经验，按 Accepted / Correct Backlog / Rejected 三栏等你审批',
+                  skip: '平淡例行任务无新发现时跳过，严禁把一次性琐事塞进规则',
+                  prompt: '使用 reflect 挖掘本轮「{ctx}」会话中的长期经验，按 Accepted（进 learnings --source reflect 或精准改自有 Skill）/ Backlog for /correct / Rejected 三栏列出，等我批准后再写入。'
+                },
+                {
+                  id: '4.7',
+                  tag: 'correct',
+                  title: '教训刻进结构并删废话',
+                  cue: '重复错 ≥2 次升硬检查',
+                  cadence: 'symptom',
+                  badge: '纠偏 ≥2 次',
+                  when: '同类错误或人工纠偏重复出现 ≥2 次（或 learnings recurring 聚类命中），必须升级为架构/类型/Lint/arch_guard/测试拦截时',
+                  skip: '偶发一次性的孤立失误无需上硬检查',
+                  note: '优先级：架构 > 类型/Lint/Hook/CI > 行为测试 > 文档；每条新检查必先证明能拦住真实历史错，结构拦住后立即删对应文字规则。',
+                  prompt: '使用 correct 排查「{ctx}」的重复犯错类（结合 git/jj 历史与 learnings recurring），按最高有效层级编码硬检查并证伪拦截，刷新 AGENTS.md 规则→检查对照表，删除已被结构拦住的冗余文字规则。'
+                },
+                {
+                  id: '4.8',
+                  tag: 'no-prose',
+                  title: '文档与 Skill 盲测瘦身',
+                  cue: '静态盘点 + 盲测消融归档',
+                  cadence: 'milestone',
+                  badge: '定期减脂',
+                  when: '感觉 AGENTS.md 膨胀、存量操作型 Skill 过时或重复副本增多，想用实证盲测给上下文减脂时',
+                  skip: '刚完成盘点瘦身且无新增膨胀 Skill 时跳过',
+                  note: '先跑 harness-skill-audit 盘点，再对争议操作型 Skill 跑防观察者效应盲测（harness-skill-ablation）；所有裁撤默认可逆移入 ~/.gemini/archived-skills/，第三方插件只出启停建议。',
+                  prompt: '使用 no-prose 运行 harness-skill-audit 盘点「{ctx}」与本机可控 Skill 膨胀项，对争议操作型 Skill 跑防观察者效应盲测消融（harness-skill-ablation），给出 Keep/Merge/可逆归档清单等我拍板。'
                 }
               ]
             }
@@ -2079,7 +2124,8 @@
         { id: 'domain-tutor', cue: '陌生领域/代码库私教', cadence: 'conditional', badge: '按需选用', when: '刚切入陌生领域或陌生大仓，想按二八原则系统学透时', skip: '已熟悉当前代码库与领域知识时跳过', prompt: '使用 domain-tutor 带我按二八原则系统掌握「{ctx}」。' },
         { id: 'github-analyzer', cue: '开源项目检索与评测', cadence: 'conditional', badge: '按需选用', when: '有新想法或拿到 GitHub 链接，想找开源参考并对比优缺点时', skip: '已确定自研方案或已有明确技术栈时跳过', prompt: '使用 github-analyzer 检索并对比「{ctx}」相关开源方案。' },
         { id: 'brave-search', cue: '轻量网页搜索', cadence: 'conditional', badge: '按需选用', when: '快速查报错线索、最新文档或事实信息，无需开浏览器时', skip: '无需联网检索的纯本地代码任务时跳过', prompt: '使用 brave-search 检索「{ctx}」相关文档与排障线索。' },
-        { id: 'ai-build-workflow', cue: '跨前后端全栈交付流', cadence: 'conditional', badge: '按需选用', when: '新建全栈应用、接 AI API 或跨模块交付且需部署验收时', skip: '单行修复、纯问答或独立资料研究时跳过', prompt: '使用 ai-build-workflow 规划并推进「{ctx}」全栈增量交付。' },
+        { id: 'learn-taste', cue: '设计品味沉淀进 DESIGN.md', cadence: 'symptom', badge: '事件驱动', when: '把本次手动修正过的设计审美偏好连同原因沉淀进项目 DESIGN.md 或 lint 时', skip: '未做前端视觉或交互审美纠偏时跳过', prompt: '使用 learn-taste 将本次关于「{ctx}」的设计修正与原因沉淀为持久规范。' },
+        { id: 'skill-creator', cue: '新建/评测可复用 Skill', cadence: 'conditional', badge: '按需选用', when: '确认高频工作流无法直接写成脚本/lint 且值得封装为新 Skill 时（上线前配合 no-prose 盲测验证）', skip: '一次性操作或纯步骤清单别造新 Skill，优先写脚本或进 PRINCIPLES.md', prompt: '使用 skill-creator 为「{ctx}」设计一个精炼高信号的 SKILL.md，并说明为何不能用脚本/lint 直接替代。' },
         { id: 'codeagent', cue: '多后端 CodeAgent 调度', cadence: 'conditional', badge: '按需选用', when: '需要调度 Codex/Claude/Gemini/OpenCode 等多后端跑独立子任务时', skip: '当前主 Agent 可直接完成的小任务时跳过', prompt: '使用 codeagent 调度对应后端执行「{ctx}」独立子任务。' },
         { id: 'run-workflow', cue: 'Python 批量扇出编排', cadence: 'conditional', badge: '按需选用', when: '任务需按文件/模块批量扇出多 Agent 并行处理再汇总时', skip: '单个委托任务（用 subagent 即可）时跳过', prompt: '使用 run-workflow 编写工作流脚本并行处理「{ctx}」。' },
         { id: 'vercel-composition-patterns', cue: 'React 可扩展组合模式', cadence: 'conditional', badge: '按需选用', when: 'React 组件布尔属性爆炸、需要复合组件或 Context 架构重构时', skip: '非 React 项目或简单展示组件时跳过', prompt: '使用 vercel-composition-patterns 重构「{ctx}」组件组合结构。' },
