@@ -599,6 +599,8 @@
         border-radius: 4px;
         background: var(--tint);
         color: var(--muted);
+        white-space: nowrap;
+        flex: 0 0 auto;
       }
       .node-tag {
         font-family: 'JetBrains Mono', monospace;
@@ -1403,7 +1405,7 @@
             <a class="archive-link" href="./docs/html/remotion-guide.html">03 Remotion 视频指南</a>
             <a class="archive-link" href="./docs/html/stitch-emil-antialgorithm-guide.html">04 AntiAlgorithm × Stitch × Emil</a>
             <a class="archive-link" href="./docs/html/multi-agent-velocity-guide.html">05 多 Agent 加速指南</a>
-            <a class="archive-link" href="./docs/html/coding-skills-playbook.html">06 91 Skills 全量手册</a>
+            <a class="archive-link" href="./docs/html/coding-skills-playbook.html">06 92 Skills 全量手册</a>
           </div>
         </div>
       </details>
@@ -1544,6 +1546,16 @@
           when: '遇到二选一架构/需求分叉，或需要按个人原则纠偏并要求交代“改变了哪个决策”时',
           skip: '方案已无争议、纯机械按图施工时跳过',
           prompt: '使用 design-principles 读取 ~/.config/agent-harness/PRINCIPLES.md 与仓库 docs/GOALS.md，针对「{ctx}」做取舍拍板，并列出“原则 → 改变的具体决策”对照表。'
+        },
+        {
+          id: 'G6',
+          label: '红绿验真 / 务实豁免',
+          tag: 'harness-verify / waiver',
+          cadence: 'conditional',
+          badge: '防假测试',
+          when: '核验基线反向红灯（防 1^-2 == 1 假测试），或遇到真机/外部风控等重环境需按 poteto 原则显式降级时',
+          skip: 'UI 排版、文档或已命中 ui_globs/exempt_globs 自动豁免路径时无需手传 waiver',
+          prompt: '对「{ctx}」执行 harness-verify --repo . --mode fast 验证绿灯与 base_sha 基线反向红灯；若因重环境搭单测成本过高，请改用真实命令验真并传 --tdd-waiver "<具体原因>" 记录进 PR 证据。'
         }
       ];
 
@@ -1552,8 +1564,8 @@
           id: 'new',
           num: '01',
           title: '开始一个新项目',
-          cue: '先拍板原则与规格、最小实验证伪技术分叉，再定 UI 调性并跑通 MVP',
-          guide: '核心主线为 1.1 → 1.2 → 1.6；遇到架构/选型分叉先走 1.2B 最小实验证伪；1.3/1.4 按项目复杂度与协作需要启用；1.5A/B 仅涉及前端界面时二选一。',
+          cue: '先定原则、规格与公开 Seam 预期值，实验证伪分叉，再搭最小骨架并按红绿切片落地纯逻辑',
+          guide: '核心主线为 1.1 → 1.2 → 1.6 → 1.7；写码前先核对 3–5 条公开 Seam 预期输出；架构分叉走 1.2B 最小实验；1.5A/B 仅涉前端时二选一；UI 排版与爬虫抓取层豁免单测。',
           blocks: [
             {
               type: 'row',
@@ -1561,24 +1573,24 @@
                 {
                   id: '1.1',
                   tag: '/plan /grill-me',
-                  title: '深度反问拍板',
-                  cue: '设计树逐轮拍板决策',
+                  title: '深度反问 + 定测试清单',
+                  cue: '拍板决策 + 公开 Seam 预期值',
                   cadence: 'must',
                   badge: '必选起点',
-                  when: '需求模糊、技术路线或边界未拍板时，先反问收敛再开工',
+                  when: '需求模糊、技术路线或验收边界未拍板时，写码前先反问收敛并核对预期值',
                   skip: '极小一次性脚本且输入输出已完全确定时可跳过',
-                  prompt: '/plan /grill-me 针对新项目「{ctx}」先做设计树反问，逐轮列出未决关键决策与推荐选项，等我拍板后再给实施计划。'
+                  prompt: '/plan /grill-me 针对新项目「{ctx}」先做设计树反问，逐轮列出未决关键决策与推荐选项；并在计划中给出公开入口（Seam）与至少 3–5 条独立计算的“输入 → 预期输出”清单，等我核对拍板后再开工。'
                 },
                 {
                   id: '1.2',
                   tag: 'spec-driven-development',
                   title: '写规格拆切片',
-                  cue: '明确目标与垂直验收',
+                  cue: '明确目标与可观察契约',
                   cadence: 'must',
                   badge: '主线推荐',
-                  when: '需求跨多模块或要拆 V1/V2 范围，写代码前锁定验收标准',
+                  when: '需求跨多模块或要拆 V1/V2 范围，写代码前锁定垂直切片与可观察验收标准',
                   skip: '一次性 PoC 原型或单文件小工具可直接进 1.6',
-                  prompt: '使用 spec-driven-development 为「{ctx}」编写简洁规格文档，明确目标、非目标、垂直切片与可观察验收标准。'
+                  prompt: '使用 spec-driven-development 为「{ctx}」编写简洁规格文档，明确目标、非目标、1–3 个垂直行为切片与公开 Seam 验收标准。'
                 },
                 {
                   id: '1.2B',
@@ -1604,14 +1616,14 @@
                 },
                 {
                   id: '1.4',
-                  tag: 'repo-context-init',
-                  title: '建上下文与 GOALS',
-                  cue: '四件套 + 规则表 + 自检',
+                  tag: 'repo-context-init + devflow-init',
+                  title: '建上下文与 TDD 底座',
+                  cue: '四件套 + GOALS + .harness.json',
                   cadence: 'milestone',
                   badge: '建仓一次',
-                  when: '准备长期维护或接入多 Agent 协作的新仓，初始化四件套、量化目标与自检脚本',
+                  when: '准备长期维护或接入多 Agent 协作的新仓，一次初始化四件套、量化目标与含 tdd 分流的 harness 门禁',
                   skip: '临时实验仓或一次性脚本无需建全套上下文文档',
-                  prompt: '使用 repo-context-init 为新仓库「{ctx}」初始化 PRODUCT.md、DESIGN.md、SECURITY.md、docs/GOALS.md（量化基线与停止条件）、AGENTS.md 规则→检查对照表及端到端 verify Skill。'
+                  prompt: '先用 devflow-init . --with-harness 初始化 jj+Forgejo 与含 tdd 智能分流（strict_globs/exempt_globs）的 .harness.json，再用 repo-context-init 为新仓库「{ctx}」补齐 PRODUCT.md、DESIGN.md、SECURITY.md、docs/GOALS.md 与 AGENTS.md 规则→检查对照表。'
                 }
               ]
             },
@@ -1653,20 +1665,31 @@
                 }
               ]
             },
-            { type: 'arrow', text: '↓ 落地第一版' },
+            { type: 'arrow', text: '↓ 落地第一版（最小骨架 + 纯逻辑红绿切片）' },
             {
               type: 'row',
               nodes: [
                 {
                   id: '1.6',
                   tag: 'ponytail',
-                  title: '最小可用 MVP 落地',
-                  cue: '6 层决策梯跑通第一版',
+                  title: '最小骨架与动静分层',
+                  cue: '极简依赖 · 拆分抓取与解析',
                   cadence: 'must',
                   badge: '必选主线',
-                  when: '规格与方向确认后，用最小改动与最少依赖跑通端到端第一版',
+                  when: '规格与方向确认后，用最小改动与标准库搭好第一版骨架；涉及爬虫/外部 I/O 时先拆出纯解析层',
                   skip: '仅做前期方案评审、本次暂不写代码时跳过',
-                  prompt: '使用 ponytail 模式落地「{ctx}」第一版 MVP：优先复用标准库与平台原生能力，只写能端到端跑通并验证的最小代码。'
+                  prompt: '使用 ponytail 模式搭建「{ctx}」最小可行骨架：优先复用标准库与平台原生能力；若涉及外部抓取/UI，将纯业务解析与外部 I/O 分离，保持改动极简。'
+                },
+                {
+                  id: '1.7',
+                  tag: '/tdd',
+                  title: '核心纯逻辑红绿切片',
+                  cue: '1–3 行为切片 · 编码轮禁重构',
+                  cadence: 'must',
+                  badge: '纯逻辑必走',
+                  when: '落地业务规则、解析/转换、计费/状态机或 API 契约时，按公开 Seam 跑 1–3 个垂直红绿切片并过 harness-verify',
+                  skip: '纯 UI 视觉排版、RPA 抓取层直接豁免；搭环境代价过高时改用真实命令验真并传 --tdd-waiver',
+                  prompt: '使用 /tdd 为「{ctx}」的核心纯逻辑模块实现第一版：先确认公开 Seam 与独立预期输出，按 1–3 个行为能力垂直切片跑 RED → 最小 GREEN（严禁水平切片、严禁 Mock 内部模块、本轮不顺手重构），最后运行 harness-verify --repo . --mode fast。'
                 }
               ]
             }
@@ -1676,8 +1699,8 @@
           id: 'legacy',
           num: '02',
           title: '改造一个旧项目',
-          cue: '先离线建图看清结构与债务，再复述保留行为、拍板增量改造',
-          guide: '改造旧仓先摸清结构再动手：大仓先用 2.1/2.2 建图，动手前务必走 2.4 锁住保留行为；2.6 仅翻新前端界面时启用。',
+          cue: '先建图体检 → 复述保留行为 → 补表征测试建安全网 → 拍板增量改造',
+          guide: '改造旧仓先摸清结构再动手：大仓先用 2.1/2.2 建图，动手前务必走 2.4 锁住保留行为并用 2.5B 补纯 test: 表征测试（tdd_gate 自动放行 TEST_ONLY_PASS），再安全改造；2.6 仅翻新前端界面时启用。',
           blocks: [
             {
               type: 'row',
@@ -1740,9 +1763,21 @@
                   cue: '增量迁移与回滚边界',
                   cadence: 'must',
                   badge: '方案拍板',
-                  when: '涉及数据迁移、接口兼容、灰度和回滚策略，需先拍板分步改造顺序时',
+                  when: '涉及数据迁移、接口兼容、灰度和回滚策略，需先拍板分步改造顺序与验收预期值时',
                   skip: '影响面单一、无兼容迁移抉择的简单修复可跳过',
-                  prompt: '/plan /grill-me 围绕旧项目「{ctx}」的改造方案逐轮对齐兼容策略、分步迁移顺序与验证方式，拍板后再实施。'
+                  prompt: '/plan /grill-me 围绕旧项目「{ctx}」的改造方案逐轮对齐兼容策略、分步迁移顺序与公开 Seam 预期行为，拍板后再实施。'
+                },
+                {
+                  id: '2.5B',
+                  tag: '/tdd (test:)',
+                  title: '补表征测试锁旧行为',
+                  cue: '纯测试安全网防改崩',
+                  cadence: 'must',
+                  badge: '改旧安全网',
+                  when: '老模块缺单测、准备重构或增量迁移前，先补纯 test: 表征测试锁死既有输入输出（不改业务代码，tdd_gate 自动放行 TEST_ONLY_PASS）',
+                  skip: '已有完备回归测试覆盖该模块公开 Seam，或纯 UI 样式调整时跳过',
+                  note: '先单提交一笔纯 test: 补齐安全网，再开独立 refactor: 或 feat: 改动，避免新旧逻辑搅在一起。',
+                  prompt: '在改动旧代码前，使用 /tdd 为「{ctx}」现有公开入口补齐纯表征测试（仅新增测试、不改业务源码），用真实样本锁定必须保留的行为并运行 harness-verify --repo . --mode fast --tdd-intent test 确认 TEST_ONLY_PASS。'
                 },
                 {
                   id: '2.6',
@@ -1763,37 +1798,61 @@
           id: 'active',
           num: '03',
           title: '项目推进中',
-          cue: '选单人快跑或 jj 多 Agent 并行 → 前端精修 → 审查门禁 → 受控提 PR',
-          guide: '路线 A（单人快跑）与路线 B（多 Agent 并行）二选一；3C 仅前端改动时跑；3D 按风险分级挑项（3D-1 与 3D-5 为常规闭环）；E1–E4 遇阻才触发。',
+          cue: '按场景分流（修 Bug / 新功能 / 独立重构 / 多 Agent 并行）→ 前端精修 → 红绿门禁与盲审 → 受控提 PR',
+          guide: '路线 A（单人 4 场景：3A-1 修 Bug 6 步 / 3A-2 新功能红绿切片 / 3A-3 独立 refactor: / 3A-4 /goal）与路线 B（多 Agent 并行）二选一；3C 仅前端改动时跑；3D 必过 3D-1 红绿门禁再审查提 PR；E1–E4 遇阻才触发。',
           blocks: [
             {
               type: 'branches',
               items: [
                 {
-                  title: '路线 A · 单人快跑（默认）',
+                  title: '路线 A · 单人快跑（按 4 类日常场景分流）',
                   connector: '或',
                   nodes: [
                     {
                       id: '3A-1',
-                      tag: 'ponytail',
-                      title: '极简最小实现',
-                      cue: '最小改动 + 针对性测试',
+                      tag: '/tdd (fix:)',
+                      title: '修 Bug 6 步闭环',
+                      cue: '区分性红灯 → 最小修复',
                       cadence: 'must',
-                      badge: '默认首选',
-                      when: '90% 日常需求、Bug 修复与小步重构，交互式随改随验',
-                      skip: '需无人值守长任务改走 3A-2；多模块大规模并行改走路线 B',
-                      prompt: '使用 ponytail 模式实现「{ctx}」：先查现有代码、标准库与原生能力，只做能完整解决问题的最小改动，并补齐针对性测试。'
+                      badge: '修 Bug 必走',
+                      when: '修复任何已复现 Bug：写能区分故障的失败测试（防 1^-2 == 1 假阳性），先在旧代码看红灯再做最小修复',
+                      skip: '纯 UI 视觉错位或重环境无法单测时改用真实命令验真并传 --tdd-waiver',
+                      note: 'fix: 提交命中非豁免业务代码且无测试会被 harness-verify 阻断；修前红灯与修后绿灯会机械验证。',
+                      prompt: '/tdd 修复「{ctx}」：按 poteto 6 步闭环——定位根因 → 找最窄测试入口 → 写区分性失败测试（严防旧代码凑巧通过的弱用例）→ 贴出修前红灯日志 → 最小修复变绿（本轮不做顺手重构）→ 运行 harness-verify --repo . --mode fast --tdd-intent fix。'
                     },
                     {
                       id: '3A-2',
+                      tag: 'ponytail + /tdd',
+                      title: '新功能垂直切片',
+                      cue: '先核预期值 · 1–3 切片红绿',
+                      cadence: 'must',
+                      badge: '新功能首选',
+                      when: '开发新功能或纯业务逻辑（解析/计费/状态机/API）：先核公开 Seam 与 ≥3–5 条独立预期值，按 1–3 个行为切片红绿落地',
+                      skip: 'UI 排版/爬虫抓取层自动分流豁免；需重构时放进 3A-3 独立会话，绝不在本轮顺手重构',
+                      prompt: '结合 ponytail 与 /tdd 实现「{ctx}」：先列出公开 Seam 与至少 3–5 条独立计算的“输入 → 预期输出”（含每条校验边界）供我核对；确认后按 1–3 个行为切片跑 RED → 最小 GREEN（禁水平切片、禁 Mock 内部模块、禁顺手重构），最后运行 harness-verify --repo . --mode fast。'
+                    },
+                    {
+                      id: '3A-3',
+                      tag: 'refactor: 独立会话',
+                      title: '测试兜底安全重构',
+                      cue: '移出红绿循环 · 只整结构',
+                      cadence: 'conditional',
+                      badge: '重构分离',
+                      when: '功能全绿后或 cross-review 提出结构清理建议时，另开干净会话专心重构，不改对外可观察行为',
+                      skip: '代码已够简洁或尚未跑通功能测试网时不要提前重构',
+                      note: '使用 refactor: 提交时 tdd_gate 自动识别不因基线同绿而误拦，全量测试网确保重构零回归。',
+                      prompt: '测试网已全绿，请在独立重构轮整理「{ctx}」的代码结构与冗余抽象（严禁顺手改对外行为或夹带新功能），改完运行 harness-verify --repo . --mode fast --tdd-intent refactor 确认全绿回归。'
+                    },
+                    {
+                      id: '3A-4',
                       tag: '/goal',
                       title: '长任务自主闭环',
-                      cue: '维护类自动合 · UI/feat 留 PR',
+                      cue: '维护类自动合 · fix 必红绿',
                       cadence: 'conditional',
                       badge: '长任务选用',
-                      when: '验收条件明确且可自动测试（如 fix/perf/chore/test 维护任务），适合挂机自主推进时；触及核心 ui_globs 或 feat 新功能会自动停在 PR 等人拍板',
+                      when: '验收条件明确且可自动测试的维护任务（fix/perf/chore/test）；devflow-merge --goal-mode 对 fix 强制校验 RED_VERIFIED 或显式 waiver，核心 UI 与 feat 必停 PR 等人拍板',
                       skip: '需频繁人工拍板或几分钟能完的小活别开 /goal',
-                      prompt: '/goal 围绕「{ctx}」按最小改动实现并持续验证，记录 outputs/<task-date>/decision.tsv；纯维护类变更走 devflow-merge --goal-mode，涉及核心 UI 或 feat 停在 PR 等我验收。'
+                      prompt: '/goal 围绕「{ctx}」按最小改动实现并持续验证，记录 outputs/<task-date>/decision.tsv；fix 类必过 harness-verify 基线反向红灯（或显式 --tdd-waiver），纯维护类走 devflow-merge --goal-mode，涉及核心 UI 或 feat 停在 PR 等我验收。'
                     }
                   ]
                 },
@@ -1814,24 +1873,24 @@
                     {
                       id: '3B-2',
                       tag: 'splitting-contracts',
-                      title: '锁 Phase 0 底座',
-                      cue: '冻结 Schema/TS/Mock',
+                      title: '锁 Phase 0 契约与清单',
+                      cue: '冻结 Schema/TS + Seam 测试清单',
                       cadence: 'conditional',
                       badge: '并行必锁',
-                      when: '3B-1 拆完后、拉起并行工作区前，一次冻结 DB/API/TS 契约与目录领地',
+                      when: '3B-1 拆完后、拉起并行工作区前，一次冻结 DB/API/TS 契约、目录领地与 2.5 节公开 Seam 预期测试清单',
                       skip: '未采用路线 B 并行开发时直接跳过',
-                      prompt: '使用 splitting-contracts 为「{ctx}」执行 Phase 0 契约锁定：冻结共享 DB Schema、API 规范、严格 TS 类型（严禁 any）与目录领地表，跑通 ./scripts/verify.sh --full 后锁定基线。'
+                      prompt: '使用 splitting-contracts 为「{ctx}」执行 Phase 0 契约锁定：冻结共享 DB Schema、API 规范、严格 TS 类型（严禁 any）、目录领地表及 2.5 节“公开 Seam + 3–5 条独立预期输出”测试清单，跑通 ./scripts/verify.sh --full 后锁定基线。'
                     },
                     {
                       id: '3B-3',
                       tag: 'orchestrating-jj-swarm',
                       title: '隔离并行施工',
-                      cue: 'jj workspace + 重试换新人',
+                      cue: 'jj workspace + /tdd 切片 + 3 次熔断',
                       cadence: 'conditional',
                       badge: '并行施工',
-                      when: 'Phase 0 契约基线跑绿后，建隔离 jj workspace 并行施工、跑 verify.sh，失败重试默认起干净子 Agent 并留痕 decision.tsv',
+                      when: 'Phase 0 基线跑绿后，建隔离 jj workspace 并行施工：纯逻辑走 /tdd 垂直切片并跑 verify.sh / 反向红灯，失败重试默认换干净子 Agent',
                       skip: 'Phase 0 未锁定或单人开发时跳过',
-                      prompt: '使用 orchestrating-jj-swarm 启动「{ctx}」Phase 1 并行开发：为每个模块建隔离 jj workspace，子 Agent 只改领地并跑 ./scripts/verify.sh（重试默认换干净子 Agent，同错 3 次熔断报 BLOCKED），全绿后本地打书签、严禁 push。'
+                      prompt: '使用 orchestrating-jj-swarm 启动「{ctx}」Phase 1 并行开发：为每个模块建隔离 jj workspace，子 Agent 只改领地、核心逻辑按 /tdd 垂直切片实现并跑 ./scripts/verify.sh（联动 harness-verify 反向红灯；重试换干净子 Agent，同错 3 次熔断报 BLOCKED），全绿后本地打书签、严禁 push。'
                     },
                     {
                       id: '3B-4',
@@ -1887,34 +1946,47 @@
                 }
               ]
             },
-            { type: 'arrow', text: '↓ 提交前审查门禁 & 受控提 PR' },
+            { type: 'arrow', text: '↓ 提交前红绿门禁、审查 & 受控提 PR' },
             {
-              type: 'row',
+              type: 'grid',
+              subtitle: '必过门禁（3D-1 / 3D-6）· 按风险挑项（3D-2 ~ 3D-5）',
               nodes: [
                 {
                   id: '3D-1',
-                  tag: 'ponytail-review',
-                  title: '变更深度审查',
-                  cue: '顺上下文查漏洞与冗余',
+                  tag: 'harness-verify',
+                  title: '隔离红绿门禁 + 防作弊',
+                  cue: 'bwrap 绿灯 + base_sha 反向验红',
                   cadence: 'must',
-                  badge: '提 PR 推荐',
-                  when: '完成功能或修复、准备提 PR 前，顺关联上下文排查漏洞、缺测与多余代码',
-                  skip: '纯错别字或单行配置微调可略过',
-                  prompt: '使用 ponytail-review 深度审查「{ctx}」的当前改动与关联上下文，逐项排查逻辑漏洞、并发隐患、安全边界、缺测风险与多余代码。'
+                  badge: '交付必过',
+                  when: '每次代码改动交付前必跑：在 bwrap 沙箱验绿并把变更测试叠到 base_sha 反向验红，拦截假测试/assert True/删测/未测 fix 并签发 HMAC 证据',
+                  skip: '未接入 .harness.json 的轻量仓改跑项目测试命令；遇重环境传 --tdd-waiver "<原因>" 显式降级',
+                  note: '输出 RED_VERIFIED / EXEMPT / TEST_ONLY_PASS / WAIVED 记入 HMAC 证据，供 cross-review 与 devflow-pr 自动引用。',
+                  prompt: '对「{ctx}」执行 harness-verify --repo . --mode fast 完成 bwrap 隔离绿灯与 base_sha 基线反向红灯校验（若属重环境无法单测，改跑真实命令验真并显式传 --tdd-waiver "<原因>"）。'
                 },
                 {
                   id: '3D-2',
-                  tag: 'cross-review',
-                  title: '异构模型盲审',
-                  cue: '换模型挑出遗漏风险',
-                  cadence: 'conditional',
-                  badge: '高风险兜底',
-                  when: '核心链路、并发状态、架构重构或重要发版前，换异构模型做盲审兜底',
-                  skip: '低风险常规小改动无需多模型审查',
-                  prompt: '使用 cross-review 调用异构模型对「{ctx}」当前 diff 与验证证据执行对抗式审查，列出所有被忽略的风险。'
+                  tag: 'ponytail-review',
+                  title: '变更深度审查',
+                  cue: '查漏洞冗余 · 拆出重构项',
+                  cadence: 'must',
+                  badge: '提 PR 推荐',
+                  when: '红绿通过、准备提 PR 前，顺关联上下文排查漏洞、缺测与多余代码；顺带标记适合进 3A-3 独立重构的结构问题',
+                  skip: '纯错别字或单行配置微调可略过',
+                  prompt: '使用 ponytail-review 深度审查「{ctx}」的当前改动与关联上下文，逐项排查逻辑漏洞、并发隐患、安全边界、缺测风险与多余代码，将结构整理建议单列给独立 refactor: 会话。'
                 },
                 {
                   id: '3D-3',
+                  tag: 'cross-review',
+                  title: '异构盲审 + TDD 四项审计',
+                  cue: '审行为/独立性/Mock/重构分离',
+                  cadence: 'conditional',
+                  badge: '高风险兜底',
+                  when: '核心链路、并发状态、架构重构或重要发版前，换异构模型连同 HMAC 红绿证据做盲审，专项核查行为 vs 实现、断言独立性、禁 Mock 内部模块与重构分离',
+                  skip: '低风险常规小改动无需多模型审查',
+                  prompt: '使用 cross-review 调用异构模型对「{ctx}」当前 diff 与 HMAC 红绿证据执行对抗式盲审，重点核查行为 vs 实现、断言独立性、内部模块过度 Mock 与是否夹带无关重构。'
+                },
+                {
+                  id: '3D-4',
                   tag: 'security-audit',
                   title: '安全边界核查',
                   cue: '鉴权/输入/敏感流审计',
@@ -1925,7 +1997,7 @@
                   prompt: '使用 security-audit 对「{ctx}」做安全审计，重点检查输入校验、权限边界、敏感数据泄露与依赖风险。'
                 },
                 {
-                  id: '3D-4',
+                  id: '3D-5',
                   tag: 'archify-pr',
                   title: 'PR 影响面图解',
                   cue: '一图看清改动波及面',
@@ -1936,15 +2008,15 @@
                   prompt: '使用 archify-pr 为「{ctx}」当前分支改动生成本地架构与数据流影响面图解。'
                 },
                 {
-                  id: '3D-5',
+                  id: '3D-6',
                   tag: 'jj-forgejo-flow',
                   title: '推特性书签提 PR',
-                  cue: '压平试错 · UI/feat 必人审',
+                  cue: 'PR 自动附红绿证据与断言预览',
                   cadence: 'must',
                   badge: '交付必走',
-                  when: '本地验证全绿准备交付时，压平试错记录并推 ai/<slug> 到 Forgejo 提 PR（/goal 下 devflow-merge 仅自动合维护类，核心 UI 与 feat 强制停在 PR）',
+                  when: '本地验证全绿准备交付时，压平试错并推 ai/<slug> 到 Forgejo，devflow-pr 自动附 TDD Red → Green 证据与新增断言供你 10 秒核对预期值',
                   skip: '验证未通过或仅临时实验未打算入库时不要推送',
-                  prompt: '使用 jj-forgejo-flow 整理「{ctx}」提交：非交互压平试错记录并写清描述，设置书签 ai/<task-slug> 推送到本地 Forgejo 并创建 PR（严禁直推 main 或自行合并；/goal 下核心 UI/feat 亦停 PR 待人审）。'
+                  prompt: '使用 jj-forgejo-flow 整理「{ctx}」提交：非交互压平试错记录并写清描述，设置书签 ai/<task-slug> 推送到本地 Forgejo 并运行 devflow-pr 创建带 TDD 红绿证据的 PR（严禁直推 main 或自行合并；/goal 下核心 UI/feat 亦停 PR 待人审）。'
                 }
               ]
             }
@@ -1953,13 +2025,13 @@
             {
               id: 'E1',
               tag: 'attack-the-premise',
-              title: '连修 2 次仍失败',
-              cue: '停手推翻假设查根因',
+              title: '连修 2 次仍红 / 假测试拦截',
+              cue: '停手查根因 · 严禁弱化断言',
               cadence: 'emergency',
               badge: '卡壳急救',
-              when: '同一问题连修 2 次仍未通过验证，或补丁越打越脆时立刻停手推翻假设',
+              when: '同一问题连修 2 次仍未变绿，或反复触发 TAUTOLOGICAL_TEST 拦截时立刻停手推翻假设，绝不靠删测/加 .skip/削弱断言凑绿',
               skip: '首次定位明确且一次修通时无需使用',
-              prompt: '立刻停止打补丁！使用 attack-the-premise 挑战「{ctx}」之前的全部假设，回到第一性原理重新定位根因。'
+              prompt: '立刻停止打补丁（严禁删测、加 .skip 或削弱断言）！使用 attack-the-premise 挑战「{ctx}」之前的全部假设，回到第一性原理重新定位根因并补区分性红灯测试。'
             },
             {
               id: 'E2',
@@ -2035,13 +2107,13 @@
                   id: '4.3',
                   tag: 'repo-hygiene / verify maintain',
                   title: '仓库卫生与验收防漂移',
-                  cue: '死代码/脆测试/文档与 verify 校准',
+                  cue: '死代码/脆测试/GOALS 与 TDD 分流校准',
                   cadence: 'conditional',
                   badge: '有发现再单跑',
-                  when: '出现脆测试、文档/GOALS 落后于代码、verify Feature Map 漂移，或 4.1 查出死代码时单项清理',
+                  when: '出现脆测试、文档/GOALS 落后于代码、verify Feature Map 漂移，或需校准 .harness.json 的 tdd.strict_globs / exempt_globs 时单项清理',
                   skip: '体检健康、测试稳且文档/验收脚本同步时跳过',
                   note: '每次只挑 1 个主题；verify 防漂移严格区分 doc drift / harness gap / product bug，不混改。',
-                  prompt: '使用 repo-hygiene（或 repo-context-init maintain 模式）对「{ctx}」执行单项维护：死代码清理、脆测试根因修复、docs/GOALS.md 与 verify Feature Map 防漂移校准。'
+                  prompt: '使用 repo-hygiene（或 repo-context-init maintain 模式）对「{ctx}」执行单项维护：死代码清理、脆测试根因修复、docs/GOALS.md 与 .harness.json TDD 分流（strict_globs/exempt_globs）校准。'
                 }
               ]
             },
@@ -2091,10 +2163,10 @@
                   cue: '重复错 ≥2 次升硬检查',
                   cadence: 'symptom',
                   badge: '纠偏 ≥2 次',
-                  when: '同类错误或人工纠偏重复出现 ≥2 次（或 learnings recurring 聚类命中），必须升级为架构/类型/Lint/arch_guard/测试拦截时',
+                  when: '同类错误或人工纠偏重复出现 ≥2 次（或 learnings recurring 聚类命中），必须先补区分性回归测试过 tdd_gate 再升级为架构/类型/Lint/arch_guard 硬拦截时',
                   skip: '偶发一次性的孤立失误无需上硬检查',
                   note: '优先级：架构 > 类型/Lint/Hook/CI > 行为测试 > 文档；每条新检查必先证明能拦住真实历史错，结构拦住后立即删对应文字规则。',
-                  prompt: '使用 correct 排查「{ctx}」的重复犯错类（结合 git/jj 历史与 learnings recurring），按最高有效层级编码硬检查并证伪拦截，刷新 AGENTS.md 规则→检查对照表，删除已被结构拦住的冗余文字规则。'
+                  prompt: '使用 correct 排查「{ctx}」的重复犯错类（结合 git/jj 历史与 learnings recurring），先用 /tdd 补区分性回归测试再在最高层级编码硬检查并证伪拦截，刷新 AGENTS.md 规则→检查对照表，删除已被结构拦住的冗余文字规则。'
                 },
                 {
                   id: '4.8',
