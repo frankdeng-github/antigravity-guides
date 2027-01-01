@@ -1306,7 +1306,7 @@
                     <button type="button" class="topo-node" data-node="p1-verify" aria-pressed="false">
                       <span class="n-step">Step 4.2</span>
                       <div class="n-title">./scripts/verify.sh</div>
-                      <div class="n-desc">路径感知快检 + any 红线 + harness 联动</div>
+                      <div class="n-desc">路径感知快检 + any 红线 + harness 反向红灯</div>
                     </button>
                     <button type="button" class="topo-node" data-node="p1-breaker" aria-pressed="false">
                       <span class="n-step">Step 5</span>
@@ -1495,8 +1495,8 @@
                 <tr>
                   <th scope="row"><code>/splitting-contracts</code></th>
                   <td data-label="归属阶段">Phase 0.3 契约落库</td>
-                  <td data-label="唯一主责">把 Phase 0 契约代码、严格 TS 类型、Mock 数据与 <code>docs/CONTRACT_OWNERSHIP.md</code> 真正落盘并锁基线</td>
-                  <td data-label="标志性产物"><code>docs/CONTRACT_OWNERSHIP.md</code> + <code>./scripts/verify.sh --full</code> 绿灯 + 基线书签</td>
+                  <td data-label="唯一主责">把 Phase 0 契约代码、严格 TS 类型、Mock 数据、<code>docs/CONTRACT_OWNERSHIP.md</code> 及 <strong>2.5 节公开 Seam 测试清单</strong>真正落盘并锁基线</td>
+                  <td data-label="标志性产物"><code>docs/CONTRACT_OWNERSHIP.md</code>（含 Seam 测试清单）+ <code>./scripts/verify.sh --full</code> 绿灯 + 基线书签</td>
                 </tr>
                 <tr>
                   <th scope="row"><code>/orchestrating-jj-swarm</code></th>
@@ -1536,7 +1536,7 @@
                   <th scope="row">路线 A · 轻量单点流</th>
                   <td data-label="适用特征">1~3 个文件、单一技术栈、30 分钟内可完结的修复或小功能</td>
                   <td data-label="推荐编排">单 Agent · Carbon / Neon Medium</td>
-                  <td data-label="核心路径"><code>jj new main</code> → 改代码 → <code>./scripts/verify.sh</code> → <code>jj squash -u</code> → <code>ai/&lt;slug&gt;</code> → <code>devflow-pr</code></td>
+                  <td data-label="核心路径"><code>jj new main</code> → <code>/tdd</code> 红绿切片（重构拆独立 <code>refactor:</code>）→ <code>./scripts/verify.sh</code>（联动 <code>harness-verify</code> 反向红灯）→ <code>jj squash -u</code> → <code>ai/&lt;slug&gt;</code> → <code>devflow-pr</code>（自动附红绿证据）</td>
                 </tr>
                 <tr>
                   <th scope="row">路线 B · 三层多 Agent 加速流（主力）</th>
@@ -1547,8 +1547,8 @@
                 <tr>
                   <th scope="row">路线 C · 夜间 <code>/goal</code> 无人值守流（Fedora）</th>
                   <td data-label="适用特征">CI/Harness 完善、验收可机械判定的<strong>维护类任务</strong>（<code>fix/perf/chore/refactor/test/docs/ci/build</code> 且不触及核心 <code>ui_globs</code>）</td>
-                  <td data-label="推荐编排">Fedora <code>agy</code> CLI + <code>/goal</code>（受隔离 CI + 自动合并边界硬门禁约束，同步记 <code>decision.tsv</code>）</td>
-                  <td data-label="核心路径"><code>jj squash -u</code> → <code>harness-verify</code> → 推 <code>forgejo</code> → <code>devflow-pr</code> → <code>devflow-merge --goal-mode</code>（<strong>核心 UI 与 <code>feat</code> 新功能默认拦截停 PR 等人拍板</strong>，仅显式 <code>--allow-feature-merge</code> 人工覆写；生产 CVM 严禁自动发布）</td>
+                  <td data-label="推荐编排">Fedora <code>agy</code> CLI + <code>/goal</code>（受隔离 CI + 自动合并边界 + TDD 反向红灯硬门禁约束，同步记 <code>decision.tsv</code>）</td>
+                  <td data-label="核心路径"><code>jj squash -u</code> → <code>harness-verify</code>（<code>fix</code> 必过 <code>RED_VERIFIED</code> 或显式 <code>--tdd-waiver</code>）→ 推 <code>forgejo</code> → <code>devflow-pr</code> → <code>devflow-merge --goal-mode</code>（<strong>假测试/未测 <code>fix</code>、核心 UI 与 <code>feat</code> 新功能默认拦截停 PR 等人拍板</strong>；生产 CVM 严禁自动发布）</td>
                 </tr>
               </tbody>
             </table>
