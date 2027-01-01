@@ -1676,17 +1676,17 @@
         },
         {
           id: 'Q5',
-          tag: '大白话直达 · 重构分离',
-          title: '安全重构老代码（不改行为）',
+          tag: '解耦 / 重构 · 3 步闭环',
+          title: '安全重构 / 项目解耦（不改行为）',
           cadence: 'conditional',
-          badge: '重构专用',
-          say: '帮我重构「{ctx}」，只整理结构不改对外行为',
-          auto: '先查覆盖（缺测先补纯 test: 表征测试锁旧行为）→ 独立 refactor: 整理结构 → harness-verify 全绿回归兜底',
-          human: '另开干净会话提重构，全绿即可放心合并',
-          when: '功能已变绿想清理冗余代码，或接手老模块需要整理架构但不希望改崩旧行为时',
+          badge: '重构解耦',
+          say: '帮我安全重构/解耦「{ctx}」，先补表征测试兜底，只整理结构不改对外行为',
+          auto: '① 结合 Repo Atlas 体检排 Must fix → ② 缺测先补纯 test: 表征安全网，1–2 模块走 refactor:、3+ 模块大拆转 /plan /grill-me + /swarm → ③ 重扫 archify + graphify 对比告警归零',
+          human: '挑出最痛的 1–3 项循环依赖拍板；改完看前后对比表合并',
+          when: '功能已变绿想清理冗余，或在 Repo Atlas 查出循环依赖/高耦合需要安全解耦、又不希望改崩旧行为时',
           skip: '正在做新功能或修 Bug 的同一轮对话里不要顺手重构',
-          note: '提交类型 refactor: 不会触发反向红灯误拦，纯表征测试 test: 也会自动放行 TEST_ONLY_PASS。',
-          prompt: '帮我重构「{ctx}」，如果缺测试先补表征测试锁住旧行为，只整理结构不改对外行为。'
+          note: '搭配 Repo Atlas「架构诊断」① 体检重构 → ② 大解耦 /swarm → ③ 改后验收三按钮无缝闭环；test: 放行 TEST_ONLY_PASS，refactor: 自动免反向红灯误拦。',
+          prompt: '帮我安全重构/解耦「{ctx}」：1) 先结合 .archify/ 与 graphify-out/ 按 Must fix 排出循环依赖与高耦合清单，等我挑 1–3 项拍板；2) 动手前缺测先单补纯 test: 表征测试锁住旧行为（TEST_ONLY_PASS）；3) 1–2 模块走独立 refactor:，3+ 模块大拆切 /plan /grill-me + 多 agent (/swarm) 锁新接口契约并行解耦（严禁改对外行为）；4) 过 harness-verify --tdd-intent refactor 全绿后原地重跑 archify + graphify cycles 前后对比验收。'
         },
         {
           id: 'Q6',
@@ -1926,14 +1926,14 @@
                 },
                 {
                   id: '2.2',
-                  tag: 'archify',
+                  tag: 'archify / Repo Atlas',
                   title: '一页架构与耦合诊断',
-                  cue: '画架构图查循环依赖',
+                  cue: '查循环依赖 · 配合 3 步安全解耦',
                   cadence: 'milestone',
                   badge: '架构诊断',
-                  when: '需要看清模块边界、查出循环依赖/高耦合点或向人讲清老架构时',
+                  when: '需要看清模块边界、查出循环依赖/高耦合点或准备解耦老项目时（可直接在 Repo Atlas 架构诊断点 ① 体检重构 → ② 大解耦 /swarm → ③ 改后验收）',
                   skip: '单模块局部小改、不涉及跨层解耦时跳过',
-                  prompt: '使用 archify 分析旧项目「{ctx}」的架构与依赖关系，生成交互式 HTML 架构图并标出循环依赖与高耦合点。'
+                  prompt: '使用 archify 分析旧项目「{ctx}」的架构与依赖关系，生成交互式 HTML 架构图并按 Must fix 标出循环依赖与高耦合点，供我挑 1–3 项再走表征测试安全解耦。'
                 },
                 {
                   id: '2.3',
@@ -2042,14 +2042,14 @@
                     {
                       id: '3A-3',
                       tag: 'refactor: 独立会话',
-                      title: '测试兜底安全重构',
-                      cue: '移出红绿循环 · 只整结构',
+                      title: '测试兜底安全重构 / 解耦',
+                      cue: '移出红绿循环 · 大拆配 /swarm',
                       cadence: 'conditional',
-                      badge: '重构分离',
-                      when: '功能全绿后或 cross-review 提出结构清理建议时，另开干净会话专心重构，不改对外可观察行为',
-                      skip: '代码已够简洁或尚未跑通功能测试网时不要提前重构',
-                      note: '使用 refactor: 提交时 tdd_gate 自动识别不因基线同绿而误拦，全量测试网确保重构零回归。',
-                      prompt: '测试网已全绿，请在独立重构轮整理「{ctx}」的代码结构与冗余抽象（严禁顺手改对外行为或夹带新功能），改完运行 harness-verify --repo . --mode fast --tdd-intent refactor 确认全绿回归。'
+                      badge: '重构解耦',
+                      when: '功能全绿后、cross-review 建议清理，或 Repo Atlas 查出循环依赖需解耦时，另开干净会话只整结构不改对外行为（3+ 模块大解耦转 /plan /grill-me + /swarm）',
+                      skip: '代码已够简洁或尚未补齐表征/回归测试网时不要提前重构',
+                      note: '先确保有测试兜底（缺测先补纯 test:），使用 refactor: 提交时 tdd_gate 自动放行；改完在 Repo Atlas 点 ③ 改后验收对比告警归零。',
+                      prompt: '测试网已全绿，请在独立重构轮安全重构/解耦「{ctx}」（严禁顺手改对外行为或夹带新功能；若跨 3+ 模块请先切 /plan /grill-me 锁契约再用 /swarm 并行），改完运行 harness-verify --repo . --mode fast --tdd-intent refactor 确认全绿并重扫 archify 对比验收。'
                     },
                     {
                       id: '3A-4',
