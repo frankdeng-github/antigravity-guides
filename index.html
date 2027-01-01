@@ -389,6 +389,117 @@
         color: var(--rose);
       }
 
+      /* Quick-Launch Plain-Phrase Deck (Top of Workflow View) */
+      .quick-deck {
+        background: var(--surface);
+        border: 1.5px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 20px;
+      }
+      .quick-deck.is-hidden {
+        display: none;
+      }
+      .quick-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .quick-head h2 {
+        margin: 0;
+        font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .quick-badge {
+        font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--accent);
+        color: light-dark(#ffffff, #0b1413);
+        white-space: nowrap;
+      }
+      .quick-sub {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .quick-card {
+        position: relative;
+        display: flex;
+      }
+      .quick-btn {
+        width: 100%;
+        text-align: left;
+        background: var(--bg);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 13px;
+        color: var(--ink);
+        font-family: inherit;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        transition: border-color 0.14s ease, transform 0.12s ease;
+      }
+      .quick-btn:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      .quick-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .quick-btn[data-copied] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .quick-btn[data-copied] .node-copy-icon {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .quick-say {
+        padding: 7px 9px;
+        border-radius: 7px;
+        background: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+        font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--ink);
+        word-break: break-word;
+      }
+      .quick-say-label {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-inline-end: 4px;
+      }
+      .quick-meta-line {
+        font-size: 11.5px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .quick-meta-line strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
       /* Phase Flowchart Cards */
       .phase-block {
         background: var(--surface);
@@ -1284,7 +1395,8 @@
       @media (max-width: 920px) {
         .branch-grid,
         .emergency-grid,
-        .flow-grid {
+        .flow-grid,
+        .quick-grid {
           grid-template-columns: 1fr;
         }
       }
@@ -1342,7 +1454,8 @@
       <section class="controls" aria-label="阶段筛选与上下文替换">
         <div class="controls-top">
           <div class="phase-tabs" role="tablist" aria-label="研发阶段筛选">
-            <button type="button" class="phase-tab" data-filter="all" aria-pressed="true">全览（4 阶段）</button>
+            <button type="button" class="phase-tab" data-filter="all" aria-pressed="true">全览（速启 + 4 阶段）</button>
+            <button type="button" class="phase-tab" data-filter="quick" aria-pressed="false">⚡ 6 句大白话</button>
             <button type="button" class="phase-tab" data-filter="new" aria-pressed="false">01 开始新项目</button>
             <button type="button" class="phase-tab" data-filter="legacy" aria-pressed="false">02 改造旧项目</button>
             <button type="button" class="phase-tab" data-filter="active" aria-pressed="false">03 项目推进中</button>
@@ -1372,6 +1485,14 @@
           <span class="cadence-pill is-emergency">故障急救</span>
           <span class="legend-hint">点击卡片直接复制 · 点右上角 ? 查看适用时机、跳过条件与完整 Prompt</span>
         </div>
+      </section>
+
+      <section class="quick-deck" id="quick-deck" aria-label="6 句大白话无痛入口">
+        <div class="quick-head">
+          <h2><span class="quick-badge">⚡ 零术语直达</span>日常 6 场景：说一句大白话，AI 自动按步骤跑完</h2>
+          <span class="quick-sub">7 端 Agent 已内置大白话自动路由 · 无需记任何 Skill 名 · 点击卡片直接复制进对话框</span>
+        </div>
+        <div class="quick-grid" id="quick-grid"></div>
       </section>
 
       <div id="flowchart-root"></div>
@@ -1496,6 +1617,93 @@
     </div>
 
     <script>
+      const QUICK_SCENARIOS = [
+        {
+          id: 'Q1',
+          tag: '知识图谱 · 摸底项目',
+          title: '搭建知识图谱 / 看清项目结构',
+          cadence: 'milestone',
+          badge: '接手必用',
+          say: '帮我给「{ctx}」搭建知识图谱，梳理核心模块、调用链和架构风险',
+          auto: 'graphify 离线建 AST 图谱 → archify 画一页架构依赖图 → 按需提示 ponytail-audit 体检',
+          human: '看一页图拍板你要动哪个模块',
+          when: '接手陌生老仓、想快速建立全局地图或查循环依赖时，直接说“搭建知识图谱”即可',
+          skip: '只有两三个文件的极小脚本直接读源码即可',
+          note: '7 端 Agent 看到“搭建知识图谱”会自动按序执行 graphify → archify，无需手写 Skill 名。',
+          prompt: '帮我给「{ctx}」搭建知识图谱，梳理核心模块、调用链和架构风险。'
+        },
+        {
+          id: 'Q2',
+          tag: '/plan /grill-me + /swarm',
+          title: '多 Agent 隔离并行开发',
+          cadence: 'must',
+          badge: '大需求主力',
+          say: '/plan /grill-me 我们要开发「{ctx}」，确认方案和预期清单后用多 agent（/swarm）并行完成',
+          auto: '逐题反问 + 列公开 Seam 预期清单 → 锁 Phase 0 契约互斥 → jj 隔离工作区 + /swarm 红绿切片 → 章鱼合并提 PR',
+          human: '① 回答 /grill-me 核对 3–5 条预期值；② 审 PR 合并',
+          when: '跨前后端/多模块的大需求，只用你熟悉的 /plan /grill-me 和“多 agent / /swarm”即可触发全套三层并行闭环',
+          skip: '30 分钟能完的小改动改用 Q3 或 Q4，无需拆多 Agent',
+          note: '底层自动按 jj-parallel-helper spawn + workspace:"inherit" 拉起 /swarm，并过 ./scripts/verify.sh 与反向红灯。',
+          prompt: '/plan /grill-me 我们要开发「{ctx}」，确认方案和预期输出清单后，直接用多 agent（/swarm）按隔离工作区并行完成并提 PR。'
+        },
+        {
+          id: 'Q3',
+          tag: '/plan /grill-me',
+          title: '单人做新功能（自动红绿）',
+          cadence: 'must',
+          badge: '日常主力',
+          say: '/plan /grill-me 帮我开发「{ctx}」，先给方案和预期输出清单',
+          auto: '反问拍板 + 公开 Seam 预期值 → ponytail 最小骨架 + 纯逻辑 1–3 个红绿切片（UI/抓取自动豁免，不顺手重构）→ harness-verify',
+          human: '写前核对 3–5 条预期值；写完 10 秒看 PR 证据',
+          when: '日常单人开发新功能或接口/解析逻辑，习惯性用 /plan /grill-me 开场即可自动衔接红绿切片',
+          skip: '仅修一个明确小 Bug 直接用 Q4 更快',
+          note: 'UI 排版与爬虫抓取层自动分流豁免；重环境会主动建议 --tdd-waiver 务实降级。',
+          prompt: '/plan /grill-me 帮我开发「{ctx}」，先给方案、公开入口和至少 3–5 条预期输出清单，确认后再动手。'
+        },
+        {
+          id: 'Q4',
+          tag: '大白话直达 · 自动 6 步',
+          title: '快速修 Bug（防假修复）',
+          cadence: 'must',
+          badge: '高频最高收益',
+          say: '修 Bug：「{ctx}」',
+          auto: '自动走 6 步红绿：定位根因 → 写区分性红灯测试（防 1^-2 == 1）→ 最小修复 → harness-verify 反向验红（连败 2 次自动换思路）',
+          human: '确认复现用例抓到了真 Bug，不用盯实现细节',
+          when: '线上/本地复现了任何报错或业务 Bug，直接说“修 Bug：…”即触发全套区分性红绿闭环',
+          skip: '纯样式像素微调无需单测（命中 ui_globs 自动豁免）',
+          note: '系统会在旧代码 base_sha 上自动反向验红，彻底拦截“修前修后都能过”的水测试。',
+          prompt: '修 Bug：「{ctx}」'
+        },
+        {
+          id: 'Q5',
+          tag: '大白话直达 · 重构分离',
+          title: '安全重构老代码（不改行为）',
+          cadence: 'conditional',
+          badge: '重构专用',
+          say: '帮我重构「{ctx}」，只整理结构不改对外行为',
+          auto: '先查覆盖（缺测先补纯 test: 表征测试锁旧行为）→ 独立 refactor: 整理结构 → harness-verify 全绿回归兜底',
+          human: '另开干净会话提重构，全绿即可放心合并',
+          when: '功能已变绿想清理冗余代码，或接手老模块需要整理架构但不希望改崩旧行为时',
+          skip: '正在做新功能或修 Bug 的同一轮对话里不要顺手重构',
+          note: '提交类型 refactor: 不会触发反向红灯误拦，纯表征测试 test: 也会自动放行 TEST_ONLY_PASS。',
+          prompt: '帮我重构「{ctx}」，如果缺测试先补表征测试锁住旧行为，只整理结构不改对外行为。'
+        },
+        {
+          id: 'Q6',
+          tag: '大白话直达 · 一键收口',
+          title: '交付前审查并提 PR',
+          cadence: 'must',
+          badge: '收口必用',
+          say: '对「{ctx}」做交付前审查并提 PR',
+          auto: 'harness-verify 隔离红绿门禁 → ponytail-review（高风险加异构盲审）→ jj squash -u → 推 forgejo ai/<slug> → devflow-pr 贴红绿证据',
+          human: '打开 PR 扫一眼自动附带的红绿日志与新增断言，点合并',
+          when: '功能或修复完成准备收口交付时，一句话自动跑完门禁、代码审查、压平提交与建 PR',
+          skip: '仅做本地临时验证、不准备入库时不要提 PR',
+          note: '严禁直推 main 或自行合并；PR 合并后可自动同步 GitHub 上游。',
+          prompt: '对「{ctx}」做交付前验证与代码审查，确认全绿后压平提交并推送特性分支提 PR。'
+        }
+      ];
+
       const GUARDRAILS = [
         {
           id: 'G1',
@@ -2313,6 +2521,54 @@
         `;
       }
 
+      // Render Quick-Launch 6-Scenario Plain-Phrase Deck
+      const quickGrid = document.getElementById('quick-grid');
+      const quickDeck = document.getElementById('quick-deck');
+      quickGrid.innerHTML = QUICK_SCENARIOS.map((q) => {
+        const infoKey = registerItem(`quick:${q.id}`, {
+          id: q.id,
+          tag: q.tag,
+          title: q.title,
+          cadence: q.cadence,
+          badge: q.badge,
+          when: q.when,
+          skip: q.skip,
+          note: q.note,
+          prompt: q.prompt
+        });
+        return `
+          <div class="quick-card">
+            <button
+              type="button"
+              class="quick-btn"
+              data-info-key="${escapeHtml(infoKey)}"
+              data-title="${escapeHtml(q.title)}"
+              data-template="${escapeHtml(q.prompt)}"
+              aria-label="复制 ${escapeHtml(q.title)} 大白话口令"
+            >
+              <span class="node-top">
+                <span class="node-meta">
+                  <span class="node-id">${escapeHtml(q.id)}</span>
+                  <span class="cadence-pill is-${escapeHtml(q.cadence)}">${escapeHtml(q.badge)}</span>
+                  <span class="node-tag">${escapeHtml(q.tag)}</span>
+                </span>
+                <span class="node-copy-icon" aria-hidden="true">⧉</span>
+              </span>
+              <span class="node-title">${escapeHtml(q.title)}</span>
+              <span class="quick-say" data-say-tpl="${escapeHtml(q.say)}"><span class="quick-say-label">你只需说：</span>${escapeHtml(q.say.replaceAll('{ctx}', '当前任务'))}</span>
+              <span class="quick-meta-line"><strong>AI 自动跑：</strong>${escapeHtml(q.auto)}</span>
+              <span class="quick-meta-line"><strong>你只需拍板：</strong>${escapeHtml(q.human)}</span>
+            </button>
+            <button
+              type="button"
+              class="node-info-btn"
+              data-info-key="${escapeHtml(infoKey)}"
+              aria-label="查看 ${escapeHtml(q.title)} 详情"
+            >?</button>
+          </div>
+        `;
+      }).join('');
+
       // Render Guardrails
       const guardrailStrip = document.getElementById('guardrail-strip');
       GUARDRAILS.forEach((g) => {
@@ -2469,8 +2725,9 @@
           document.querySelectorAll('.phase-tab').forEach((t) => {
             t.setAttribute('aria-pressed', t === tab ? 'true' : 'false');
           });
+          quickDeck.classList.toggle('is-hidden', f !== 'all' && f !== 'quick');
           document.querySelectorAll('.phase-block').forEach((sec) => {
-            sec.classList.toggle('is-hidden', f !== 'all' && sec.dataset.phase !== f);
+            sec.classList.toggle('is-hidden', f === 'quick' || (f !== 'all' && sec.dataset.phase !== f));
           });
         });
       });
@@ -2483,12 +2740,21 @@
         const val = ctxInput.value.trim() || '[任务/模块]';
         return tpl.replaceAll('{ctx}', val);
       }
+      function syncQuickSayText() {
+        const val = ctxInput.value.trim() || '当前任务';
+        quickGrid.querySelectorAll('[data-say-tpl]').forEach((el) => {
+          const label = '<span class="quick-say-label">你只需说：</span>';
+          el.innerHTML = label + escapeHtml(el.dataset.sayTpl.replaceAll('{ctx}', val));
+        });
+      }
       ctxInput.addEventListener('input', () => {
         ctxClear.classList.toggle('visible', ctxInput.value.trim().length > 0);
+        syncQuickSayText();
       });
       ctxClear.addEventListener('click', () => {
         ctxInput.value = '';
         ctxClear.classList.remove('visible');
+        syncQuickSayText();
         ctxInput.focus();
       });
 
